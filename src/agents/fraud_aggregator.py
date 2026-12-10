@@ -18,6 +18,7 @@ from configs.config import (
     AMOUNT_MISMATCH_RATIO, EARLY_CLAIM_DAYS, FRAUD_RISK_BANDS, FRAUD_REVIEW_THRESHOLD, LATE_DECLARATION_DAYS,
 )
 from src.models.decision import FraudReport, FraudSignal
+from src.utils import fr
 from src.models.evidence import EvidenceStore
 from src.utils.vocab import RELEVANT_REGIONS, SEVERITY_ORDER
 
@@ -49,8 +50,8 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         d = store.get(uid)
         sig.append(FraudSignal(
             name="unrelated_attachment",
-            description=f"document '{d.attributes['file']}' concerns {', '.join(d.attributes['regions'])}, "
-                        f"which does not match a '{itype}' incident; it was excluded from amount/date checks",
+            description=f"le document « {d.attributes['file']} » concerne {fr.regions(d.attributes['regions'])}, "
+                        f"ce qui ne correspond pas à un sinistre « {fr.incident(itype)} » ; il est exclu des contrôles de montant et de date",
             weight=0.05, confidence=d.confidence, evidence_ids=[uid] + ([itype_ev.evidence_id] if itype_ev else [])))
 
     amounts = [e for e in store.by_kind("document_amount")
@@ -64,7 +65,7 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
             if ratio >= AMOUNT_MISMATCH_RATIO:
                 sig.append(FraudSignal(
                     name="amount_mismatch",
-                    description=f"declared amount {declared:.0f} EUR vs repair estimate {doc_amt:.0f} EUR (x{ratio:.1f})",
+                    description=f"montant déclaré {declared:.0f} EUR contre {doc_amt:.0f} EUR au devis (x{ratio:.1f})",
                     weight=0.35 if ratio >= 2 else 0.25, confidence=a_doc.confidence,
                     evidence_ids=[est_ev.evidence_id, a_doc.evidence_id], material=True))
 
@@ -77,8 +78,8 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
             if ddate < inc_date:
                 sig.append(FraudSignal(
                     name="document_predates_incident",
-                    description=f"{d.attributes['doc_type'].replace('_', ' ')} dated {ddate} is "
-                                f"{(inc_date - ddate).days} day(s) before the declared incident ({inc_date})",
+                    description=f"{fr.DOC_TYPE.get(d.attributes['doc_type'], 'document')} daté du {ddate}, soit "
+                                f"{(inc_date - ddate).days} jour(s) avant le sinistre déclaré ({inc_date})",
                     weight=0.30, confidence=d.confidence, evidence_ids=[inc_ev.evidence_id, d.evidence_id],
                     material=True))
 
@@ -91,8 +92,8 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         if gap >= 1:
             sig.append(FraudSignal(
                 name="severity_mismatch",
-                description=f"description implies '{declared_sev}' damage but the most damaged photo shows "
-                            f"'{worst.attributes['severity']}'",
+                description=f"la description évoque un dommage {fr.SEVERITY[declared_sev]} mais la photo la plus endommagée "
+                            f"montre un dommage {fr.SEVERITY.get(worst.attributes['severity'], '?')}",
                 weight=0.20 if gap >= 2 else 0.08, confidence=worst.confidence,
                 evidence_ids=[desc.evidence_id, worst.evidence_id], material=gap >= 2))
 
@@ -103,7 +104,7 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
     if declared_regions and damaged and not (declared_regions & damaged):
         sig.append(FraudSignal(
             name="damage_location_contradiction",
-            description=f"claimant declares damage at {sorted(declared_regions)} but photos show damage at {sorted(damaged)}",
+            description=f"dommage déclaré à l'{fr.regions(declared_regions)} mais les photos montrent un dommage à : {fr.regions(damaged)}",
             weight=0.25, confidence=min(e.confidence for e in damaged_evs),
             evidence_ids=[desc.evidence_id] + [e.evidence_id for e in damaged_evs], material=True))
     elif declared_regions and not (declared_regions & damaged):
@@ -112,7 +113,7 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         if clean:
             sig.append(FraudSignal(
                 name="declared_area_undamaged_in_photo",
-                description=f"the photo(s) of the declared area {sorted(declared_regions)} show no notable damage",
+                description=f"la ou les photos de la zone déclarée ({fr.regions(declared_regions)}) ne montrent aucun dommage notable",
                 weight=0.20, confidence=min(e.confidence for e in clean),
                 evidence_ids=[desc.evidence_id] + [e.evidence_id for e in clean]))
 
@@ -122,7 +123,7 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         if zr and damaged and not (zr & damaged):
             sig.append(FraudSignal(
                 name="estimate_photo_location_mismatch",
-                description=f"repair estimate covers {sorted(zr)} but photos show damage at {sorted(damaged)}",
+                description=f"le devis porte sur : {fr.regions(zr)}, mais les photos montrent un dommage à : {fr.regions(damaged)}",
                 weight=0.20, confidence=min([z.confidence] + [e.confidence for e in damaged_evs]),
                 evidence_ids=[z.evidence_id] + [e.evidence_id for e in damaged_evs], material=True))
 
@@ -132,16 +133,16 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         delay = decl.attributes["delay_days"]
         if delay < 0:
             sig.append(FraudSignal(name="declared_before_incident",
-                                   description=f"claim declared {-delay} day(s) before the incident date",
+                                   description=f"sinistre déclaré {-delay} jour(s) avant la date des faits",
                                    weight=0.30, confidence=1.0, material=True,
                                    evidence_ids=[decl.evidence_id] + ([inc_ev.evidence_id] if inc_ev else [])))
         elif delay > LATE_DECLARATION_DAYS:
-            sig.append(FraudSignal(name="late_declaration", description=f"declared {delay} days after the incident",
+            sig.append(FraudSignal(name="late_declaration", description=f"déclaré {delay} jours après les faits",
                                    weight=0.10, confidence=1.0, evidence_ids=[decl.evidence_id]))
     period = store.first("policy_period")
     days = period.attributes.get("days_since_policy_start") if period else None
     if days is not None and 0 <= days <= EARLY_CLAIM_DAYS:
-        sig.append(FraudSignal(name="early_claim", description=f"incident {days} day(s) after policy start",
+        sig.append(FraudSignal(name="early_claim", description=f"sinistre survenu {days} jour(s) après le début du contrat",
                                weight=0.10, confidence=1.0, evidence_ids=[period.evidence_id]))
     score = 1.0
     for s in sig:

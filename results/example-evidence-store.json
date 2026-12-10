@@ -6,7 +6,7 @@
       "evidence_id": "ev-form-description",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-001#/incident/description",
-      "claim": "The claimant describes the incident as: \"Lateral impact while parking.\"",
+      "claim": "L'assur\u00e9 d\u00e9crit le sinistre ainsi : \u00ab Lateral impact while parking. \u00bb",
       "confidence": 1.0,
       "attributes": {
         "kind": "description",
@@ -21,7 +21,7 @@
       "evidence_id": "ev-form-estimated-amount",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-001#/estimated_amount_eur",
-      "claim": "The claimant estimates the loss at 1850 EUR.",
+      "claim": "L'assur\u00e9 estime le pr\u00e9judice \u00e0 1850 EUR.",
       "confidence": 1.0,
       "attributes": {
         "kind": "estimated_amount",
@@ -32,7 +32,7 @@
       "evidence_id": "ev-form-incident-date",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-001#/incident/date",
-      "claim": "The declared incident date is 2026-11-17.",
+      "claim": "La date du sinistre d\u00e9clar\u00e9e est le 2026-11-17.",
       "confidence": 1.0,
       "attributes": {
         "kind": "incident_date",
@@ -43,7 +43,7 @@
       "evidence_id": "ev-form-incident-type",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-001#/incident/type",
-      "claim": "The incident type is 'collision' (declared).",
+      "claim": "Le type de sinistre est \u00ab collision \u00bb (d\u00e9clar\u00e9).",
       "confidence": 1.0,
       "attributes": {
         "kind": "incident_type",
@@ -56,7 +56,7 @@
       "evidence_id": "ev-image-damage-left-side",
       "source_type": "image",
       "source_ref": "damage-left-side.svg#svg-structure",
-      "claim": "Image 'damage-left-side.svg' shows moderate damage (side).",
+      "claim": "L'image \u00ab damage-left-side.svg \u00bb montre un dommage mod\u00e9r\u00e9 (c\u00f4t\u00e9).",
       "confidence": 0.9,
       "attributes": {
         "kind": "damage_assessment",
@@ -81,7 +81,7 @@
       "evidence_id": "ev-pdf-repair-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#total",
-      "claim": "Document 'repair-estimate.txt' states a total of 1850.00 EUR.",
+      "claim": "Le document \u00ab repair-estimate.txt \u00bb indique un total de 1850.00 EUR.",
       "confidence": 0.97,
       "attributes": {
         "kind": "document_amount",
@@ -97,7 +97,7 @@
       "evidence_id": "ev-pdf-repair-estimate-date",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#date",
-      "claim": "Document 'repair-estimate.txt' is dated 2026-11-18.",
+      "claim": "Le document \u00ab repair-estimate.txt \u00bb est dat\u00e9 du 2026-11-18.",
       "confidence": 0.95,
       "attributes": {
         "kind": "document_date",
@@ -110,7 +110,7 @@
       "evidence_id": "ev-pdf-repair-estimate-doctype",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#plain-text",
-      "claim": "Document 'repair-estimate.txt' is a repair estimate (ref. DEV-001).",
+      "claim": "Le document \u00ab repair-estimate.txt \u00bb est un devis de r\u00e9paration (r\u00e9f. DEV-001).",
       "confidence": 0.9,
       "attributes": {
         "kind": "document_type",
@@ -128,7 +128,7 @@
       "evidence_id": "ev-pdf-repair-estimate-zone",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#zone",
-      "claim": "Document 'repair-estimate.txt' concerns: aile avant gauche et portiere avant gauche.",
+      "claim": "Le document \u00ab repair-estimate.txt \u00bb concerne : aile avant gauche et portiere avant gauche.",
       "confidence": 0.9,
       "attributes": {
         "kind": "document_zone",
@@ -144,7 +144,7 @@
       "evidence_id": "ev-policy-coverage",
       "source_type": "contract",
       "source_ref": "policy:POL-SYN-AUTO-001#coverage",
-      "claim": "Policy POL-SYN-AUTO-001 covers collision_damage, theft, glass; the declared incident needs 'collision_damage': covered.",
+      "claim": "Le contrat POL-SYN-AUTO-001 couvre : dommages collision, vol, bris de glace ; le sinistre d\u00e9clar\u00e9 rel\u00e8ve de \u00ab dommages collision \u00bb : couvert.",
       "confidence": 1.0,
       "attributes": {
         "kind": "policy_coverage",
@@ -162,7 +162,7 @@
       "evidence_id": "ev-policy-deductible",
       "source_type": "contract",
       "source_ref": "policy:POL-SYN-AUTO-001#deductible",
-      "claim": "The policy deductible is 300 EUR.",
+      "claim": "La franchise du contrat est de 300 EUR.",
       "confidence": 1.0,
       "attributes": {
         "kind": "policy_deductible",
@@ -173,7 +173,7 @@
       "evidence_id": "ev-policy-period",
       "source_type": "contract",
       "source_ref": "policy:POL-SYN-AUTO-001#effective_dates",
-      "claim": "Policy POL-SYN-AUTO-001 is effective from 2026-01-01 to 2026-12-31; incident within period: yes.",
+      "claim": "Le contrat POL-SYN-AUTO-001 est en vigueur du 2026-01-01 au 2026-12-31 ; sinistre dans la p\u00e9riode : oui.",
       "confidence": 1.0,
       "attributes": {
         "kind": "policy_period",

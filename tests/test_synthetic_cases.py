@@ -49,7 +49,7 @@ def test_002_no_invented_conclusion(synthetic_results):
     d = synthetic_results["CLM-SYN-002"].decision
     assert d.eligible_amount_eur is None
     assert "C-04" not in d.citations  # missing evidence is not treated as fraud (C-03)
-    assert any("repair estimate" in r for r in d.review_reasons)
+    assert any("devis de réparation" in r for r in d.review_reasons)
 
 
 def test_003_fraud_review_without_accusation(synthetic_results):

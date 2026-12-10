@@ -20,49 +20,50 @@ def _clause_lines(store: EvidenceStore, decision: Decision) -> list[str]:
 
 def generate_letter(decision: Decision, store: EvidenceStore) -> str:
     head = [
-        "PROJET DE LETTRE - genere automatiquement, a relire avant envoi",
-        f"Objet : votre declaration de sinistre {decision.claim_id}",
+        "PROJET DE LETTRE - généré automatiquement, à relire avant envoi",
+        f"Objet : votre déclaration de sinistre {decision.claim_id}",
         "",
         "Madame, Monsieur,",
         "",
     ]
     if decision.decision == "covered" and decision.route == "automatic":
         body = [
-            "Nous avons bien recu votre declaration et les pieces jointes. Apres analyse, votre sinistre est "
+            "Nous avons bien reçu votre déclaration et les pièces jointes. Après analyse, votre sinistre est "
             "pris en charge au titre de la garantie dommages collision.",
-            f"Le montant indemnisable s'eleve a {decision.eligible_amount_eur:.2f} EUR, apres deduction de la "
+            f"Le montant indemnisable s'élève à {decision.eligible_amount_eur:.2f} EUR, apres deduction de la "
             f"franchise contractuelle de {decision.deductible_eur:.2f} EUR.",
         ]
     elif decision.decision == "not_covered" and decision.route == "automatic":
         body = [
-            "Nous avons bien recu votre declaration. Apres analyse, nous sommes au regret de vous informer que "
-            "ce sinistre n'entre pas dans le champ des garanties de votre contrat, pour la raison suivante :",
+            "Nous avons bien reçu votre déclaration. Après analyse, nous sommes au regret de vous informer que "
+            "ce sinistre n'entre pas dans le champ des garanties de votre contrat, en application de la clause "
+            "rappelée ci-dessous.",
         ]
     elif decision.route == "fraud_review":
         # neutral wording: no accusation towards the policyholder
         body = [
-            "Nous avons bien recu votre declaration. Certaines informations du dossier necessitent une "
-            "verification complementaire par un gestionnaire avant qu'une decision puisse etre prise.",
-            "Un gestionnaire pourra vous contacter afin d'obtenir des precisions. Cette etape est habituelle "
-            "et ne prejuge pas de la decision finale.",
+            "Nous avons bien reçu votre déclaration. Certaines informations du dossier nécessitent une "
+            "vérification complémentaire par un gestionnaire avant qu'une décision puisse être prise.",
+            "Un gestionnaire pourra vous contacter afin d'obtenir des précisions. Cette étape est habituelle "
+            "et ne préjuge pas de la décision finale.",
         ]
     else:
-        missing = [r for r in decision.review_reasons if "missing" in r.lower() or "unusable" in r.lower()
-                   or "absent" in r.lower()]
-        body = ["Nous avons bien recu votre declaration. Votre dossier a ete transmis a un gestionnaire pour "
+        missing = [e.claim for e in store.evidences
+                   if e.kind in ("missing_evidence", "unreadable_file", "extraction_failed")]
+        body = ["Nous avons bien reçu votre déclaration. Votre dossier a été transmis à un gestionnaire pour "
                 "examen."]
         if missing:
             body.append("Afin de poursuivre l'instruction, merci de nous transmettre ou de nous renvoyer :")
             body += [f"  - {m}" for m in missing]
     clauses = _clause_lines(store, decision)
     if clauses and decision.route != "fraud_review":
-        body += ["", "References contractuelles :", *clauses]
+        body += ["", "Références contractuelles :", *clauses]
     tail = [
         "",
-        f"References du dossier (preuves) : {', '.join(decision.evidence_citations())}",
+        f"Références du dossier (preuves) : {', '.join(decision.evidence_citations())}",
         "",
         "Nous restons a votre disposition pour toute question.",
-        "Veuillez agreer, Madame, Monsieur, nos salutations distinguees.",
+        "Veuillez agréer, Madame, Monsieur, nos salutations distinguées.",
         "Le service sinistres",
     ]
     return "\n".join(head + body + tail)

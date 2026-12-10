@@ -240,29 +240,29 @@ def classify_attachment(att: Attachment) -> Attachment:
     """Decide which specialist handles a file, using extension AND content sniffing."""
     p = att.path
     if not p.exists():
-        return att.model_copy(update={"kind": "missing", "classification_note": "file declared but not found"})
+        return att.model_copy(update={"kind": "missing", "classification_note": "fichier déclaré mais introuvable"})
     size = p.stat().st_size
     if size == 0:
-        return att.model_copy(update={"kind": "unsupported", "classification_note": "empty file"})
+        return att.model_copy(update={"kind": "unsupported", "classification_note": "fichier vide"})
     if size > MAX_FILE_BYTES:
-        return att.model_copy(update={"kind": "unsupported", "classification_note": f"file too large ({size} bytes)"})
+        return att.model_copy(update={"kind": "unsupported", "classification_note": f"fichier trop volumineux ({size} octets)"})
     ext = p.suffix.lower()
     head = p.read_bytes()[:16]
     sniffed = next((k for magic, k in _MAGIC if head.startswith(magic)), None)
     if ext in IMAGE_EXT:
         kind, note = "image", None
         if ext != ".svg" and sniffed not in (None, "image"):
-            note = f"extension {ext} but content looks like {sniffed}"
+            note = f"extension {ext} mais le contenu ressemble à : {sniffed}"
     elif ext in DOCUMENT_EXT:
         kind, note = "document", None
         if ext == ".pdf" and sniffed != "document":
-            note = "extension .pdf but no %PDF header"
+            note = "extension .pdf mais pas d'en-tête %PDF"
     elif ext in FORM_EXT:
         kind, note = "form", None
     elif ext in AUDIO_EXT:
-        kind, note = "audio", "audio modality not implemented in this prototype"
+        kind, note = "audio", "modalité audio non implémentée dans ce prototype"
     else:
-        kind, note = "unsupported", f"unsupported file type '{ext or 'none'}'"
+        kind, note = "unsupported", f"type de fichier non pris en charge « {ext or 'aucun'} »"
     return att.model_copy(update={"kind": kind, "classification_note": note})
 
 

@@ -13,6 +13,7 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 from src.evidence_store.store import EvidenceStoreManager, slug
+from src.utils import fr
 from src.models.claim import Attachment
 from src.utils.vocab import regions_in
 
@@ -29,12 +30,12 @@ def extract_text(path) -> tuple[str, str]:
         try:
             reader = PdfReader(str(path))
             if reader.is_encrypted:
-                raise DocumentUnreadable("PDF is encrypted")
+                raise DocumentUnreadable("PDF chiffré")
             text = "\n".join((page.extract_text() or "") for page in reader.pages)
         except (PdfReadError, ValueError, KeyError, OSError) as exc:
-            raise DocumentUnreadable(f"PDF cannot be parsed: {exc}") from exc
+            raise DocumentUnreadable(f"PDF illisible : {exc}") from exc
         if len(text.strip()) < 10:
-            raise DocumentUnreadable("PDF has no extractable text (scanned? OCR not implemented)")
+            raise DocumentUnreadable("PDF sans texte extractible (document scanné ? OCR non implémenté)")
         return text, "pypdf"
     raw = path.read_bytes()
     try:
@@ -43,10 +44,10 @@ def extract_text(path) -> tuple[str, str]:
         try:
             text = raw.decode("latin-1")
         except UnicodeDecodeError as exc:  # pragma: no cover
-            raise DocumentUnreadable("text encoding not recognised") from exc
+            raise DocumentUnreadable("encodage du texte non reconnu") from exc
     printable = sum(ch.isprintable() or ch in "\r\n\t" for ch in text)
     if not text.strip() or printable / max(1, len(text)) < 0.9:
-        raise DocumentUnreadable("document is empty or binary/garbled")
+        raise DocumentUnreadable("document vide ou binaire/illisible")
     return text, "plain-text"
 
 
@@ -123,14 +124,14 @@ def run_pdf_agent(documents: list[Attachment], esm: EvidenceStoreManager) -> dic
         except DocumentUnreadable as exc:
             errors.append(f"low_quality: {att.name}: {exc}")
             add(evidence_id=f"ev-pdf-{sid}-unreadable", source_ref=att.name,
-                claim=f"The document '{att.name}' is unusable: {exc}", confidence=1.0,
+                claim=f"Le document « {att.name} » est inutilisable : {exc}", confidence=1.0,
                 attributes={"kind": "unreadable_file", "file": att.name, "modality": "document",
                             "error_state": "low_quality", "reason": str(exc)})
             continue
         f = extract_fields(text)
         add(evidence_id=f"ev-pdf-{sid}-doctype", source_ref=f"{att.name}#{method}",
-            claim=f"Document '{att.name}' is a {f['doc_type'].replace('_', ' ')}"
-                  + (f" (ref. {f['reference']})." if f["reference"] else "."),
+            claim=f"Le document « {att.name} » est un {fr.DOC_TYPE.get(f['doc_type'], f['doc_type'])}"
+                  + (f" (réf. {f['reference']})." if f["reference"] else "."),
             confidence=0.9 if f["doc_type"] != "other" else 0.5,
             attributes={"kind": "document_type", "file": att.name, "doc_type": f["doc_type"],
                         "reference": f["reference"], "regions": f["regions"], "zone_text": f["zone_text"],
@@ -138,24 +139,24 @@ def run_pdf_agent(documents: list[Attachment], esm: EvidenceStoreManager) -> dic
         if f["amount_eur"] is not None:
             several = len(set(f["amount_candidates"])) > 1
             add(evidence_id=f"ev-pdf-{sid}-amount", source_ref=f"{att.name}#total",
-                claim=f"Document '{att.name}' states a total of {f['amount_eur']:.2f} EUR.",
+                claim=f"Le document « {att.name} » indique un total de {f['amount_eur']:.2f} EUR.",
                 confidence=0.85 if several else 0.97,
                 attributes={"kind": "document_amount", "file": att.name, "doc_type": f["doc_type"],
                             "amount_eur": f["amount_eur"], "candidates": f["amount_candidates"]})
         elif f["doc_type"] == "repair_estimate":
             errors.append(f"extraction_failed: {att.name}: total amount not found")
             add(evidence_id=f"ev-pdf-{sid}-amount-missing", source_ref=att.name,
-                claim=f"No total amount could be extracted from '{att.name}'.", confidence=0.9,
+                claim=f"Aucun montant total n'a pu être extrait de « {att.name} ».", confidence=0.9,
                 attributes={"kind": "extraction_failed", "file": att.name, "field": "amount_eur",
                             "error_state": "extraction_failed"})
         if f["date"] is not None:
             add(evidence_id=f"ev-pdf-{sid}-date", source_ref=f"{att.name}#date",
-                claim=f"Document '{att.name}' is dated {f['date'].isoformat()}.", confidence=0.95,
+                claim=f"Le document « {att.name} » est daté du {f['date'].isoformat()}.", confidence=0.95,
                 attributes={"kind": "document_date", "file": att.name, "doc_type": f["doc_type"],
                             "date": f["date"].isoformat()})
         if f["zone_text"] or f["regions"]:
             add(evidence_id=f"ev-pdf-{sid}-zone", source_ref=f"{att.name}#zone",
-                claim=f"Document '{att.name}' concerns: {f['zone_text'] or ', '.join(f['regions'])}.",
+                claim=f"Le document « {att.name} » concerne : {f['zone_text'] or fr.regions(f['regions'])}.",
                 confidence=0.9 if f["zone_text"] else 0.6,
                 attributes={"kind": "document_zone", "file": att.name, "doc_type": f["doc_type"],
                             "regions": f["regions"], "zone_text": f["zone_text"]})

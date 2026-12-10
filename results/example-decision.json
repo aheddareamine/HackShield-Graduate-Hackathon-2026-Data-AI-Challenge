@@ -24,7 +24,7 @@
   ],
   "statements": [
     {
-      "text": "The incident (collision, 2026-11-17) falls within the policy period and the collision cover is active.",
+      "text": "Le sinistre (collision, 2026-11-17) survient pendant la période de validité du contrat et la garantie collision est active.",
       "evidence_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "text": "The photos show damage consistent with the declaration: Image 'damage-left-side.svg' shows moderate damage (side).",
+      "text": "Les photos montrent des dommages cohérents avec la déclaration : L'image « damage-left-side.svg » montre un dommage modéré (côté).",
       "evidence_ids": [
         "ev-image-damage-left-side",
         "ev-form-description"
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "text": "Eligible amount = repair estimate 1850.00 EUR - deductible 300.00 EUR = 1550.00 EUR.",
+      "text": "Montant indemnisable = devis 1850.00 EUR - franchise 300.00 EUR = 1550.00 EUR.",
       "evidence_ids": [
         "ev-pdf-repair-estimate-amount",
         "ev-policy-deductible",
@@ -61,7 +61,7 @@
   "confidence": 0.9,
   "review_reasons": [],
   "error_states": [],
-  "explanation": "Covered collision (C-01). Eligible amount 1550.00 EUR after the 300 EUR deductible (C-05).",
+  "explanation": "Collision couverte (C-01). Montant indemnisable de 1550.00 EUR après déduction de la franchise de 300 EUR (C-05).",
   "arbiter": "rules-v1",
   "disclaimer": null
 }

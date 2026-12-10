@@ -84,7 +84,7 @@ class Orchestrator:
         if intake.is_blocking(bundle):
             esm.add("orchestrator", evidence_id="ev-intake-claim-form-invalid", source_type="form",
                     source_ref="claim.json", confidence=1.0,
-                    claim="The claim form is missing or invalid: " + "; ".join(bundle.intake_errors),
+                    claim="La déclaration est absente ou invalide : " + "; ".join(bundle.intake_errors),
                     attributes={"kind": "missing_evidence", "requirement": "claim_form", "blocking": True,
                                 "error_state": "invalid_input"})
             trace.append(StepTrace(step="specialists", status="skipped", duration_ms=0.0,
@@ -104,7 +104,7 @@ class Orchestrator:
                     if fut.result() is None:  # agent crashed -> observable evidence of the failure
                         esm.add("orchestrator", evidence_id=f"ev-agent-{name.replace('_', '-')}-failed",
                                 source_type="form", source_ref=name, confidence=1.0,
-                                claim=f"The {name.replace('_', ' ')} failed; its modality was not analysed.",
+                                claim=f"L'agent « {name} » a échoué ; sa modalité n'a pas été analysée.",
                                 attributes={"kind": "extraction_failed", "agent": name,
                                             "error_state": "extraction_failed"})
             # stable order regardless of thread scheduling (reproducible output)
@@ -183,16 +183,16 @@ class Orchestrator:
         anchor = [e.evidence_id for e in store.evidences if e.kind in ("incident_type", "description", "missing_evidence")][:2] \
             or [store.evidences[0].evidence_id] if store.evidences else []
         clause_evs = [store.clause(c).evidence_id for c in clauses]
-        st = [Statement(text="The automated decision was rejected by the citation validator; the file is "
-                             "routed to a human reviewer with all evidence attached.",
+        st = [Statement(text="La décision automatique a été rejetée par le validateur de citations ; le dossier "
+                             "est transmis à un gestionnaire avec l'ensemble des preuves.",
                         evidence_ids=anchor + clause_evs, clause_ids=clauses)]
         cites = list(dict.fromkeys(anchor + clause_evs + clauses))
         d = Decision(claim_id=store.claim_id, decision="undetermined", route="human_review", needs_human_review=True,
                      fraud_score=store.fraud.score, fraud_risk="unknown", fraud_signals=list(store.fraud.signals),
                      citations=cites, statements=st, confidence=0.0,
-                     review_reasons=["automated decision rejected (citation_invalid)"],
+                     review_reasons=["décision automatique rejetée (citation_invalid)"],
                      error_states=["citation_invalid", "needs_human_review"],
-                     explanation="Automated decision rejected by the validator; human review required.",
+                     explanation="Décision automatique rejetée par le validateur ; revue humaine requise.",
                      arbiter="safe-fallback", disclaimer=DISCLAIMER)
         check = validate_decision(d, store, clause_ids)
         trace.append(StepTrace(step="arbiter_fallback", status="ok" if check.valid else "degraded", duration_ms=0.0,

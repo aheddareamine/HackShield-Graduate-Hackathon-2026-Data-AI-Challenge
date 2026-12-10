@@ -22,34 +22,34 @@ def audit(store: EvidenceStore, fraud: FraudReport) -> tuple[str, list[str]]:
         issues.append(f"[{level}] {s.name}: {s.description} [{', '.join(s.evidence_ids)}]")
 
     for g in store.by_kind("missing_evidence"):
-        issues.append(f"[minor] missing evidence: {g.claim} [{g.evidence_id}]")
+        issues.append(f"[minor] pièce manquante : {g.claim} [{g.evidence_id}]")
     for u in store.by_kind("unreadable_file"):
-        issues.append(f"[minor] unusable file: {u.claim} [{u.evidence_id}]")
+        issues.append(f"[minor] fichier inutilisable : {u.claim} [{u.evidence_id}]")
     for x in store.by_kind("extraction_failed"):
-        issues.append(f"[minor] extraction failed: {x.claim} [{x.evidence_id}]")
+        issues.append(f"[minor] extraction en échec : {x.claim} [{x.evidence_id}]")
     for i in store.by_kind("intake_issue"):
         if i.attributes.get("severity") == "invalid_input":
-            issues.append(f"[minor] intake: {i.attributes['message']} [{i.evidence_id}]")
+            issues.append(f"[minor] réception : {i.attributes['message']} [{i.evidence_id}]")
 
     period = store.first("policy_period")
     if period and period.attributes.get("incident_in_period") is False:
-        issues.append(f"[minor] incident date is outside the policy period [{period.evidence_id}]")
+        issues.append(f"[minor] la date du sinistre est hors de la période de validité du contrat [{period.evidence_id}]")
     elif period and period.attributes.get("incident_in_period") is None:
-        issues.append(f"[minor] policy period could not be verified [{period.evidence_id}]")
+        issues.append(f"[minor] la période de validité du contrat n'a pas pu être vérifiée [{period.evidence_id}]")
 
     itype = store.first("incident_type")
     if itype and itype.attributes.get("inferred"):
-        issues.append(f"[info] incident type was inferred from the description [{itype.evidence_id}]")
+        issues.append(f"[info] le type de sinistre a été déduit de la description [{itype.evidence_id}]")
 
     for e in store.evidences:
         if e.kind in KEY_KINDS and e.confidence < AUTO_DECISION_MIN_CONFIDENCE and e.kind != "damage_assessment":
-            issues.append(f"[minor] low-confidence key evidence ({e.confidence:.2f}): {e.claim} [{e.evidence_id}]")
+            issues.append(f"[minor] preuve clé peu fiable ({e.confidence:.2f}) : {e.claim} [{e.evidence_id}]")
         if e.kind == "damage_assessment" and e.attributes.get("assessed") and e.confidence < AUTO_DECISION_MIN_CONFIDENCE:
-            issues.append(f"[minor] low-confidence image assessment ({e.confidence:.2f}) [{e.evidence_id}]")
+            issues.append(f"[minor] analyse d'image peu fiable ({e.confidence:.2f}) [{e.evidence_id}]")
 
     amounts = store.by_kind("document_amount")
     if any(len(set(a.attributes.get("candidates", []))) > 1 for a in amounts):
-        issues.append("[info] several amounts found in a document; the last total was used")
+        issues.append("[info] plusieurs montants trouvés dans un document ; le dernier total a été retenu")
 
     if any(i.startswith("[material]") for i in issues):
         status = "inconsistent"

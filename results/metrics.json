@@ -80,20 +80,20 @@
       }
     },
     "operations": {
-      "latency_ms_mean": 4.8149999999999995,
-      "latency_ms_p95": 8.36,
+      "latency_ms_mean": 3.7875,
+      "latency_ms_p95": 7.07,
       "step_latency_ms_mean": {
-        "intake_validation": 0.9,
-        "form_agent": 0.26,
-        "policy_agent": 0.06,
-        "image_agent": 0.38,
-        "pdf_agent": 0.28,
+        "intake_validation": 0.72,
+        "form_agent": 0.24,
+        "policy_agent": 0.05,
+        "image_agent": 0.26,
+        "pdf_agent": 0.16,
         "completeness_check": 0.02,
         "fraud_aggregator": 0.0,
-        "contract_reasoner": 0.33,
-        "coherence_auditor": 0.15,
+        "contract_reasoner": 0.24,
+        "coherence_auditor": 0.1,
         "schema_validation": 0.0,
-        "arbiter": 0.24
+        "arbiter": 0.18
       },
       "step_status_counts": {
         "intake_validation": {
@@ -167,7 +167,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 8.36,
+        "latency_ms": 7.07,
         "review_reasons": []
       },
       {
@@ -196,9 +196,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.04,
+        "latency_ms": 2.53,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : un devis de r\u00e9paration lisible avec un montant total."
         ]
       },
       {
@@ -233,11 +233,11 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.42,
+        "latency_ms": 3.22,
         "review_reasons": [
-          "fraud score 0.56 / consistency 'inconsistent'",
-          "[material] amount_mismatch: declared amount 9800 EUR vs repair estimate 1850 EUR (x5.3) (weight=0.35, confidence=0.97, evidence=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])",
-          "[material] document_predates_incident: repair estimate dated 2026-11-18 is 7 day(s) before the declared incident (2026-11-25) (weight=0.30, confidence=0.95, evidence=[ev-form-incident-date, ev-pdf-repair-estimate-date])"
+          "score de fraude 0.56 / coh\u00e9rence \u00ab inconsistent \u00bb",
+          "[material] amount_mismatch : montant d\u00e9clar\u00e9 9800 EUR contre 1850 EUR au devis (x5.3) (poids=0.35, confiance=0.97, preuves=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])",
+          "[material] document_predates_incident : devis de r\u00e9paration dat\u00e9 du 2026-11-18, soit 7 jour(s) avant le sinistre d\u00e9clar\u00e9 (2026-11-25) (poids=0.30, confiance=0.95, preuves=[ev-form-incident-date, ev-pdf-repair-estimate-date])"
         ]
       },
       {
@@ -265,7 +265,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 4.44,
+        "latency_ms": 2.33,
         "review_reasons": []
       }
     ]
@@ -351,20 +351,20 @@
       }
     },
     "operations": {
-      "latency_ms_mean": 8.211333333333334,
-      "latency_ms_p95": 25.52,
+      "latency_ms_mean": 7.816666666666666,
+      "latency_ms_p95": 21.74,
       "step_latency_ms_mean": {
         "intake_validation": 0.38,
         "form_agent": 0.08,
+        "image_agent": 1.68,
         "policy_agent": 0.05,
-        "image_agent": 1.95,
-        "pdf_agent": 3.35,
+        "pdf_agent": 3.07,
         "completeness_check": 0.02,
         "fraud_aggregator": 0.0,
         "contract_reasoner": 0.2,
         "coherence_auditor": 0.13,
         "schema_validation": 0.0,
-        "arbiter": 0.23
+        "arbiter": 0.21
       },
       "step_status_counts": {
         "intake_validation": {
@@ -374,12 +374,12 @@
         "form_agent": {
           "ok": 15
         },
-        "policy_agent": {
-          "ok": 15
-        },
         "image_agent": {
           "ok": 14,
           "degraded": 1
+        },
+        "policy_agent": {
+          "ok": 15
         },
         "pdf_agent": {
           "ok": 15
@@ -440,7 +440,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 51.31,
+        "latency_ms": 47.65,
         "review_reasons": []
       },
       {
@@ -472,9 +472,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 4.14,
+        "latency_ms": 5.01,
         "review_reasons": [
-          "no retrieved clause establishes coverage for this incident type"
+          "aucune clause retrouv\u00e9e n'\u00e9tablit la garantie pour ce type de sinistre"
         ]
       },
       {
@@ -503,9 +503,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.87,
+        "latency_ms": 4.45,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a usable photo of the damage."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une photo exploitable des dommages."
         ]
       },
       {
@@ -538,10 +538,10 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 4.79,
+        "latency_ms": 5.07,
         "review_reasons": [
-          "fraud score 0.34 / consistency 'inconsistent'",
-          "[material] amount_mismatch: declared amount 7500 EUR vs repair estimate 2100 EUR (x3.6) (weight=0.35, confidence=0.97, evidence=[ev-form-estimated-amount, ev-pdf-estimate-amount])"
+          "score de fraude 0.34 / coh\u00e9rence \u00ab inconsistent \u00bb",
+          "[material] amount_mismatch : montant d\u00e9clar\u00e9 7500 EUR contre 2100 EUR au devis (x3.6) (poids=0.35, confiance=0.97, preuves=[ev-form-estimated-amount, ev-pdf-estimate-amount])"
         ]
       },
       {
@@ -569,7 +569,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 3.51,
+        "latency_ms": 4.01,
         "review_reasons": []
       },
       {
@@ -599,9 +599,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.54,
+        "latency_ms": 4.25,
         "review_reasons": [
-          "C-01 conditions not met: {\"incident_is_collision\": true, \"policy_covers_collision\": true, \"incident_within_policy_period\": false, \"damage_consistent_with_event\": \"evaluated by the coherence auditor (see consistency section)\"}"
+          "conditions de C-01 non remplies (non : le sinistre est dans la p\u00e9riode de validit\u00e9 du contrat)"
         ]
       },
       {
@@ -632,10 +632,10 @@
           "low_quality",
           "needs_human_review"
         ],
-        "latency_ms": 25.52,
+        "latency_ms": 21.74,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a usable photo of the damage (the supplied image is unreadable).",
-          "The image 'photo.jpg' is unusable: image cannot be decoded: cannot identify image file '/home/ouimaison/HackShield/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/eval-split/tst-007/photo.jpg'"
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une photo exploitable des dommages (l'image fournie est illisible).",
+          "L'image \u00ab photo.jpg \u00bb est inutilisable : image impossible \u00e0 d\u00e9coder : cannot identify image file '/home/ouimaison/HackShield/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/eval-split/tst-007/photo.jpg'"
         ]
       },
       {
@@ -664,9 +664,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 5.34,
+        "latency_ms": 5.79,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a usable photo of the damage (images were supplied but none could be assessed)."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une photo exploitable des dommages (des images ont \u00e9t\u00e9 fournies mais aucune n'a pu \u00eatre \u00e9valu\u00e9e)."
         ]
       },
       {
@@ -701,7 +701,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 3.82,
+        "latency_ms": 3.23,
         "review_reasons": []
       },
       {
@@ -733,9 +733,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 2.36,
+        "latency_ms": 2.25,
         "review_reasons": [
-          "no retrieved clause establishes coverage for this incident type"
+          "aucune clause retrouv\u00e9e n'\u00e9tablit la garantie pour ce type de sinistre"
         ]
       },
       {
@@ -768,10 +768,10 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 2.88,
+        "latency_ms": 2.65,
         "review_reasons": [
-          "fraud score 0.28 / consistency 'inconsistent'",
-          "[material] document_predates_incident: repair estimate dated 2026-09-20 is 5 day(s) before the declared incident (2026-09-25) (weight=0.30, confidence=0.95, evidence=[ev-form-incident-date, ev-pdf-estimate-date])"
+          "score de fraude 0.28 / coh\u00e9rence \u00ab inconsistent \u00bb",
+          "[material] document_predates_incident : devis de r\u00e9paration dat\u00e9 du 2026-09-20, soit 5 jour(s) avant le sinistre d\u00e9clar\u00e9 (2026-09-25) (poids=0.30, confiance=0.95, preuves=[ev-form-incident-date, ev-pdf-estimate-date])"
         ]
       },
       {
@@ -803,10 +803,10 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 2.78,
+        "latency_ms": 3.29,
         "review_reasons": [
-          "fraud score 0.23 / consistency 'inconsistent'",
-          "[material] damage_location_contradiction: claimant declares damage at ['front'] but photos show damage at ['rear'] (weight=0.25, confidence=0.90, evidence=[ev-form-description, ev-image-rear])"
+          "score de fraude 0.23 / coh\u00e9rence \u00ab inconsistent \u00bb",
+          "[material] damage_location_contradiction : dommage d\u00e9clar\u00e9 \u00e0 l'avant mais les photos montrent un dommage \u00e0 : arri\u00e8re (poids=0.25, confiance=0.90, preuves=[ev-form-description, ev-image-rear])"
         ]
       },
       {
@@ -836,9 +836,9 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 3.15,
+        "latency_ms": 2.78,
         "review_reasons": [
-          "The attachment 'statement.docx' could not be processed (unsupported file type '.docx')."
+          "La pi\u00e8ce \u00ab statement.docx \u00bb n'a pas pu \u00eatre trait\u00e9e (type de fichier non pris en charge \u00ab .docx \u00bb)."
         ]
       },
       {
@@ -868,9 +868,9 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 3.06,
+        "latency_ms": 2.61,
         "review_reasons": [
-          "The incident date is missing or unreadable in the claim form."
+          "La date du sinistre est absente ou illisible dans la d\u00e9claration."
         ]
       },
       {
@@ -905,7 +905,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 3.1,
+        "latency_ms": 2.47,
         "review_reasons": []
       }
     ]
@@ -991,20 +991,20 @@
       }
     },
     "operations": {
-      "latency_ms_mean": 2.729375,
-      "latency_ms_p95": 3.53,
+      "latency_ms_mean": 2.790625,
+      "latency_ms_p95": 3.93,
       "step_latency_ms_mean": {
-        "intake_validation": 0.23,
+        "intake_validation": 0.21,
         "form_agent": 0.06,
-        "policy_agent": 0.04,
-        "image_agent": 0.25,
-        "pdf_agent": 0.13,
+        "policy_agent": 0.05,
+        "image_agent": 0.29,
+        "pdf_agent": 0.19,
         "completeness_check": 0.03,
         "fraud_aggregator": 0.0,
-        "contract_reasoner": 0.17,
+        "contract_reasoner": 0.16,
         "coherence_auditor": 0.1,
         "schema_validation": 0.0,
-        "arbiter": 0.17,
+        "arbiter": 0.19,
         "specialists": 0.0
       },
       "step_status_counts": {
@@ -1081,7 +1081,7 @@
         ],
         "latency_ms": 2.7,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : un devis de r\u00e9paration lisible avec un montant total."
         ]
       },
       {
@@ -1110,9 +1110,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 2.89,
+        "latency_ms": 2.33,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a usable photo of the damage."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une photo exploitable des dommages."
         ]
       },
       {
@@ -1143,10 +1143,10 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 2.64,
+        "latency_ms": 3.27,
         "review_reasons": [
-          "The attachment 'repair-estimate.txt' is listed in the claim but the file is absent.",
-          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount."
+          "La pi\u00e8ce \u00ab repair-estimate.txt \u00bb est mentionn\u00e9e dans la d\u00e9claration mais le fichier est absent.",
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : un devis de r\u00e9paration lisible avec un montant total."
         ]
       },
       {
@@ -1177,10 +1177,10 @@
           "low_quality",
           "needs_human_review"
         ],
-        "latency_ms": 3.06,
+        "latency_ms": 2.91,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a usable photo of the damage (the supplied image is unreadable).",
-          "The image 'damage-left-side.svg' is unusable: SVG is not well-formed XML: not well-formed (invalid token): line 1, column 0"
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une photo exploitable des dommages (l'image fournie est illisible).",
+          "L'image \u00ab damage-left-side.svg \u00bb est inutilisable : SVG mal form\u00e9 : not well-formed (invalid token): line 1, column 0"
         ]
       },
       {
@@ -1211,10 +1211,10 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 2.86,
+        "latency_ms": 2.68,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a usable photo of the damage.",
-          "The attachment 'damage-left-side.svg' could not be processed (empty file)."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une photo exploitable des dommages.",
+          "La pi\u00e8ce \u00ab damage-left-side.svg \u00bb n'a pas pu \u00eatre trait\u00e9e (fichier vide)."
         ]
       },
       {
@@ -1245,10 +1245,10 @@
           "low_quality",
           "needs_human_review"
         ],
-        "latency_ms": 3.19,
+        "latency_ms": 3.27,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount (a document was supplied but could not be used).",
-          "The document 'repair-estimate.txt' is unusable: document is empty or binary/garbled"
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : un devis de r\u00e9paration lisible avec un montant total (un document a \u00e9t\u00e9 fourni mais n'a pas pu \u00eatre exploit\u00e9).",
+          "Le document \u00ab repair-estimate.txt \u00bb est inutilisable : document vide ou binaire/illisible"
         ]
       },
       {
@@ -1279,10 +1279,10 @@
           "extraction_failed",
           "needs_human_review"
         ],
-        "latency_ms": 2.89,
+        "latency_ms": 3.46,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount (a document was supplied but could not be used).",
-          "No total amount could be extracted from 'repair-estimate.txt'."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : un devis de r\u00e9paration lisible avec un montant total (un document a \u00e9t\u00e9 fourni mais n'a pas pu \u00eatre exploit\u00e9).",
+          "Aucun montant total n'a pu \u00eatre extrait de \u00ab repair-estimate.txt \u00bb."
         ]
       },
       {
@@ -1312,9 +1312,9 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 3.53,
+        "latency_ms": 3.99,
         "review_reasons": [
-          "The attachment 'notes.exe' could not be processed (unsupported file type '.exe')."
+          "La pi\u00e8ce \u00ab notes.exe \u00bb n'a pas pu \u00eatre trait\u00e9e (type de fichier non pris en charge \u00ab .exe \u00bb)."
         ]
       },
       {
@@ -1344,9 +1344,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.18,
+        "latency_ms": 3.07,
         "review_reasons": [
-          "C-01 conditions not met: {\"incident_is_collision\": true, \"policy_covers_collision\": true, \"incident_within_policy_period\": false, \"damage_consistent_with_event\": \"evaluated by the coherence auditor (see consistency section)\"}"
+          "conditions de C-01 non remplies (non : le sinistre est dans la p\u00e9riode de validit\u00e9 du contrat)"
         ]
       },
       {
@@ -1379,10 +1379,10 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.01,
+        "latency_ms": 3.24,
         "review_reasons": [
-          "fraud score 0.28 / consistency 'inconsistent'",
-          "[material] document_predates_incident: repair estimate dated 2026-11-18 is 10 day(s) before the declared incident (2026-11-28) (weight=0.30, confidence=0.95, evidence=[ev-form-incident-date, ev-pdf-repair-estimate-date])"
+          "score de fraude 0.28 / coh\u00e9rence \u00ab inconsistent \u00bb",
+          "[material] document_predates_incident : devis de r\u00e9paration dat\u00e9 du 2026-11-18, soit 10 jour(s) avant le sinistre d\u00e9clar\u00e9 (2026-11-28) (poids=0.30, confiance=0.95, preuves=[ev-form-incident-date, ev-pdf-repair-estimate-date])"
         ]
       },
       {
@@ -1412,9 +1412,9 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 3.08,
+        "latency_ms": 3.93,
         "review_reasons": [
-          "The incident date is missing or unreadable in the claim form."
+          "La date du sinistre est absente ou illisible dans la d\u00e9claration."
         ]
       },
       {
@@ -1447,10 +1447,10 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.17,
+        "latency_ms": 3.2,
         "review_reasons": [
-          "fraud score 0.34 / consistency 'inconsistent'",
-          "[material] amount_mismatch: declared amount 6000 EUR vs repair estimate 1850 EUR (x3.2) (weight=0.35, confidence=0.97, evidence=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])"
+          "score de fraude 0.34 / coh\u00e9rence \u00ab inconsistent \u00bb",
+          "[material] amount_mismatch : montant d\u00e9clar\u00e9 6000 EUR contre 1850 EUR au devis (x3.2) (poids=0.35, confiance=0.97, preuves=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])"
         ]
       },
       {
@@ -1478,9 +1478,9 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 0.66,
+        "latency_ms": 0.68,
         "review_reasons": [
-          "claim form unusable"
+          "d\u00e9claration inexploitable"
         ]
       },
       {
@@ -1508,9 +1508,9 @@
           "invalid_input",
           "needs_human_review"
         ],
-        "latency_ms": 0.59,
+        "latency_ms": 0.7,
         "review_reasons": [
-          "claim form unusable"
+          "d\u00e9claration inexploitable"
         ]
       },
       {
@@ -1538,7 +1538,7 @@
         "required_citations_present": true,
         "citation_valid": true,
         "error_states": [],
-        "latency_ms": 2.42,
+        "latency_ms": 1.91,
         "review_reasons": []
       },
       {
@@ -1567,9 +1567,9 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.8,
+        "latency_ms": 3.31,
         "review_reasons": [
-          "Required evidence missing for a 'collision' claim: a description of the incident."
+          "Pi\u00e8ce requise manquante pour un sinistre \u00ab collision \u00bb : une description du sinistre."
         ]
       }
     ]

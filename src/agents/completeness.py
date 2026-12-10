@@ -7,15 +7,16 @@ from __future__ import annotations
 
 from configs.config import DEFAULT_REQUIRED_EVIDENCE, REQUIRED_EVIDENCE
 from src.evidence_store.store import EvidenceStoreManager, slug
+from src.utils import fr
 from src.models.claim import ClaimBundle
 from src.models.evidence import EvidenceStore
 
 COMPONENT = "completeness_check"
 
 REQUIREMENT_TEXT = {
-    "description": "a description of the incident",
-    "damage_image": "a usable photo of the damage",
-    "repair_estimate": "a readable repair estimate with a total amount",
+    "description": "une description du sinistre",
+    "damage_image": "une photo exploitable des dommages",
+    "repair_estimate": "un devis de réparation lisible avec un montant total",
 }
 
 
@@ -31,12 +32,12 @@ def run_completeness_check(bundle: ClaimBundle, store: EvidenceStore, esm: Evide
     for att in bundle.attachments:
         if att.kind == "missing":
             add(evidence_id=f"ev-intake-missing-file-{slug(att.path.stem)}", source_ref=f"attachments#{att.name}",
-                claim=f"The attachment '{att.name}' is listed in the claim but the file is absent.",
+                claim=f"La pièce « {att.name} » est mentionnée dans la déclaration mais le fichier est absent.",
                 confidence=1.0, attributes={"kind": "missing_evidence", "requirement": f"attachment:{att.name}",
                                             "error_state": "invalid_input"})
         elif att.kind in ("unsupported", "audio"):
             add(evidence_id=f"ev-intake-unsupported-{slug(att.path.stem)}", source_ref=f"attachments#{att.name}",
-                claim=f"The attachment '{att.name}' could not be processed ({att.classification_note}).",
+                claim=f"La pièce « {att.name} » n'a pas pu être traitée ({att.classification_note}).",
                 confidence=1.0, attributes={"kind": "unreadable_file", "file": att.name, "modality": att.kind,
                                             "error_state": "invalid_input", "reason": att.classification_note})
 
@@ -57,12 +58,12 @@ def run_completeness_check(bundle: ClaimBundle, store: EvidenceStore, esm: Evide
         if not ok:
             why = ""
             if req == "damage_image" and store.by_kind("damage_assessment"):
-                why = " (images were supplied but none could be assessed)"
+                why = " (des images ont été fournies mais aucune n'a pu être évaluée)"
             elif req == "damage_image" and any(e.attributes.get("modality") == "image" for e in store.by_kind("unreadable_file")):
-                why = " (the supplied image is unreadable)"
+                why = " (l'image fournie est illisible)"
             elif req == "repair_estimate" and (store.by_kind("unreadable_file") or store.by_kind("extraction_failed")):
-                why = " (a document was supplied but could not be used)"
+                why = " (un document a été fourni mais n'a pas pu être exploité)"
             add(evidence_id=f"ev-completeness-missing-{slug(req)}", source_ref="claim file",
-                claim=f"Required evidence missing for a '{itype or 'unknown'}' claim: {REQUIREMENT_TEXT.get(req, req)}{why}.",
+                claim=f"Pièce requise manquante pour un sinistre « {fr.incident(itype)} » : {REQUIREMENT_TEXT.get(req, req)}{why}.",
                 confidence=1.0, attributes={"kind": "missing_evidence", "requirement": req, "incident_type": itype})
     return {"evidence_ids": written, "required": required, "status": status}

@@ -26,10 +26,10 @@ class FraudSignal(BaseModel):
         return self.weight * self.confidence
 
     def as_text(self) -> str:
-        ev = ", ".join(self.evidence_ids) or "no evidence"
+        ev = ", ".join(self.evidence_ids) or "aucune preuve"
         return (
-            f"{self.name}: {self.description} "
-            f"(weight={self.weight:.2f}, confidence={self.confidence:.2f}, evidence=[{ev}])"
+            f"{self.name} : {self.description} "
+            f"(poids={self.weight:.2f}, confiance={self.confidence:.2f}, preuves=[{ev}])"
         )
 
 
@@ -40,8 +40,8 @@ class FraudReport(BaseModel):
     evidence_complete: bool = True
     review_threshold: float
     disclaimer: str = (
-        "A fraud score is a risk indicator that triggers a human review. "
-        "It is never proof of fraud (contract clause C-04)."
+        "Le score de fraude est un indicateur de risque qui déclenche une revue humaine. "
+        "Il ne constitue jamais une preuve de fraude (clause C-04)."
     )
 
 

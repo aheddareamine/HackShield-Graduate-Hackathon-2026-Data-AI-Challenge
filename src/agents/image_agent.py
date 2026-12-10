@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageStat, UnidentifiedImageError
 
 from src.evidence_store.store import EvidenceStoreManager, slug
+from src.utils import fr
 from src.models.claim import Attachment
 from src.utils.vocab import regions_in, severity_in
 
@@ -67,13 +68,13 @@ def _area(b) -> float:
 def analyse_svg(path) -> dict:
     data = path.read_bytes()
     if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
-        raise ImageUnreadable("SVG contains DOCTYPE/ENTITY declarations (refused for safety)")
+        raise ImageUnreadable("le SVG contient des déclarations DOCTYPE/ENTITY (refusé par sécurité)")
     try:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
-        raise ImageUnreadable(f"SVG is not well-formed XML: {exc}") from exc
+        raise ImageUnreadable(f"SVG mal formé : {exc}") from exc
     if root.tag.split("}")[-1] != "svg":
-        raise ImageUnreadable("file is not an SVG document")
+        raise ImageUnreadable("le fichier n'est pas un document SVG")
     try:
         width = float(root.get("width", 0) or 0)
         height = float(root.get("height", 0) or 0)
@@ -129,13 +130,13 @@ def _raster_quality(path) -> tuple[Image.Image, dict]:
         img = Image.open(path)
         img.load()
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
-        raise ImageUnreadable(f"image cannot be decoded: {exc}") from exc
+        raise ImageUnreadable(f"image impossible à décoder : {exc}") from exc
     w, h = img.size
     if w < 64 or h < 64:
-        raise ImageUnreadable(f"image too small to assess ({w}x{h})")
+        raise ImageUnreadable(f"image trop petite pour être analysée ({w}x{h})")
     std = ImageStat.Stat(img.convert("L")).stddev[0]
     if std < 4:
-        raise ImageUnreadable(f"image is blank/uniform (luminance stddev={std:.1f})")
+        raise ImageUnreadable(f"image vide ou uniforme (écart-type de luminance={std:.1f})")
     return img, {"width": w, "height": h, "luminance_std": round(std, 1)}
 
 
@@ -146,7 +147,7 @@ def analyse_raster(path) -> dict:
     _, quality = _raster_quality(path)
     return {"method": "raster-quality-only", "regions": [], "severity": "unknown",
             "damage_visible": None, "confidence": 0.3, "assessed": False, "quality": quality,
-            "note": "no damage-recognition model for photos: damage not assessed"}
+            "note": "aucun modèle de reconnaissance des dommages pour les photos : dommages non évalués"}
 
 
 # ----------------------------------------------------------------------------- agent
@@ -159,7 +160,7 @@ def run_image_agent(images: list[Attachment], esm: EvidenceStoreManager) -> dict
         except ImageUnreadable as exc:
             errors.append(f"low_quality: {att.name}: {exc}")
             ev = esm.add(COMPONENT, evidence_id=f"ev-image-{sid}-unreadable", source_type="image",
-                         source_ref=att.name, claim=f"The image '{att.name}' is unusable: {exc}",
+                         source_ref=att.name, claim=f"L'image « {att.name} » est inutilisable : {exc}",
                          confidence=1.0, attributes={"kind": "unreadable_file", "file": att.name,
                                                      "modality": "image", "error_state": "low_quality",
                                                      "reason": str(exc)})
@@ -168,11 +169,11 @@ def run_image_agent(images: list[Attachment], esm: EvidenceStoreManager) -> dict
             continue
         conf = res.pop("confidence")
         if res["assessed"]:
-            where = ", ".join(res["regions"]) or "unspecified area"
-            claim = (f"Image '{att.name}' shows {res['severity']} damage ({where})." if res["damage_visible"]
-                     else f"Image '{att.name}' shows no notable damage ({where}).")
+            where = fr.regions(res["regions"])
+            claim = (f"L'image « {att.name} » montre un dommage {fr.SEVERITY.get(res['severity'], res['severity'])} ({where})."
+                     if res["damage_visible"] else f"L'image « {att.name} » ne montre aucun dommage notable ({where}).")
         else:
-            claim = f"Image '{att.name}' is readable but its damage could not be assessed automatically."
+            claim = f"L'image « {att.name} » est lisible mais ses dommages n'ont pas pu être évalués automatiquement."
         ev = esm.add(COMPONENT, evidence_id=f"ev-image-{sid}", source_type="image",
                      source_ref=f"{att.name}#{res['method']}", claim=claim, confidence=conf,
                      attributes={"kind": "damage_assessment", "file": att.name, **res})
