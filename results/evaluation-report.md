@@ -22,7 +22,7 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | fraud precision / recall / F1 | 100% / 100% / 100% |
 | fraud confusion (tp/fp/fn/tn) | {'tp': 1, 'fp': 0, 'fn': 0, 'tn': 2} |
 | score-only recall @0.2 / @0.3 / @0.5 | 100% / 100% / 100% |
-| latency mean / p95 (ms) | 4.7 / 8.3 |
+| latency mean / p95 (ms) | 4.6 / 9.0 |
 | crashes | 0 |
 | schema errors / rejected outputs / safe fallbacks | 0 / 0 / 0 |
 
@@ -52,8 +52,8 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | expected error state detected | n/a |
 | fraud precision / recall / F1 | 100% / 100% / 100% |
 | fraud confusion (tp/fp/fn/tn) | {'tp': 3, 'fp': 0, 'fn': 0, 'tn': 7} |
-| score-only recall @0.2 / @0.3 / @0.5 | 100% / 33% / 0% |
-| latency mean / p95 (ms) | 8.1 / 25.1 |
+| score-only recall @0.2 / @0.3 / @0.5 | 100% / 67% / 0% |
+| latency mean / p95 (ms) | 14.0 / 47.5 |
 | crashes | 0 |
 | schema errors / rejected outputs / safe fallbacks | 0 / 0 / 0 |
 
@@ -70,7 +70,7 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | TST-009 | French wording, dd/mm/yyyy date, sub-total + total | covered/automatic | covered/automatic | 0.00 | yes |
 | TST-010 | theft: no theft clause in the contract | undetermined/human_review | undetermined/human_review | 0.00 | yes |
 | TST-011 | estimate dated 5 days before the incident | undetermined/fraud_review | undetermined/fraud_review | 0.28 | yes |
-| TST-012 | declared front damage, photo and estimate show rear | undetermined/fraud_review | undetermined/fraud_review | 0.23 | yes |
+| TST-012 | declared front damage, photo and estimate show rear | undetermined/fraud_review | undetermined/fraud_review | 0.40 | yes |
 | TST-013 | unsupported .docx attachment | undetermined/human_review | undetermined/human_review | 0.00 | yes |
 | TST-014 | incident date missing in the form | undetermined/human_review | undetermined/human_review | 0.00 | yes |
 | TST-015 | clean front collision | covered/automatic | covered/automatic | 0.00 | yes |
@@ -95,7 +95,7 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | fraud precision / recall / F1 | n/a / n/a / n/a |
 | fraud confusion (tp/fp/fn/tn) | {'tp': 0, 'fp': 0, 'fn': 0, 'tn': 0} |
 | score-only recall @0.2 / @0.3 / @0.5 | n/a / n/a / n/a |
-| latency mean / p95 (ms) | 5.4 / 8.2 |
+| latency mean / p95 (ms) | 5.1 / 6.9 |
 | crashes | 0 |
 | schema errors / rejected outputs / safe fallbacks | 0 / 0 / 0 |
 

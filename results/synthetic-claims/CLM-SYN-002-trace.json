@@ -2,7 +2,7 @@
   {
     "step": "intake_validation",
     "status": "ok",
-    "duration_ms": 0.33,
+    "duration_ms": 0.37,
     "detail": null,
     "errors": [],
     "data": {
@@ -18,7 +18,7 @@
   {
     "step": "form_agent",
     "status": "ok",
-    "duration_ms": 0.07,
+    "duration_ms": 0.08,
     "detail": null,
     "errors": [],
     "data": {
@@ -33,7 +33,7 @@
   {
     "step": "policy_agent",
     "status": "ok",
-    "duration_ms": 0.04,
+    "duration_ms": 0.05,
     "detail": null,
     "errors": [],
     "data": {
@@ -47,7 +47,7 @@
   {
     "step": "image_agent",
     "status": "ok",
-    "duration_ms": 0.2,
+    "duration_ms": 0.23,
     "detail": null,
     "errors": [],
     "data": {
@@ -105,7 +105,7 @@
   {
     "step": "contract_reasoner",
     "status": "ok",
-    "duration_ms": 0.18,
+    "duration_ms": 0.23,
     "detail": null,
     "errors": [],
     "data": {
@@ -153,7 +153,7 @@
   {
     "step": "coherence_auditor",
     "status": "ok",
-    "duration_ms": 0.1,
+    "duration_ms": 0.09,
     "detail": null,
     "errors": [],
     "data": {
@@ -172,7 +172,7 @@
   {
     "step": "arbiter",
     "status": "ok",
-    "duration_ms": 0.18,
+    "duration_ms": 0.17,
     "detail": null,
     "errors": [],
     "data": {

@@ -35,6 +35,11 @@ def run_completeness_check(bundle: ClaimBundle, store: EvidenceStore, esm: Evide
                 claim=f"La pièce « {att.name} » est mentionnée dans la déclaration mais le fichier est absent.",
                 confidence=1.0, attributes={"kind": "missing_evidence", "requirement": f"attachment:{att.name}",
                                             "error_state": "invalid_input"})
+        elif att.kind == "scan":
+            add(evidence_id=f"ev-intake-scan-{slug(att.path.stem)}", source_ref=f"attachments#{att.name}",
+                claim=f"La pièce « {att.name} » est un {att.classification_note}.",
+                confidence=1.0, attributes={"kind": "scanned_document", "file": att.name,
+                                            "declared_type": att.declared_type, "note": att.classification_note})
         elif att.kind in ("unsupported", "audio"):
             add(evidence_id=f"ev-intake-unsupported-{slug(att.path.stem)}", source_ref=f"attachments#{att.name}",
                 claim=f"La pièce « {att.name} » n'a pas pu être traitée ({att.classification_note}).",

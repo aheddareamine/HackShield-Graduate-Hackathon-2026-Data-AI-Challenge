@@ -124,6 +124,8 @@ def _build_form(raw: dict, form_ref: str, errors: list[str]) -> ClaimForm | None
         ("incident_date", _parse_date, "date", incident),
         ("estimated_amount_eur", _to_amount, "estimated_amount_eur", incident if "estimated_amount_eur" in incident else raw),
         ("declared_at", _parse_datetime, "declared_at", raw),
+        ("requested_reimbursement_eur", _to_amount, "requested_reimbursement_eur",
+         incident if "requested_reimbursement_eur" in incident else raw),
     ]:
         try:
             setattr(form, field, fn(src.get(key)))
@@ -131,6 +133,10 @@ def _build_form(raw: dict, form_ref: str, errors: list[str]) -> ClaimForm | None
             errors.append(f"invalid_input: {field}: {exc}")
     form.description = (incident.get("description") or "").strip() or None
     form.location = incident.get("location")
+    form.damaged_area = (incident.get("damaged_area") or "").strip() or None
+    vehicle = raw.get("vehicle") if isinstance(raw.get("vehicle"), dict) else {}
+    form.vehicle_plate = (vehicle.get("plate") or "").strip() or None
+    form.vehicle_model = (vehicle.get("model") or "").strip() or None
     form.reported_by = raw.get("reported_by")
     pol = raw.get("policy") if isinstance(raw.get("policy"), dict) else {}
     form.policy_id = raw.get("policy_id") or pol.get("policy_id")
@@ -230,6 +236,13 @@ def _safe_join(base: Path, rel: str, errors: list[str], allow_parent: bool = Fal
 
 
 # ----------------------------------------------------------------------------- classification
+# Declared types for images that are scanned documents, not damage photos. Without OCR they are
+# attached for the reviewer but never analysed as damage evidence.
+SCAN_TYPES = {"accident_report": "constat amiable", "constat": "constat amiable",
+              "registration": "carte grise", "carte_grise": "carte grise", "id_document": "pièce d'identité",
+              "scanned_document": "document"}
+TRANSCRIPT_TYPES = {"audio_transcript", "transcript", "declaration_audio"}
+
 _MAGIC = [
     (b"\x89PNG", "image"), (b"\xff\xd8\xff", "image"), (b"GIF8", "image"), (b"BM", "image"),
     (b"RIFF", "image"), (b"%PDF", "document"),
@@ -249,10 +262,15 @@ def classify_attachment(att: Attachment) -> Attachment:
     ext = p.suffix.lower()
     head = p.read_bytes()[:16]
     sniffed = next((k for magic, k in _MAGIC if head.startswith(magic)), None)
-    if ext in IMAGE_EXT:
+    if ext in IMAGE_EXT and (att.declared_type or "").lower() in SCAN_TYPES:
+        kind = "scan"
+        note = f"document scanné ({SCAN_TYPES[att.declared_type.lower()]}) : non lu automatiquement, pas d'OCR"
+    elif ext in IMAGE_EXT:
         kind, note = "image", None
         if ext != ".svg" and sniffed not in (None, "image"):
             note = f"extension {ext} mais le contenu ressemble à : {sniffed}"
+    elif ext == ".txt" and (att.declared_type or "").lower() in TRANSCRIPT_TYPES:
+        kind, note = "transcript", "transcription fournie d'une déclaration orale (pas de reconnaissance vocale)"
     elif ext in DOCUMENT_EXT:
         kind, note = "document", None
         if ext == ".pdf" and sniffed != "document":

@@ -1,0 +1,45 @@
+{
+  "claim_id": "CLM-KIT-001",
+  "domain": "auto",
+  "policy_id": "POL-SYN-AUTO-001",
+  "reported_by": "policyholder",
+  "vehicle": {
+    "plate": "12345-A-6",
+    "model": "Toyota Corolla"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_avant.jpg"
+    },
+    {
+      "type": "image",
+      "path": "photo_avant_2.jpg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    },
+    {
+      "type": "audio_transcript",
+      "path": "declaration_orale.txt"
+    },
+    {
+      "type": "accident_report",
+      "path": "constat.png"
+    },
+    {
+      "type": "registration",
+      "path": "carte_grise.png"
+    }
+  ],
+  "incident": {
+    "date": "2026-08-02",
+    "type": "collision",
+    "location": "Avenue Hassan II, Rabat",
+    "description": "Choc avant contre le véhicule B qui n'a pas respecté la priorité, avenue Hassan II, Rabat.",
+    "damaged_area": "pare-choc avant, calandre, phare avant gauche",
+    "estimated_amount_eur": 4080,
+    "requested_reimbursement_eur": 3780
+  }
+}

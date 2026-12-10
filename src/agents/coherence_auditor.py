@@ -47,6 +47,19 @@ def audit(store: EvidenceStore, fraud: FraudReport) -> tuple[str, list[str]]:
         if e.kind == "damage_assessment" and e.attributes.get("assessed") and e.confidence < AUTO_DECISION_MIN_CONFIDENCE:
             issues.append(f"[minor] analyse d'image peu fiable ({e.confidence:.2f}) [{e.evidence_id}]")
 
+    for s in store.by_kind("scanned_document"):
+        issues.append(f"[info] {s.claim} [{s.evidence_id}]")
+
+    # requested reimbursement vs estimate - deductible (the system computes the right amount itself)
+    req, ded = store.first("requested_reimbursement"), store.first("policy_deductible")
+    est = next((a for a in store.by_kind("document_amount") if a.attributes.get("doc_type") == "repair_estimate"), None)
+    if req and ded and est:
+        expected = float(est.attributes["amount_eur"]) - float(ded.attributes["deductible_eur"])
+        if abs(float(req.attributes["amount_eur"]) - expected) > 1:
+            issues.append(f"[info] le remboursement demandé ({req.attributes['amount_eur']:.0f} EUR) ne correspond pas au devis "
+                          f"moins la franchise ({expected:.0f} EUR) ; seul ce dernier montant peut être retenu "
+                          f"[{req.evidence_id}, {est.evidence_id}, {ded.evidence_id}]")
+
     amounts = store.by_kind("document_amount")
     if any(len(set(a.attributes.get("candidates", []))) > 1 for a in amounts):
         issues.append("[info] plusieurs montants trouvés dans un document ; le dernier total a été retenu")

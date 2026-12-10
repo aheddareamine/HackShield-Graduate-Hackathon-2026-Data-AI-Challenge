@@ -1,0 +1,18 @@
+[
+  {
+    "claim_id": "CLM-KIT-001",
+    "folder": "data/test-kit/kit-001",
+    "scenario": "dossier correct, photos réelles (sans modèle de vision)",
+    "decision": "undetermined",
+    "route": "human_review",
+    "why": "tout concorde, mais les photos réelles ne peuvent pas être évaluées sans modèle de vision (C-03)"
+  },
+  {
+    "claim_id": "CLM-KIT-002",
+    "folder": "data/test-kit/kit-002",
+    "scenario": "dossier falsifié : devis antérieur, autre plaque, zone arrière, total faux",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "why": "contradictions majeures entre déclaration, devis et déclaration orale (C-04)"
+  }
+]

@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-FileKind = Literal["image", "document", "form", "audio", "unsupported", "missing"]
+FileKind = Literal["image", "document", "form", "audio", "transcript", "scan", "unsupported", "missing"]
 
 
 class Attachment(BaseModel):
@@ -41,6 +41,10 @@ class ClaimForm(BaseModel):
     description: str | None = None
     location: str | None = None
     estimated_amount_eur: float | None = None
+    requested_reimbursement_eur: float | None = None
+    damaged_area: str | None = None
+    vehicle_plate: str | None = None
+    vehicle_model: str | None = None
     declared_at: datetime | None = None
     reported_by: str | None = None
     form_ref: str = "claim.json"

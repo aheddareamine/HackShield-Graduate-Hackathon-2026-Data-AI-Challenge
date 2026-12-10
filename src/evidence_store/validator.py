@@ -20,7 +20,8 @@ from src.models.evidence import EvidenceStore
 CLAUSE_ID_RE = re.compile(r"^C-\d{2}$")
 CERTAIN_FRAUD_RE = re.compile(
     r"(fraud (is )?(proven|confirmed|certain)|is fraudulent|committed fraud|"
-    r"fraude (av[ée]r[ée]e|prouv[ée]e|certaine|confirm[ée]e)|est frauduleu)",
+    r"fraude (est |a [ée]t[ée] |serait )?(av[ée]r[ée]e|prouv[ée]e|certaine|confirm[ée]e|[ée]tablie)|"
+    r"(est|sont) frauduleu|a fraud[ée]|a commis une fraude)",
     re.IGNORECASE,
 )
 

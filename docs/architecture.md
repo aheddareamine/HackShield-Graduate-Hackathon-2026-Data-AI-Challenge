@@ -143,10 +143,23 @@ to a named signal and to evidence ids.
 | late_declaration (> 30 days) | 0.10 | no | hospitalisation, travel |
 | early_claim (≤ 30 days after policy start) | 0.10 | no | new car bought with new insurance, so a common legitimate pattern |
 | unrelated_attachment | 0.05 | no | claimant attached the wrong file |
+| estimate_declaration_location_mismatch | 0.25 | yes | estimate lists parts on both sides of the car |
+| plate_mismatch (estimate vs declared plate) | 0.30 | yes | typo in the plate on the estimate |
+| estimate_arithmetic_error (lines ≠ total excl. tax) | 0.15 | no | rounding, a discount line the parser missed |
+| amount_above_estimate (1.05 ≤ ratio < 1.5) | 0.08 | no | towing or rental added to the declared amount |
+| oral_date_contradiction (transcript vs form) | 0.25 | yes | the claimant misspoke; transcription error |
+| oral_zone_contradiction (transcript vs form) | 0.20 | yes | loose wording ("derrière" for the rear door) |
+
+The last six signals and the transcript agent were ported from the team's earlier v7 prototype and
+designed on its test kit (`data/test-kit/`). The transcript is a text file provided with the claim:
+there is no speech recognition. Scanned documents (accident report, registration document) are
+attached and shown to the reviewer but not read (no OCR), so a registration document naming another
+car model is not detected. A material contradiction now takes precedence over a missing document:
+the claim goes to fraud review (C-04) and the gaps are listed for the reviewer.
 
 Routing to fraud review uses **both** the score (≥ 0.50) and the presence of
 any material contradiction. The held-out evaluation shows why: a single
-material contradiction scores 0.23–0.34, so the score alone would miss it (see
+material contradiction scores 0.29–0.40, so the score alone would miss it (see
 `docs/evaluation.md`). The score is never presented as proof. The validator
 rejects certainty wording, and the letter sent to the policyholder never
 mentions fraud.
@@ -163,7 +176,7 @@ without a witness, and its trigger words happened to match a dev case.
 |---|---|
 | `GET /api/cases` | the 4 mandatory cases and the 15 held-out cases |
 | `POST /api/claims/run/{case_id}` | process a provided case |
-| `POST /api/claims/upload` | process an uploaded folder (`claim.json` + attachments); max 10 files of 15 MB, names sanitised, raw files deleted after processing; a broken `claim.json` gives an `invalid_input` result, not an HTTP error |
+| `POST /api/claims/upload` | process an uploaded folder (`claim.json` + attachments); max 10 files of 15 MB, names sanitised, the temporary folder is deleted after processing (files are kept in memory only, to display them); a broken `claim.json` gives an `invalid_input` result, not an HTTP error |
 | `GET /api/claims?needs_review=true` | review queue |
 | `GET /api/claims/{run_id}` · `/decision` · `/evidence` | full result, decision, EvidenceStore |
 | `POST /api/claims/{run_id}/review` | reviewer action: `approve`, `override` (comment required) or `request_documents` |

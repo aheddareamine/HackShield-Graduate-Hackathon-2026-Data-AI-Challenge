@@ -59,6 +59,10 @@ DATE_LABEL_RE = re.compile(
     r"(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})", re.I)
 ZONE_RE = re.compile(r"(?:zone|parts?|pi[eè]ces?|damaged\s+area|area|travaux|repairs?)\s*[:=]\s*(.+)", re.I)
 REF_RE = re.compile(r"(?:r[ée]f[ée]rence|reference|ref\.?|quote\s+no\.?|n°\s*devis)\s*[:=]?\s*([A-Z0-9][A-Z0-9-]{2,})", re.I)
+PLATE_RE = re.compile(r"(?:immatriculation|immat\.?|plaque|registration|plate)\s*(?:n°)?\s*[:=]?\s*([0-9A-Z]{1,6}(?:[- ][0-9A-Z]{1,6}){1,3})", re.I)
+TOTAL_HT_RE = re.compile(r"total\s+(?:ht|hors\s+taxes?|excl\.?\s*vat|net)\s*[:=]?\s*(?:EUR|€)?\s*([0-9][0-9\s.,']*[0-9])", re.I)
+# "Designation | Qte | P.U. | Montant" rows; the header row has no numbers and is skipped
+LINE_RE = re.compile(r"^\s*([^|\n]*[A-Za-zÀ-ÿ][^|\n]*?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*([0-9][0-9\s.,']*)\|\s*([0-9][0-9\s.,']*[0-9])\s*$", re.M)
 DOC_TYPES = [
     ("repair_estimate", r"devis|estimate|quote|quotation|facture|invoice|r[ée]paration|repair"),
     ("police_report", r"proc[eè]s-verbal|police|plainte|constat"),
@@ -97,7 +101,17 @@ def extract_fields(text: str) -> dict:
     zone_m = ZONE_RE.search(text)
     zone = zone_m.group(1).strip() if zone_m else None
     ref_m = REF_RE.search(text)
+    plate_m = PLATE_RE.search(text)
+    lines = []
+    for m in LINE_RE.finditer(text):
+        amount = parse_amount(m.group(4))
+        if amount is not None:
+            lines.append({"label": m.group(1).strip(), "qty": parse_amount(m.group(2)), "amount_eur": amount})
+    ht_m = TOTAL_HT_RE.search(text)
     return {
+        "plate": plate_m.group(1).upper().replace(" ", "-") if plate_m else None,
+        "lines": lines,
+        "total_ht": parse_amount(ht_m.group(1)) if ht_m else None,
         "doc_type": doc_type,
         "amount_eur": amounts[-1] if amounts else None,          # last "total" wins (sub-totals come first)
         "amount_candidates": amounts,
@@ -154,6 +168,20 @@ def run_pdf_agent(documents: list[Attachment], esm: EvidenceStoreManager) -> dic
                 claim=f"Le document « {att.name} » est daté du {f['date'].isoformat()}.", confidence=0.95,
                 attributes={"kind": "document_date", "file": att.name, "doc_type": f["doc_type"],
                             "date": f["date"].isoformat()})
+        if f["plate"]:
+            add(evidence_id=f"ev-pdf-{sid}-plate", source_ref=f"{att.name}#immatriculation",
+                claim=f"Le document « {att.name} » mentionne l'immatriculation {f['plate']}.", confidence=0.9,
+                attributes={"kind": "document_plate", "file": att.name, "doc_type": f["doc_type"], "plate": f["plate"]})
+        if f["lines"] and f["total_ht"] is not None:
+            lines_sum = round(sum(l["amount_eur"] for l in f["lines"]), 2)
+            ok = abs(lines_sum - f["total_ht"]) <= 0.01 * max(1.0, f["total_ht"])
+            add(evidence_id=f"ev-pdf-{sid}-lines", source_ref=f"{att.name}#lignes",
+                claim=(f"Le document « {att.name} » détaille {len(f['lines'])} ligne(s) pour {lines_sum:.2f} EUR ; "
+                       f"total hors taxes indiqué : {f['total_ht']:.2f} EUR"
+                       + (" (cohérent)." if ok else f" (écart de {f['total_ht'] - lines_sum:+.2f} EUR).")),
+                confidence=0.9,
+                attributes={"kind": "document_lines", "file": att.name, "doc_type": f["doc_type"], "lines": f["lines"],
+                            "lines_sum_eur": lines_sum, "total_ht_eur": f["total_ht"], "consistent": ok})
         if f["zone_text"] or f["regions"]:
             add(evidence_id=f"ev-pdf-{sid}-zone", source_ref=f"{att.name}#zone",
                 claim=f"Le document « {att.name} » concerne : {f['zone_text'] or fr.regions(f['regions'])}.",

@@ -145,17 +145,20 @@ class RulesArbiter:
 
         # 2. evidence gaps ---------------------------------------------------------------
         c03, c04, c01 = clause("C-03"), clause("C-04"), clause("C-01")
-        if gaps:
+        material = bool(c04 and c04.attributes.get("applies"))
+        if gaps and material:
+            # a material contradiction outranks a gap: fraud review (C-04), gaps listed for the reviewer
+            for g in gaps:
+                b.reasons.append(g.claim)
+            b.say("Le dossier est également incomplet : " + " ; ".join(g.claim for g in gaps),
+                  gaps, ["C-03"] if c03 else [])
+        elif gaps:
             for g in gaps:
                 b.reasons.append(g.claim)
             b.say("Le dossier est incomplet : " + " ; ".join(g.claim for g in gaps),
                   gaps, ["C-03"] if c03 else [])
             if c03:
                 b.say(f"Clause C-03 : {c03.attributes['text']}", [c03, *gaps], ["C-03"])
-            if c04 and c04.attributes.get("applies"):
-                b.reasons.append("des signaux de fraude sont également présents")
-                b.say("Des contradictions importantes ont aussi été détectées et doivent être examinées (C-04).",
-                      [c04, *[store.get(i) for i in c04.attributes.get("supporting_evidence_ids", [])]], ["C-04"])
             if not c03 and c01:  # always ground the review in a clause
                 b.say("La garantie C-01 ne peut pas être confirmée sans les pièces manquantes.", [c01, *gaps], ["C-01"])
             return finish("undetermined", "human_review", 0.5,

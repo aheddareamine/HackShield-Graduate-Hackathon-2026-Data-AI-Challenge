@@ -3,7 +3,7 @@
 Plain Python decides the control flow: which steps run, in which order, with
 which retries and which error states. No LLM is ever asked "what to do next".
 
-  intake -> validate/classify -> [form+policy | image | pdf] (parallel)
+  intake -> validate/classify -> [form+policy | image | pdf | transcript] (parallel)
          -> completeness (C-03) -> fraud aggregator -> contract reasoner (RAG)
          -> coherence auditor -> schema check -> BLIND ARBITER (EvidenceStore only)
          -> citation validator (reject / retry / safe fallback) -> letter
@@ -26,6 +26,7 @@ from src.agents.form_agent import run_form_agent, run_policy_agent
 from src.agents.fraud_aggregator import compute_fraud, signal_strings
 from src.agents.image_agent import run_image_agent
 from src.agents.pdf_agent import run_pdf_agent
+from src.agents.transcript_agent import run_transcript_agent
 from src.evidence_store.store import EvidenceStoreManager
 from src.evidence_store.validator import validate_decision
 from src.models.claim import ClaimBundle
@@ -92,12 +93,16 @@ class Orchestrator:
         else:
             images = [a for a in bundle.attachments if a.kind == "image"]
             docs = [a for a in bundle.attachments if a.kind == "document"]
+            transcripts = [a for a in bundle.attachments if a.kind == "transcript"]
+            year = bundle.form.incident_date.year if bundle.form and bundle.form.incident_date else None
             jobs = {
                 "form_agent": (run_form_agent, (bundle, esm)),
                 "policy_agent": (run_policy_agent, (bundle, esm)),
                 "image_agent": (run_image_agent, (images, esm)),
                 "pdf_agent": (run_pdf_agent, (docs, esm)),
             }
+            if transcripts:
+                jobs["transcript_agent"] = (run_transcript_agent, (transcripts, esm, year))
             with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
                 futures = {name: pool.submit(step, name, fn, *args) for name, (fn, args) in jobs.items()}
                 for name, fut in futures.items():

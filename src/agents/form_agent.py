@@ -55,6 +55,23 @@ def run_form_agent(bundle: ClaimBundle, esm: EvidenceStoreManager) -> dict:
             claim=f"L'assuré estime le préjudice à {form.estimated_amount_eur:.0f} EUR.", confidence=1.0,
             attributes={"kind": "estimated_amount", "amount_eur": form.estimated_amount_eur})
 
+    if form.damaged_area:
+        add(evidence_id="ev-form-damaged-area", source_ref=f"{ref}#/incident/damaged_area",
+            claim=f"Zone endommagée déclarée : « {form.damaged_area} » ({fr.regions(regions_in(form.damaged_area))}).",
+            confidence=1.0, attributes={"kind": "declared_area", "text": form.damaged_area,
+                                        "regions": sorted(regions_in(form.damaged_area))})
+
+    if form.requested_reimbursement_eur is not None:
+        add(evidence_id="ev-form-requested-reimbursement", source_ref=f"{ref}#/incident/requested_reimbursement_eur",
+            claim=f"L'assuré demande un remboursement de {form.requested_reimbursement_eur:.0f} EUR.", confidence=1.0,
+            attributes={"kind": "requested_reimbursement", "amount_eur": form.requested_reimbursement_eur})
+
+    if form.vehicle_plate or form.vehicle_model:
+        add(evidence_id="ev-form-vehicle", source_ref=f"{ref}#/vehicle",
+            claim="Véhicule déclaré : " + " · ".join(x for x in [form.vehicle_model,
+                                                                  f"immatriculation {form.vehicle_plate}" if form.vehicle_plate else None] if x) + ".",
+            confidence=1.0, attributes={"kind": "vehicle", "plate": form.vehicle_plate, "model": form.vehicle_model})
+
     if form.declared_at:
         delay = (form.declared_at.date() - form.incident_date).days if form.incident_date else None
         add(evidence_id="ev-form-declared-at", source_ref=f"{ref}#/declared_at",

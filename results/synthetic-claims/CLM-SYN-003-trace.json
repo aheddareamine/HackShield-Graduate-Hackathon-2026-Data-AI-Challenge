@@ -2,7 +2,7 @@
   {
     "step": "intake_validation",
     "status": "ok",
-    "duration_ms": 0.34,
+    "duration_ms": 0.31,
     "detail": null,
     "errors": [],
     "data": {
@@ -38,7 +38,7 @@
   {
     "step": "image_agent",
     "status": "ok",
-    "duration_ms": 0.39,
+    "duration_ms": 0.24,
     "detail": null,
     "errors": [],
     "data": {
@@ -48,9 +48,23 @@
     }
   },
   {
+    "step": "policy_agent",
+    "status": "ok",
+    "duration_ms": 0.05,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ]
+    }
+  },
+  {
     "step": "pdf_agent",
     "status": "ok",
-    "duration_ms": 0.18,
+    "duration_ms": 0.21,
     "detail": null,
     "errors": [],
     "data": {
@@ -63,23 +77,9 @@
     }
   },
   {
-    "step": "policy_agent",
-    "status": "ok",
-    "duration_ms": 0.03,
-    "detail": null,
-    "errors": [],
-    "data": {
-      "evidence_ids": [
-        "ev-policy-period",
-        "ev-policy-coverage",
-        "ev-policy-deductible"
-      ]
-    }
-  },
-  {
     "step": "completeness_check",
     "status": "ok",
-    "duration_ms": 0.01,
+    "duration_ms": 0.02,
     "detail": null,
     "errors": [],
     "data": {
@@ -115,7 +115,7 @@
   {
     "step": "contract_reasoner",
     "status": "ok",
-    "duration_ms": 0.16,
+    "duration_ms": 0.14,
     "detail": null,
     "errors": [],
     "data": {
@@ -162,7 +162,7 @@
   {
     "step": "coherence_auditor",
     "status": "ok",
-    "duration_ms": 0.1,
+    "duration_ms": 0.09,
     "detail": null,
     "errors": [],
     "data": {

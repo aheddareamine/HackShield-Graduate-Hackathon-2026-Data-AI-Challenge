@@ -45,8 +45,10 @@ values for the committed run.
    someone who has not read the rules, plus real photos from VehiDE in vision
    mode.
 2. **The fraud score alone is weak.** On held-out positives the score reaches
-   only 0.23–0.34. All 3 were caught by the material-contradiction gate, not by
-   the 0.50 threshold (score-only recall: 0/3 at 0.50, 3/3 at 0.20). We did
+   only 0.29–0.40. All 3 were caught by the material-contradiction gate, not by
+   the 0.50 threshold (score-only recall: 0/3 at 0.50, 2/3 at 0.30, 3/3 at 0.20).
+   TST-012 moved from 0.23 to 0.40 when the estimate-vs-declaration zone check was
+   added (designed on the test kit, not on this split); its route did not change. We did
    **not** lower the threshold after seeing this, because that would tune on
    the test split. With 4 fraud-labelled positives in total, no threshold can
    be calibrated reliably. Calibration needs labelled data, such as the Kaggle
