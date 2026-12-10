@@ -75,6 +75,10 @@ function SourceDetail({ ev }: { ev: Evidence }) {
           <div className="flex flex-wrap gap-1.5">{support.map((s) => <Chip key={s} id={s} onClick={() => open(s)} />)}</div>
         </div>
       )}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-muted">
+        <dt>Référence de preuve</dt><dd><code className="rounded bg-slate-100 px-1.5 py-0.5 text-ink">{ev.evidence_id}</code></dd>
+        <dt>Emplacement</dt><dd className="break-all">{ev.source_ref}</dd>
+      </dl>
     </div>
   )
 }
