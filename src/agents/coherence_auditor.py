@@ -1,0 +1,60 @@
+"""Coherence auditor: cross-checks all findings and sets `consistency`.
+
+Issue levels:
+  [material]  contradiction between modalities that requires fraud review (C-04)
+  [minor]     ambiguity / gap / low confidence that requires human review
+  [info]      noted, does not change the status
+status = inconsistent if any material, ambiguous if any minor, else consistent.
+"""
+from __future__ import annotations
+
+from configs.config import AUTO_DECISION_MIN_CONFIDENCE
+from src.models.decision import FraudReport
+from src.models.evidence import EvidenceStore
+
+KEY_KINDS = ("incident_date", "incident_type", "damage_assessment", "document_amount", "policy_coverage", "policy_period")
+
+
+def audit(store: EvidenceStore, fraud: FraudReport) -> tuple[str, list[str]]:
+    issues: list[str] = []
+    for s in fraud.signals:
+        level = "material" if s.material else ("info" if s.name == "unrelated_attachment" or s.weight < 0.1 else "minor")
+        issues.append(f"[{level}] {s.name}: {s.description} [{', '.join(s.evidence_ids)}]")
+
+    for g in store.by_kind("missing_evidence"):
+        issues.append(f"[minor] missing evidence: {g.claim} [{g.evidence_id}]")
+    for u in store.by_kind("unreadable_file"):
+        issues.append(f"[minor] unusable file: {u.claim} [{u.evidence_id}]")
+    for x in store.by_kind("extraction_failed"):
+        issues.append(f"[minor] extraction failed: {x.claim} [{x.evidence_id}]")
+    for i in store.by_kind("intake_issue"):
+        if i.attributes.get("severity") == "invalid_input":
+            issues.append(f"[minor] intake: {i.attributes['message']} [{i.evidence_id}]")
+
+    period = store.first("policy_period")
+    if period and period.attributes.get("incident_in_period") is False:
+        issues.append(f"[minor] incident date is outside the policy period [{period.evidence_id}]")
+    elif period and period.attributes.get("incident_in_period") is None:
+        issues.append(f"[minor] policy period could not be verified [{period.evidence_id}]")
+
+    itype = store.first("incident_type")
+    if itype and itype.attributes.get("inferred"):
+        issues.append(f"[info] incident type was inferred from the description [{itype.evidence_id}]")
+
+    for e in store.evidences:
+        if e.kind in KEY_KINDS and e.confidence < AUTO_DECISION_MIN_CONFIDENCE and e.kind != "damage_assessment":
+            issues.append(f"[minor] low-confidence key evidence ({e.confidence:.2f}): {e.claim} [{e.evidence_id}]")
+        if e.kind == "damage_assessment" and e.attributes.get("assessed") and e.confidence < AUTO_DECISION_MIN_CONFIDENCE:
+            issues.append(f"[minor] low-confidence image assessment ({e.confidence:.2f}) [{e.evidence_id}]")
+
+    amounts = store.by_kind("document_amount")
+    if any(len(set(a.attributes.get("candidates", []))) > 1 for a in amounts):
+        issues.append("[info] several amounts found in a document; the last total was used")
+
+    if any(i.startswith("[material]") for i in issues):
+        status = "inconsistent"
+    elif any(i.startswith("[minor]") for i in issues):
+        status = "ambiguous"
+    else:
+        status = "consistent"
+    return status, issues
