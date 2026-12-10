@@ -1,0 +1,5 @@
+pydantic>=2.7
+pillow>=10.0
+pypdf>=4.0
+jsonschema>=4.19
+pytest>=8.0
