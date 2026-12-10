@@ -1,4 +1,4 @@
-import type { CaseInfo, ReviewRecord, RunDetail, RunSummary } from './types'
+import type { CaseInfo, Degradation, ReviewRecord, RunDetail, RunSummary, TamperResult } from './types'
 
 export class ApiError extends Error {
   code: string
@@ -20,9 +20,17 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+const post = (body?: unknown): RequestInit => ({
+  method: 'POST',
+  ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+})
+
 export const api = {
   cases: () => call<CaseInfo[]>('/api/cases'),
-  runCase: (caseId: string) => call<RunDetail>(`/api/claims/run/${encodeURIComponent(caseId)}`, { method: 'POST' }),
+  degradations: () => call<Degradation[]>('/api/degradations'),
+  runCase: (caseId: string) => call<RunDetail>(`/api/claims/run/${encodeURIComponent(caseId)}`, post()),
+  degrade: (caseId: string, key: string) =>
+    call<RunDetail>(`/api/claims/run/${encodeURIComponent(caseId)}/degrade/${encodeURIComponent(key)}`, post()),
   upload: (files: File[]) => {
     const form = new FormData()
     files.forEach((f) => form.append('files', f, f.name))
@@ -32,8 +40,8 @@ export const api = {
     call<RunSummary[]>(`/api/claims${needsReview === undefined ? '' : `?needs_review=${needsReview}`}`),
   run: (runId: string) => call<RunDetail>(`/api/claims/${runId}`),
   review: (runId: string, body: { action: string; reviewer: string; final_decision?: string; comment: string }) =>
-    call<ReviewRecord>(`/api/claims/${runId}/review`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    }),
+    call<ReviewRecord>(`/api/claims/${runId}/review`, post(body)),
+  tamper: (runId: string, mode: string) => call<TamperResult>(`/api/claims/${runId}/tamper`, post({ mode })),
   metrics: () => call<Record<string, any>>('/api/metrics'),
+  fileUrl: (runId: string, name: string) => `/api/claims/${runId}/files/${encodeURIComponent(name)}`,
 }

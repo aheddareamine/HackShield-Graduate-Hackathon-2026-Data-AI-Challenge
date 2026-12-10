@@ -7,7 +7,7 @@ export interface Evidence {
   source_ref?: string
   claim: string
   confidence: number
-  attributes: Record<string, unknown> & { kind?: string }
+  attributes: Record<string, any> & { kind?: string }
 }
 
 export interface EvidenceStore {
@@ -47,7 +47,7 @@ export interface FraudSignal {
 
 export interface StepTrace {
   step: string; status: 'ok' | 'degraded' | 'failed' | 'skipped'
-  duration_ms: number; detail?: string | null; errors: string[]; data: Record<string, unknown>
+  duration_ms: number; detail?: string | null; errors: string[]; data: Record<string, any>
 }
 
 export interface PipelineResult {
@@ -62,12 +62,14 @@ export interface PipelineResult {
   latency_ms: number
 }
 
+export type ReviewStatus = 'pending' | 'not_required' | 'approve' | 'override' | 'request_documents'
+
 export interface RunSummary {
   run_id: string; claim_id: string; source: string; created_at: string
   decision: Decision; route: Route; needs_human_review: boolean
   fraud_score: number; fraud_risk: string; confidence: number
   error_states: string[]; latency_ms: number; main_reason: string | null
-  review_status: 'pending' | 'not_required' | 'approve' | 'override' | 'request_documents'
+  review_status: ReviewStatus
 }
 
 export interface ReviewRecord {
@@ -75,6 +77,17 @@ export interface ReviewRecord {
   automated_decision: Decision; automated_route: Route; final_decision: Decision
 }
 
-export interface RunDetail extends RunSummary { result: PipelineResult; reviews?: ReviewRecord[] }
+export interface DossierAttachment {
+  name: string; declared_type: string | null; kind: string; note: string | null
+  size: number | null; media_type: string | null; text: string | null; text_error?: string
+}
 
-export interface CaseInfo { case_id: string; split: 'dev' | 'test'; title: string | null; expected_route: Route | null }
+export interface RunDetail extends RunSummary {
+  result: PipelineResult
+  reviews?: ReviewRecord[]
+  dossier?: { form: Record<string, any> | null; attachments: DossierAttachment[] }
+}
+
+export interface CaseInfo { case_id: string; split: 'kit' | 'dev' | 'test'; title: string | null; expected_route: Route | null }
+export interface Degradation { key: string; label: string; expected: string }
+export interface TamperResult { mode: string; description: string; valid: boolean; errors: string[]; outcome: string }

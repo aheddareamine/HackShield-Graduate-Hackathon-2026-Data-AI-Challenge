@@ -1,325 +1,145 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2, CircleSlash, Loader2, XCircle } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { AlertOctagon, ArrowLeft, CheckCircle2, CircleHelp, Clock, Loader2, ShieldAlert, UserRound, XCircle } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
-import {
-  Badge, Card, DECISION_LABEL, ERROR_LABEL, ErrorBox, Field, RISK_LABEL, ROUTE_LABEL, SOURCE_LABEL, ScoreBar,
-  decisionTone, eur, routeTone,
-} from '../components/ui'
-import type { Evidence, RunDetail, StepTrace } from '../types'
-import ReviewPanel from './ReviewPanel'
+import { EvidenceProvider } from '../components/evidence'
+import { Badge, ErrorBox, ScoreBar, eur } from '../components/ui'
+import { DECISION_LABEL, ERROR_LABEL, RISK_LABEL, ROUTE_LABEL } from '../lib/labels'
+import type { RunDetail } from '../types'
+import { TITLES } from './CasesPage'
+import AnalysisTab from './run/AnalysisTab'
+import DecisionTab from './run/DecisionTab'
+import DossierTab from './run/DossierTab'
+import EvidenceTab from './run/EvidenceTab'
+import LetterTab from './run/LetterTab'
+import ReviewPanel from './run/ReviewPanel'
+import Tools from './run/Tools'
+import TraceTab from './run/TraceTab'
 
-type Tab = 'decision' | 'evidence' | 'trace' | 'letter'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'decision', label: 'Décision' },
-  { id: 'evidence', label: 'Preuves (EvidenceStore)' },
-  { id: 'trace', label: 'Traitement' },
-  { id: 'letter', label: 'Lettre' },
+type Tab = 'dossier' | 'analysis' | 'decision' | 'evidence' | 'letter' | 'trace'
+const TABS: { id: Tab; label: string; n: number }[] = [
+  { id: 'dossier', label: 'Dossier entrant', n: 1 },
+  { id: 'analysis', label: 'Analyse croisée', n: 2 },
+  { id: 'decision', label: 'Décision', n: 3 },
+  { id: 'evidence', label: 'Preuves', n: 4 },
+  { id: 'letter', label: 'Lettre', n: 5 },
+  { id: 'trace', label: 'Traitement', n: 6 },
 ]
 
-export default function RunPage({ runId, onBack }: { runId: string; onBack: () => void }) {
+export const caseIdOf = (source: string) => (source.startsWith('case:') ? source.slice(5).split(' ')[0] : null)
+
+export default function RunPage({ runId }: { runId: string }) {
   const [run, setRun] = useState<RunDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>('decision')
-  const [focus, setFocus] = useState<string | null>(null)
+  const [tab, setTab] = useState<Tab>('analysis')
 
-  const load = () => api.run(runId).then(setRun).catch((e) => setError(e.message))
-  useEffect(() => { load() }, [runId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const load = useCallback(() => api.run(runId).then(setRun).catch((e) => setError(e.message)), [runId])
+  useEffect(() => { load() }, [load])
 
-  const cite = (id: string) => {
-    setFocus(id.startsWith('ev-') ? id : `ev-contract-${id.toLowerCase()}`)
-    setTab('evidence')
-  }
+  if (error) return <div className="space-y-4"><Back /><ErrorBox message={error} /></div>
+  if (!run) return <div className="flex items-center gap-2 text-sm text-muted"><Loader2 size={16} className="animate-spin" /> Analyse en cours…</div>
 
-  if (error) return <ErrorBox message={error} />
-  if (!run) return <div className="flex items-center gap-2 text-sm text-muted"><Loader2 size={16} className="animate-spin" /> Chargement…</div>
-
-  const d = run.result.decision
+  const caseId = caseIdOf(run.source)
+  const degraded = run.source.includes(' + ')
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <button onClick={onBack} className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={14} /> Dossiers
-      </button>
-
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="font-mono text-xs text-muted">traitement {run.run_id} · {run.source}</div>
-          <h1 className="text-2xl font-semibold tracking-tight">{run.claim_id}</h1>
+    <EvidenceProvider run={run}>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Back />
+          {caseId && <Tools run={run} caseId={caseId} />}
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {run.error_states.filter((s) => s !== 'needs_human_review').map((s) => <Badge key={s} t="red">{ERROR_LABEL[s] ?? s}</Badge>)}
-        </div>
-      </header>
 
-      <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-white p-4 md:grid-cols-3 lg:grid-cols-6">
-        <Field label="Décision"><Badge t={decisionTone(d.decision)}>{DECISION_LABEL[d.decision]}</Badge></Field>
-        <Field label="Orientation"><Badge t={routeTone(d.route)}>{ROUTE_LABEL[d.route]}</Badge></Field>
-        <Field label="Montant indemnisable">{eur(d.eligible_amount_eur)}</Field>
-        <Field label="Confiance">{(d.confidence * 100).toFixed(0)} %</Field>
-        <Field label={`Risque de fraude · ${RISK_LABEL[d.fraud_risk]}`}>
-          <div className="flex items-center gap-2">
-            <span className="tabular-nums">{d.fraud_score.toFixed(2)}</span>
-            <div className="w-full"><ScoreBar value={d.fraud_score} threshold={run.result.fraud_report?.review_threshold} /></div>
+        <header>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span className="font-mono">{run.claim_id}</span><span>·</span>
+            <span>{run.source.replace('case:', 'cas ')}</span><span>·</span>
+            <span className="flex items-center gap-1"><Clock size={12} /> analysé en {run.latency_ms.toFixed(0)} ms</span>
           </div>
-        </Field>
-        <Field label="Durée">{run.latency_ms.toFixed(0)} ms</Field>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{TITLES[run.claim_id] ?? run.claim_id}</h1>
+          {degraded && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-1.5 text-sm text-violet-800 ring-1 ring-violet-200">
+              Version dégradée : {run.source.split(' + ')[1]}. Les données d'origine ne sont pas modifiées.
+            </p>
+          )}
+        </header>
+
+        <Verdict run={run} />
+        {run.needs_human_review && <ReviewPanel run={run} onDone={load} />}
+
+        <nav className="no-print flex gap-1 overflow-x-auto border-b border-line">
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition ${
+                tab === t.id ? 'border-brand font-medium text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
+              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
+                tab === t.id ? 'bg-brand text-white' : 'bg-slate-100 text-slate-500'}`}>{t.n}</span>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
+        {tab === 'dossier' && <DossierTab run={run} />}
+        {tab === 'analysis' && <AnalysisTab run={run} />}
+        {tab === 'decision' && <DecisionTab run={run} />}
+        {tab === 'evidence' && <EvidenceTab run={run} />}
+        {tab === 'letter' && <LetterTab run={run} />}
+        {tab === 'trace' && <TraceTab run={run} />}
       </div>
-
-      {d.needs_human_review && <ReviewPanel run={run} onDone={load} />}
-
-      <nav className="flex gap-1 border-b border-line">
-        {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === t.id ? 'border-ink font-medium' : 'border-transparent text-muted hover:text-ink'}`}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      {tab === 'decision' && <DecisionTab run={run} onCite={cite} />}
-      {tab === 'evidence' && <EvidenceTab run={run} focus={focus} onCite={cite} />}
-      {tab === 'trace' && <TraceTab run={run} />}
-      {tab === 'letter' && (
-        <Card title="Projet de lettre au client" aside={<span className="text-xs text-muted">à relire avant envoi</span>}>
-          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{run.result.letter}</pre>
-        </Card>
-      )}
-    </div>
+    </EvidenceProvider>
   )
 }
 
-// '[material] name : description (poids=…, preuves=[…])' -> 'description'; the details are in the signals card
-const cleanReason = (r: string) => r.replace(/^\[(material|minor|info)\]\s*\w+\s*:\s*/, '').replace(/\s*\(poids=.*\)$/, '')
-
-export function Chip({ id, onCite }: { id: string; onCite: (id: string) => void }) {
-  const clause = !id.startsWith('ev-')
+function Back() {
   return (
-    <button onClick={() => onCite(id)} title="Voir la preuve"
-      className={`rounded px-1.5 py-0.5 font-mono text-[11px] ring-1 ring-inset hover:bg-stone-100 ${
-        clause ? 'bg-sky-50 text-sky-900 ring-sky-200' : 'bg-stone-50 text-stone-700 ring-stone-300'}`}>
-      {id}
-    </button>
+    <a href="#/" className="no-print inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+      <ArrowLeft size={14} /> Tous les dossiers
+    </a>
   )
 }
 
-function DecisionTab({ run, onCite }: { run: RunDetail; onCite: (id: string) => void }) {
+function Verdict({ run }: { run: RunDetail }) {
   const d = run.result.decision
-  const fr = run.result.fraud_report
-  const cons = run.result.evidence_store.consistency
+  const style = {
+    automatic: d.decision === 'covered'
+      ? { box: 'border-emerald-200 bg-emerald-50/60', icon: <CheckCircle2 className="text-emerald-600" size={28} /> }
+      : { box: 'border-slate-300 bg-slate-50', icon: <XCircle className="text-slate-600" size={28} /> },
+    human_review: { box: 'border-amber-200 bg-amber-50/60', icon: <UserRound className="text-amber-600" size={28} /> },
+    fraud_review: { box: 'border-rose-200 bg-rose-50/60', icon: <ShieldAlert className="text-rose-600" size={28} /> },
+  }[d.route]
+  const threshold = run.result.fraud_report?.review_threshold ?? 0.5
+  const states = run.error_states.filter((s) => s !== 'needs_human_review')
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-5">
-        <Card title="Justification">
-          <p className="mb-4 text-[15px] leading-relaxed">{d.explanation}</p>
-          <ol className="space-y-3">
-            {d.statements.map((s, i) => (
-              <li key={i} className="border-l-2 border-line pl-3">
-                <p className="text-sm leading-relaxed">{s.text}</p>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {[...s.clause_ids, ...s.evidence_ids].map((c) => <Chip key={c} id={c} onCite={onCite} />)}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-4 text-xs text-muted">
-            Chaque citation a été vérifiée automatiquement : elle existe dans l'EvidenceStore ou dans le contrat fourni.
-            Une décision citant une preuve inexistante est rejetée.
-          </p>
-        </Card>
-
-        {d.review_reasons.length > 0 && (
-          <Card title="Motifs de revue">
-            <ul className="list-disc space-y-1 pl-5 text-sm">{d.review_reasons.map((r, i) => <li key={i}>{cleanReason(r)}</li>)}</ul>
-          </Card>
-        )}
+    <section className={`grid gap-6 rounded-2xl border p-6 lg:grid-cols-[1fr_auto] ${style.box}`}>
+      <div className="flex gap-4">
+        <div className="mt-0.5 shrink-0">{style.icon}</div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-semibold">{ROUTE_LABEL[d.route]}</h2>
+            <Badge t={d.decision === 'covered' ? 'green' : d.decision === 'not_covered' ? 'neutral' : 'amber'}>
+              {DECISION_LABEL[d.decision]}
+            </Badge>
+            {states.map((s) => <Badge key={s} t="red"><AlertOctagon size={11} />{ERROR_LABEL[s] ?? s}</Badge>)}
+          </div>
+          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-700">{d.explanation}</p>
+        </div>
       </div>
-
-      <div className="space-y-5">
-        <Card title="Signaux de fraude" aside={<span className="text-xs text-muted">seuil de revue {fr?.review_threshold}</span>}>
-          {!fr || fr.signals.length === 0 ? <p className="text-sm text-muted">Aucun signal détecté.</p> : (
-            <ul className="space-y-3">
-              {fr.signals.map((s, i) => (
-                <li key={i}>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs">{s.name}</span>
-                    {s.material ? <Badge t="red">contradiction</Badge> : <Badge>signal faible</Badge>}
-                    <span className="ml-auto text-xs tabular-nums text-muted">{s.weight.toFixed(2)} × {s.confidence.toFixed(2)}</span>
-                  </div>
-                  <p className="mt-0.5 text-sm">{s.description}</p>
-                  <div className="mt-1 flex flex-wrap gap-1">{s.evidence_ids.map((c) => <Chip key={c} id={c} onCite={onCite} />)}</div>
-                </li>
-              ))}
-            </ul>
-          )}
-          {d.disclaimer && <p className="mt-4 rounded bg-stone-50 p-2 text-xs text-stone-600">{d.disclaimer}</p>}
-        </Card>
-
-        <Card title="Cohérence entre les pièces" aside={
-          <Badge t={cons.status === 'consistent' ? 'green' : cons.status === 'ambiguous' ? 'amber' : 'red'}>
-            {{ consistent: 'cohérent', ambiguous: 'ambigu', inconsistent: 'incohérent' }[cons.status]}
-          </Badge>}>
-          {cons.issues.length === 0 ? <p className="text-sm text-muted">Aucune incohérence relevée.</p> : (
-            <ul className="space-y-1.5 text-sm">
-              {cons.issues.map((i, k) => {
-                const m = i.match(/^\[(\w+)\]\s*(.*)$/)
-                const level = m?.[1] ?? 'info'
-                return (
-                  <li key={k} className="flex items-start gap-2">
-                    <Badge t={level === 'material' ? 'red' : level === 'minor' ? 'amber' : 'neutral'}>
-                      {{ material: 'majeur', minor: 'mineur', info: 'info' }[level] ?? level}
-                    </Badge>
-                    <span>{m?.[2] ?? i}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Card>
-      </div>
-    </div>
-  )
-}
-
-function EvidenceTab({ run, focus, onCite }: { run: RunDetail; focus: string | null; onCite: (id: string) => void }) {
-  const store = run.result.evidence_store
-  const cited = useMemo(() => new Set(run.result.decision.citations), [run])
-  const [open, setOpen] = useState<string | null>(focus)
-
-  useEffect(() => {
-    if (!focus) return
-    setOpen(focus)
-    document.getElementById(focus)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [focus])
-
-  const order = ['form', 'image', 'pdf', 'contract', 'audio']
-  const rows = [...store.evidences].sort((a, b) => order.indexOf(a.source_type) - order.indexOf(b.source_type))
-
-  return (
-    <Card title={`${store.evidences.length} preuves · ${cited.size} citées par la décision`}
-      aside={<span className="text-xs text-muted">schéma contracts/evidence-store.schema.json</span>}>
-      <table className="w-full table-fixed text-sm">
-        <colgroup><col className="w-64" /><col className="w-28" /><col /><col className="w-24" /></colgroup>
-        <thead>
-          <tr className="text-left text-xs uppercase tracking-wide text-muted">
-            <th className="pb-2 font-medium">Identifiant</th><th className="pb-2 font-medium">Source</th>
-            <th className="pb-2 font-medium">Affirmation</th><th className="pb-2 text-right font-medium">Confiance</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {rows.map((e) => (
-            <EvidenceRow key={e.evidence_id} e={e} cited={cited.has(e.evidence_id)} focused={focus === e.evidence_id}
-              open={open === e.evidence_id} onToggle={() => setOpen(open === e.evidence_id ? null : e.evidence_id)} onCite={onCite} />
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  )
-}
-
-function EvidenceRow({ e, cited, focused, open, onToggle, onCite }: {
-  e: Evidence; cited: boolean; focused: boolean; open: boolean; onToggle: () => void; onCite: (id: string) => void
-}) {
-  const support = (e.attributes.supporting_evidence_ids as string[] | undefined) ?? []
-  return (
-    <>
-      <tr id={e.evidence_id} onClick={onToggle}
-        className={`cursor-pointer align-top ${focused ? 'bg-amber-50' : 'hover:bg-stone-50'}`}>
-        <td className="py-2 pr-3">
-          <span className="break-all font-mono text-xs">{e.evidence_id}</span>
-          {cited && <span className="ml-1.5 text-[10px] font-medium uppercase text-accent">cité</span>}
-        </td>
-        <td className="py-2 pr-3"><Badge t={e.source_type === 'contract' ? 'blue' : 'neutral'}>{SOURCE_LABEL[e.source_type]}</Badge></td>
-        <td className="py-2 pr-3 leading-relaxed">{e.claim}</td>
-        <td className="py-2 text-right tabular-nums">{(e.confidence * 100).toFixed(0)} %</td>
-      </tr>
-      {open && (
-        <tr className="bg-stone-50">
-          <td colSpan={4} className="px-3 py-3">
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="text-xs text-muted">Référence source : <span className="font-mono text-ink">{e.source_ref ?? '—'}</span></div>
-              {support.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
-                  Appuyée par : {support.map((s) => <Chip key={s} id={s} onCite={onCite} />)}
-                </div>
-              )}
-            </div>
-            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded border border-line bg-white p-2 font-mono text-[11px] leading-relaxed">
-              {JSON.stringify(e.attributes, null, 2)}
-            </pre>
-          </td>
-        </tr>
-      )}
-    </>
-  )
-}
-
-const STEP_LABEL: Record<string, string> = {
-  intake_validation: 'Réception et validation', form_agent: 'Agent déclaration', policy_agent: 'Agent contrat (police)',
-  image_agent: 'Agent image', pdf_agent: 'Agent document', completeness_check: 'Contrôle de complétude (C-03)',
-  fraud_aggregator: 'Agrégateur de fraude', contract_reasoner: 'Raisonneur contractuel (RAG)',
-  coherence_auditor: 'Auditeur de cohérence', schema_validation: 'Validation du schéma', specialists: 'Agents spécialistes',
-  arbiter: 'Arbitre aveugle + validateur de citations', arbiter_fallback: 'Décision de repli (revue humaine)',
-}
-
-function StepIcon({ s }: { s: StepTrace['status'] }) {
-  if (s === 'ok') return <CheckCircle2 size={16} className="text-emerald-600" />
-  if (s === 'degraded') return <AlertTriangle size={16} className="text-amber-600" />
-  if (s === 'skipped') return <CircleSlash size={16} className="text-stone-400" />
-  return <XCircle size={16} className="text-rose-600" />
-}
-
-function TraceTab({ run }: { run: RunDetail }) {
-  const intake = run.result.trace.find((t) => t.step === 'intake_validation')
-  const files = (intake?.data.attachments as { file: string; kind: string; note: string | null }[] | undefined) ?? []
-  return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-      <Card title="Étapes de la chaîne (orchestrateur déterministe)">
-        <ol className="space-y-2.5">
-          {run.result.trace.map((t, i) => (
-            <li key={i} className="flex gap-3">
-              <StepIcon s={t.status} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-medium">{STEP_LABEL[t.step] ?? t.step}</span>
-                  <span className="text-xs tabular-nums text-muted">{t.duration_ms.toFixed(1)} ms</span>
-                </div>
-                {t.detail && <p className="text-xs text-muted">{t.detail}</p>}
-                {t.errors.map((e, k) => <p key={k} className="text-xs text-rose-700">{e}</p>)}
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 text-xs text-muted">
-          L'ordre des étapes est fixé dans le code (src/orchestrator.py) ; aucun modèle ne choisit la suite du traitement.
-          Les agents image, document et déclaration s'exécutent en parallèle.
-        </p>
-      </Card>
-      <div className="space-y-5">
-        <Card title="Pièces reçues">
-          {files.length === 0 ? <p className="text-sm text-muted">Aucune pièce jointe.</p> : (
-            <ul className="space-y-1.5 text-sm">
-              {files.map((f) => (
-                <li key={f.file} className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-xs">{f.file}</span>
-                  <span className="text-right">
-                    <Badge t={['missing', 'unsupported'].includes(f.kind) ? 'red' : 'neutral'}>{f.kind}</Badge>
-                    {f.note && <div className="text-xs text-muted">{f.note}</div>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        <Card title="Sorties rejetées">
-          {run.result.rejected_outputs.length === 0 ? <p className="text-sm text-muted">Aucune sortie rejetée.</p> : (
-            <ul className="space-y-2 text-sm">
-              {run.result.rejected_outputs.map((r, i) => (
-                <li key={i}><span className="font-mono text-xs">{r.component}</span>
-                  <ul className="list-disc pl-5 text-xs text-rose-700">{r.reasons.map((x, k) => <li key={k}>{x}</li>)}</ul></li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
-    </div>
+      <dl className="grid grid-cols-3 gap-6 self-center lg:min-w-[420px]">
+        <div>
+          <dt className="text-xs font-medium text-muted">Montant indemnisable</dt>
+          <dd className="mt-1 text-xl font-semibold tabular">{eur(d.eligible_amount_eur)}</dd>
+          {d.deductible_eur !== null && <dd className="text-xs text-muted">franchise {eur(d.deductible_eur)}</dd>}
+        </div>
+        <div>
+          <dt className="flex items-center gap-1 text-xs font-medium text-muted">
+            Confiance <span title="Confiance minimale des preuves clés, réduite par le risque de fraude. En dessous de 70 %, pas de décision automatique."><CircleHelp size={12} /></span>
+          </dt>
+          <dd className="mt-1 text-xl font-semibold tabular">{Math.round(d.confidence * 100)} %</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-muted">Risque de fraude · {RISK_LABEL[d.fraud_risk]}</dt>
+          <dd className="mt-1 text-xl font-semibold tabular">{d.fraud_score.toFixed(2)}</dd>
+          <ScoreBar value={d.fraud_score} threshold={threshold} className="mt-1.5" />
+        </div>
+      </dl>
+    </section>
   )
 }
