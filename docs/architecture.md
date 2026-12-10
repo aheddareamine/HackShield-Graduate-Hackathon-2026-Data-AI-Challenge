@@ -49,9 +49,11 @@ EvidenceStore.
 | Arbiter | deterministic | decision table; its output still goes through the validator |
 | Citation validator | deterministic | final gate; cannot be bypassed |
 
-The whole system runs offline: no model API, no key, the same output on every run,
-and a cost of 0 EUR per claim. There is no probabilistic component, so every
-decision can be replayed and explained line by line.
+The whole system runs offline: no model API, no key, a cost of 0 DH per claim.
+The only probabilistic part is damage detection on real photos. It decides
+nothing: it writes evidence with a confidence, and the arbiter treats that
+evidence like any other. With the same weights the output is the same on every
+run, so every decision can be replayed and explained line by line.
 
 ## Photo analysis (`src/vision/damage.py`)
 
