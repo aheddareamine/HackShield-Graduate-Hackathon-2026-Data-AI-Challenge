@@ -20,7 +20,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-full">
-      <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r border-line bg-ink text-stone-200">
+      <aside className="sticky top-0 flex h-screen self-start w-56 shrink-0 flex-col border-r border-line bg-ink text-stone-200">
         <div className="px-5 py-5">
           <div className="text-lg font-semibold tracking-tight text-white">VeriClaim</div>
           <div className="text-xs text-stone-400">Tri des sinistres auto · OBORO</div>

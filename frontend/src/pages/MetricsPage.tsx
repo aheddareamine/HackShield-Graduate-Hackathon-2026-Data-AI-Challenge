@@ -135,7 +135,7 @@ export default function MetricsPage() {
 function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
     <div className="flex justify-between gap-2 border-b border-line pb-1">
-      <dt className={`text-muted ${mono ? 'font-mono text-xs' : ''}`}>{k}</dt><dd className="tabular-nums">{v}</dd>
+      <dt className={`text-muted ${mono ? 'font-mono text-xs' : ''}`}>{k}</dt><dd className="whitespace-nowrap tabular-nums">{v}</dd>
     </div>
   )
 }

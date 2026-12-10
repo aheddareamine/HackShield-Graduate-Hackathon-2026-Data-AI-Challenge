@@ -98,7 +98,7 @@ function CaseTable({ title, hint, cases, busy, onRun }: {
         <tbody className="divide-y divide-line">
           {cases.map((c) => (
             <tr key={c.case_id}>
-              <td className="py-2 pr-3 font-mono text-xs">{c.case_id}</td>
+              <td className="whitespace-nowrap py-2 pr-3 font-mono text-xs">{c.case_id}</td>
               <td className="py-2 pr-3 text-stone-700">{c.title}</td>
               <td className="py-2 pr-3">{c.expected_route && <Badge t={routeTone(c.expected_route)}>{ROUTE_LABEL[c.expected_route]}</Badge>}</td>
               <td className="py-2 text-right">

@@ -87,6 +87,9 @@ export default function RunPage({ runId, onBack }: { runId: string; onBack: () =
   )
 }
 
+// '[material] name : description (poids=…, preuves=[…])' -> 'description'; the details are in the signals card
+const cleanReason = (r: string) => r.replace(/^\[(material|minor|info)\]\s*\w+\s*:\s*/, '').replace(/\s*\(poids=.*\)$/, '')
+
 export function Chip({ id, onCite }: { id: string; onCite: (id: string) => void }) {
   const clause = !id.startsWith('ev-')
   return (
@@ -125,7 +128,7 @@ function DecisionTab({ run, onCite }: { run: RunDetail; onCite: (id: string) => 
 
         {d.review_reasons.length > 0 && (
           <Card title="Motifs de revue">
-            <ul className="list-disc space-y-1 pl-5 text-sm">{d.review_reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+            <ul className="list-disc space-y-1 pl-5 text-sm">{d.review_reasons.map((r, i) => <li key={i}>{cleanReason(r)}</li>)}</ul>
           </Card>
         )}
       </div>
@@ -160,7 +163,7 @@ function DecisionTab({ run, onCite }: { run: RunDetail; onCite: (id: string) => 
                 const m = i.match(/^\[(\w+)\]\s*(.*)$/)
                 const level = m?.[1] ?? 'info'
                 return (
-                  <li key={k} className="flex gap-2">
+                  <li key={k} className="flex items-start gap-2">
                     <Badge t={level === 'material' ? 'red' : level === 'minor' ? 'amber' : 'neutral'}>
                       {{ material: 'majeur', minor: 'mineur', info: 'info' }[level] ?? level}
                     </Badge>
@@ -193,7 +196,8 @@ function EvidenceTab({ run, focus, onCite }: { run: RunDetail; focus: string | n
   return (
     <Card title={`${store.evidences.length} preuves · ${cited.size} citées par la décision`}
       aside={<span className="text-xs text-muted">schéma contracts/evidence-store.schema.json</span>}>
-      <table className="w-full text-sm">
+      <table className="w-full table-fixed text-sm">
+        <colgroup><col className="w-64" /><col className="w-28" /><col /><col className="w-24" /></colgroup>
         <thead>
           <tr className="text-left text-xs uppercase tracking-wide text-muted">
             <th className="pb-2 font-medium">Identifiant</th><th className="pb-2 font-medium">Source</th>
@@ -220,7 +224,7 @@ function EvidenceRow({ e, cited, focused, open, onToggle, onCite }: {
       <tr id={e.evidence_id} onClick={onToggle}
         className={`cursor-pointer align-top ${focused ? 'bg-amber-50' : 'hover:bg-stone-50'}`}>
         <td className="py-2 pr-3">
-          <span className="font-mono text-xs">{e.evidence_id}</span>
+          <span className="break-all font-mono text-xs">{e.evidence_id}</span>
           {cited && <span className="ml-1.5 text-[10px] font-medium uppercase text-accent">cité</span>}
         </td>
         <td className="py-2 pr-3"><Badge t={e.source_type === 'contract' ? 'blue' : 'neutral'}>{SOURCE_LABEL[e.source_type]}</Badge></td>
@@ -238,7 +242,7 @@ function EvidenceRow({ e, cited, focused, open, onToggle, onCite }: {
                 </div>
               )}
             </div>
-            <pre className="mt-2 max-h-64 overflow-auto rounded border border-line bg-white p-2 font-mono text-[11px] leading-relaxed">
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded border border-line bg-white p-2 font-mono text-[11px] leading-relaxed">
               {JSON.stringify(e.attributes, null, 2)}
             </pre>
           </td>

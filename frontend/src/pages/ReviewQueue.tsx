@@ -63,7 +63,7 @@ export default function ReviewQueue({ onOpen }: { onOpen: (runId: string) => voi
                     <td className="py-2.5 pr-3"><div className="flex flex-wrap gap-1">
                       {r.error_states.filter((s) => s !== 'needs_human_review').map((s) => <Badge key={s}>{ERROR_LABEL[s] ?? s}</Badge>)}
                       {r.route === 'fraud_review' && <Badge t="red">contradictions</Badge>}
-                    </div></td>
+                    </div>{r.main_reason && <div className="mt-1 text-xs text-stone-600">{r.main_reason}</div>}</td>
                     <td className="py-2.5 pr-3"><div className="flex items-center gap-2">
                       <span className="w-8 tabular-nums">{r.fraud_score.toFixed(2)}</span><ScoreBar value={r.fraud_score} />
                     </div><div className="text-[11px] text-muted">{RISK_LABEL[r.fraud_risk]}</div></td>

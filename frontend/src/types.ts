@@ -66,7 +66,7 @@ export interface RunSummary {
   run_id: string; claim_id: string; source: string; created_at: string
   decision: Decision; route: Route; needs_human_review: boolean
   fraud_score: number; fraud_risk: string; confidence: number
-  error_states: string[]; latency_ms: number
+  error_states: string[]; latency_ms: number; main_reason: string | null
   review_status: 'pending' | 'not_required' | 'approve' | 'override' | 'request_documents'
 }
 

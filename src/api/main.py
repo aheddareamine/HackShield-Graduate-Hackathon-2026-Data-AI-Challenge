@@ -109,7 +109,20 @@ def _summary(entry: dict) -> dict:
             "created_at": entry["created_at"], "decision": d.decision, "route": d.route,
             "needs_human_review": d.needs_human_review, "fraud_score": d.fraud_score, "fraud_risk": d.fraud_risk,
             "confidence": d.confidence, "error_states": r.error_states, "latency_ms": r.latency_ms,
+            "main_reason": _main_reason(r),
             "review_status": reviews[-1]["action"] if reviews else ("pending" if d.needs_human_review else "not_required")}
+
+
+def _main_reason(r: PipelineResult) -> str | None:
+    """One readable line for the review queue: first evidence gap, else first material contradiction."""
+    for e in r.evidence_store.get("evidences", []):
+        if e.get("attributes", {}).get("kind") in ("missing_evidence", "unreadable_file", "extraction_failed"):
+            return e["claim"]
+    if r.fraud_report:
+        for s in r.fraud_report.signals:
+            if s.material:
+                return s.description
+    return r.decision.review_reasons[0] if r.decision.review_reasons else None
 
 
 def _get(run_id: str) -> dict:
