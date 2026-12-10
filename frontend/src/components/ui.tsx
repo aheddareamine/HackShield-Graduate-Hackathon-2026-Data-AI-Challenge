@@ -47,14 +47,14 @@ export function Button({ children, onClick, disabled, variant = 'primary', class
   className?: string; title?: string; type?: 'button' | 'submit'
 }) {
   const v = {
-    primary: 'bg-brand text-white hover:bg-navy-2',
-    secondary: 'bg-white text-ink ring-1 ring-inset ring-line hover:bg-slate-50',
+    primary: 'bg-gradient-to-b from-[#2563b8] to-brand text-white shadow-[0_1px_2px_rgba(13,43,78,.25),inset_0_1px_0_rgba(255,255,255,.18)] ring-1 ring-inset ring-navy-2/40 hover:from-brand hover:to-navy-2',
+    secondary: 'bg-white text-ink shadow-[0_1px_2px_rgba(13,43,78,.08)] ring-1 ring-inset ring-line hover:bg-slate-50 hover:ring-slate-300',
     ghost: 'text-muted hover:text-ink hover:bg-slate-100',
-    danger: 'bg-redpen text-white hover:bg-red-800',
+    danger: 'bg-redpen text-white shadow-sm hover:bg-red-800',
   }[variant]
   return (
     <button type={type} onClick={onClick} disabled={disabled} title={title}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${v} ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none ${v} ${className}`}>
       {children}
     </button>
   )

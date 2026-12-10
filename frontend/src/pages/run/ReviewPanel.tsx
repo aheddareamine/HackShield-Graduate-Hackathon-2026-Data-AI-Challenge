@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, UserRound } from 'lucide-react'
+import { Check, CheckCircle2, FilePlus2, Loader2, PenLine, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../api'
 import { Button, Card, ErrorBox, dateFr } from '../../components/ui'
@@ -7,9 +7,12 @@ import { useHandler } from '../../lib/router'
 import type { Decision, RunDetail } from '../../types'
 
 const ACTIONS = [
-  { id: 'approve', label: 'Valider', done: 'a validé la proposition' },
-  { id: 'request_documents', label: 'Demander des pièces', done: 'a demandé des pièces' },
-  { id: 'override', label: 'Modifier', done: 'a modifié la décision' },
+  { id: 'approve', label: 'Valider', done: 'a validé la proposition', icon: <Check size={16} />,
+    on: 'bg-emerald-50 text-ok ring-emerald-300', save: 'Valider la proposition' },
+  { id: 'request_documents', label: 'Pièces', done: 'a demandé des pièces', icon: <FilePlus2 size={16} />,
+    on: 'bg-amber-50 text-warn ring-amber-300', save: 'Demander les pièces' },
+  { id: 'override', label: 'Modifier', done: 'a modifié la décision', icon: <PenLine size={16} />,
+    on: 'bg-red-50 text-redpen ring-red-300', save: 'Modifier la décision' },
 ] as const
 
 export default function ReviewPanel({ run, onDone }: { run: RunDetail; onDone: () => void }) {
@@ -42,10 +45,13 @@ export default function ReviewPanel({ run, onDone }: { run: RunDetail; onDone: (
     <section className="no-print overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-[0_1px_2px_rgba(13,43,78,0.05)]">
       <div className="flex items-center gap-2 border-b border-amber-100 bg-amber-50/70 px-5 py-3 text-sm font-semibold"><UserRound size={16} className="text-warn" /> Votre décision</div>
       <div className="space-y-3 p-5">
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Action">
           {ACTIONS.map((a) => (
-            <button key={a.id} onClick={() => setAction(a.id)}
-              className={`rounded-lg px-2 py-1.5 text-sm transition ${action === a.id ? 'bg-white font-medium shadow-sm' : 'text-muted hover:text-ink'}`}>{a.label}</button>
+            <button key={a.id} role="radio" aria-checked={action === a.id} onClick={() => setAction(a.id)}
+              className={`flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-[13px] font-medium ring-1 ring-inset transition active:translate-y-px ${
+                action === a.id ? `${a.on} shadow-sm` : 'bg-white text-muted ring-line hover:bg-slate-50 hover:text-ink'}`}>
+              {a.icon}{a.label}
+            </button>
           ))}
         </div>
         {action === 'override' && (
@@ -55,11 +61,12 @@ export default function ReviewPanel({ run, onDone }: { run: RunDetail; onDone: (
         )}
         <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={2}
           placeholder={action === 'override' ? 'Motif (obligatoire)' : action === 'request_documents' ? 'Pièces demandées' : 'Commentaire'}
-          className="w-full rounded-xl px-3 py-2 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand" />
+          className="w-full resize-none rounded-xl px-3 py-2 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand" />
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted">signé {handler}</span>
-          <Button onClick={submit} disabled={busy || (action === 'override' && !comment.trim())}>
-            {busy && <Loader2 size={15} className="animate-spin" />} Enregistrer
+          <Button onClick={submit} variant={action === 'override' ? 'danger' : 'primary'} disabled={busy || (action === 'override' && !comment.trim())}>
+            {busy ? <Loader2 size={15} className="animate-spin" /> : ACTIONS.find((a) => a.id === action)!.icon}
+            {ACTIONS.find((a) => a.id === action)!.save}
           </Button>
         </div>
         {error && <ErrorBox message={error} />}

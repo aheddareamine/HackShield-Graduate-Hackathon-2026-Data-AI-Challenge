@@ -179,12 +179,15 @@ export function DocNotes({ run, doc, notes, onNote, placeholder }: {
           ))}
         </ul>
       )}
-      <div className="mt-2 flex items-end gap-2">
+      <div className="mt-2 rounded-xl bg-white ring-1 ring-line focus-within:ring-2 focus-within:ring-brand">
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2}
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send() }}
-          placeholder={placeholder ?? 'Ajouter une note (Ctrl+Entrée)'}
-          className="min-w-0 flex-1 resize-y rounded-xl px-3 py-2 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand" />
-        <Button onClick={send} disabled={busy || !text.trim()} title="Enregistrer la note"><Send size={15} /></Button>
+          placeholder={placeholder ?? 'Ajouter une note'}
+          className="block w-full resize-none rounded-t-xl bg-transparent px-3 pt-2 text-sm outline-none" />
+        <div className="flex items-center justify-between gap-2 px-2 pb-2">
+          <span className="pl-1 text-[11px] text-muted">Ctrl + Entrée</span>
+          <Button onClick={send} disabled={busy || !text.trim()} className="px-3 py-1.5"><Send size={14} /> Ajouter</Button>
+        </div>
       </div>
       {err && <p className="mt-1 text-xs text-redpen">{err}</p>}
     </section>

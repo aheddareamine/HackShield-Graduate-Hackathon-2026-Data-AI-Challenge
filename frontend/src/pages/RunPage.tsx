@@ -56,7 +56,7 @@ export default function RunPage({ runId }: { runId: string }) {
             {atts.length > 0 && <Button variant="secondary" onClick={() => setViewer(atts[0].name)}><FolderOpen size={15} /> Examiner les pièces</Button>}
             <Button variant="secondary" onClick={() => window.open(`#/rapport/${run.run_id}`, '_blank')}><Printer size={15} /> Rapport</Button>
             <a href={api.exportUrl(run.run_id)} download
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-medium ring-1 ring-inset ring-line hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-sm font-medium shadow-[0_1px_2px_rgba(13,43,78,.08)] ring-1 ring-inset ring-line transition hover:bg-slate-50 hover:ring-slate-300 active:translate-y-px"
               title="Fichier à transmettre ou à rouvrir plus tard, avec vos notes"><Download size={15} /> Exporter</a>
             {caseId && <Tools run={run} caseId={caseId} />}
           </div>
