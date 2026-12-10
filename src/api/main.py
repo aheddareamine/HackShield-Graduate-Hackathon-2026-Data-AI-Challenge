@@ -498,6 +498,38 @@ def dashboard():
             "portfolio": _portfolio_state}
 
 
+PROJECT_REPORT = ROOT / "docs" / "rapport-vericlaim-oboro.pdf"
+
+
+@app.get("/api/project-report")
+def project_report():
+    """The team's project report, shown inline in the UI."""
+    if not PROJECT_REPORT.exists():
+        raise ApiError(404, "no_report", "Rapport du projet introuvable")
+    return FileResponse(PROJECT_REPORT, media_type="application/pdf",
+                        headers={"Content-Disposition": 'inline; filename="rapport-vericlaim-oboro.pdf"',
+                                 "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/api/project-report/outline")
+def project_report_outline():
+    """Page count and numbered section titles (read from the PDF, so they follow any new version)."""
+    from pypdf import PdfReader
+    if not PROJECT_REPORT.exists():
+        raise ApiError(404, "no_report", "Rapport du projet introuvable")
+    reader = PdfReader(str(PROJECT_REPORT))
+    sections, expected = [], 1
+    for page_no, page in enumerate(reader.pages, 1):
+        for line in (page.extract_text() or "").splitlines():
+            m = re.match(r"^(\d{1,2})\.\s+([A-ZÉÈÀ][^.]{2,80})$", line.strip())
+            if m and int(m.group(1)) == expected:
+                sections.append({"number": expected, "title": m.group(2).strip(), "page": page_no})
+                expected += 1
+    updated = datetime.fromtimestamp(PROJECT_REPORT.stat().st_mtime, timezone.utc).date().isoformat()
+    return {"pages": len(reader.pages), "sections": sections, "updated": updated,
+            "size_kb": round(PROJECT_REPORT.stat().st_size / 1024)}
+
+
 @app.get("/api/metrics")
 def metrics():
     path = RESULTS_DIR / "metrics.json"
