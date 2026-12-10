@@ -1,0 +1,156 @@
+# VeriClaim (Team OBORO): architecture and technical choices
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    A[Claim folder<br/>claim.json + photos + documents] --> B[Intake & validation<br/>src/agents/validator.py]
+    B --> C[Classification<br/>extension + magic bytes]
+    C --> O{{Deterministic orchestrator<br/>src/orchestrator.py}}
+    O -->|parallel| F[Form agent + policy agent]
+    O -->|parallel| I[Image agent<br/>SVG analyser / photo quality gate]
+    O -->|parallel| P[PDF/text agent<br/>pypdf + FR/EN field rules]
+    F --> E[(EvidenceStore<br/>Pydantic + JSON Schema)]
+    I --> E
+    P --> E
+    E --> K[Completeness check C-03]
+    K --> E
+    E --> G[Fraud aggregator<br/>named signals, noisy-OR]
+    G --> R[Contract reasoner<br/>BM25 retrieval + clause conditions]
+    R --> E
+    G --> U[Coherence auditor]
+    R --> U
+    U --> E
+    E -->|snapshot only| Z[BLIND arbiter<br/>src/agents/arbiter.py]
+    Z --> V{Citation validator}
+    V -->|valid| L[Decision + draft letter]
+    V -->|invalid: rejected + logged| S[Safe fallback<br/>human_review, citation_invalid]
+    S --> L
+```
+
+The fraud aggregator runs before the contract reasoner, so the reasoner knows
+whether clause C-04 (fraud review) needs to be retrieved. Both read only the
+EvidenceStore.
+
+## Deterministic and probabilistic parts
+
+| Component | Nature | Notes |
+|---|---|---|
+| Orchestrator, intake, classification | deterministic | plain Python; no LLM decides control flow |
+| Form/policy agent | deterministic | parses structured JSON |
+| PDF/text agent | deterministic | regex over FR/EN labels; every field carries a confidence |
+| Image agent, SVG | deterministic | geometry of red damage overlays + drawing labels |
+| Image agent, raster photos | deterministic | quality gate only (decodable, not blank, not tiny); no damage model is shipped, so a readable photo is "not assessed" and goes to a human |
+| Fraud aggregator | deterministic | hand-set weights (see below) |
+| Contract reasoner | deterministic | BM25 retrieval + explicit clause condition checks |
+| Arbiter | deterministic | decision table; its output still goes through the validator |
+| Citation validator | deterministic | final gate; cannot be bypassed |
+
+The whole system runs **offline and reproducibly**: no model API, no key, the same
+output on every run, and a cost of 0 EUR per claim. There is no probabilistic
+component. This is a deliberate choice for traceability: every decision can be
+replayed and explained line by line.
+
+## How the arbiter is kept blind
+
+* `RulesArbiter.decide(store: EvidenceStore)` takes only a deep-copied snapshot
+  and raises `TypeError` for anything else (for example a `ClaimBundle` or a dict).
+* `src/agents/arbiter.py` imports no filesystem module (`os`, `pathlib`, `io`,
+  `shutil`, `glob`) and never calls `open`. A test checks this with `ast`.
+* `tests/test_arbiter_blindness.py` builds the store, **deletes the raw claim folder**,
+  monkeypatches `open`, `io.open`, `os.open` and `Path.read_*` to raise, then runs
+  the arbiter. The decision is identical to the normal run.
+* Everything the arbiter needs (clause text, policy facts, unusable-file markers)
+  is written into the store as evidence by the specialists.
+
+## How invented citations are detected (`src/evidence_store/validator.py`)
+
+A decision is rejected if any of these hold:
+
+1. it cites an `evidence_id` that is not in the store;
+2. it cites a clause missing from the contract file, or not retrieved into the store;
+3. a statement has no evidence citation, or a statement cites something missing from `citations`;
+4. the support rules fail:
+   * `covered` needs C-01, C-05, the estimate amount and the deductible, and the arithmetic must match;
+   * `not_covered` needs an exclusion clause whose `applies` is true;
+   * `fraud_review` needs C-04;
+   * `automatic` needs confidence ≥ 0.70 and a fraud score below the threshold;
+   * the fraud score must equal the store's score;
+5. its wording presents fraud as a certainty.
+
+A rejected output is kept in `PipelineResult.rejected_outputs` (reasons + full
+payload) and in the trace. The arbiter is deterministic, so a retry would give the
+same answer: the pipeline emits a conservative `human_review` decision with error
+state `citation_invalid` instead.
+
+## Error states
+
+| State | Raised when |
+|---|---|
+| `invalid_input` | claim.json missing or invalid, unparseable date, unsupported/empty/missing attachment, path escaping the folder |
+| `low_quality` | image cannot be decoded, is blank or too small; document empty or binary; SVG with DOCTYPE/ENTITY |
+| `extraction_failed` | estimate without a readable total; a specialist agent crashed |
+| `citation_invalid` | arbiter output rejected by the validator |
+| `needs_human_review` | every non-automatic route |
+
+Only an unusable claim form blocks the specialists. Every other failure becomes
+evidence and the pipeline continues, so the reviewer always receives a usable,
+partially analysed file.
+
+## Cases that must go to a human (decision table in `arbiter.py`)
+
+1. Claim form unusable.
+2. Evidence gap: missing or unusable photo, estimate or description (C-03).
+3. Fraud score ≥ 0.50, **or** any material contradiction, **or** consistency = `inconsistent` → `fraud_review` (C-04).
+4. Coverage not established: incident outside the policy period, incident type
+   not covered by any clause (glass, theft), or unknown policy.
+5. Consistency `ambiguous`, or decision confidence below 0.70.
+
+Exception: an exclusion clause (C-02) that applies, with a low fraud score, is
+decided automatically as `not_covered`. The exclusion follows from the
+declarant's own statement, so the damage evidence is not needed.
+
+## Multimodal common scheme
+
+Every modality is projected onto one vocabulary (`src/utils/vocab.py`):
+
+* **regions**: front / rear / side / glass / mechanical
+* **severity**: none < minor < moderate < severe
+
+This shared vocabulary is what makes cross-modal checks possible: description
+vs photo location, description vs photo severity, estimate vs photo location,
+declared amount vs estimate amount, and estimate date vs incident date. A
+document that does not concern the declared incident type (for example a
+bodywork estimate attached to an engine-failure claim) is marked
+`unrelated_attachment` and kept out of the amount and date checks.
+
+## Fraud score
+
+Each signal has a hand-set prior weight `w` and the confidence `c` of the
+evidence it is computed from. The score is a noisy-OR of the contributions:
+`score = 1 - Π(1 - w·c)`. Every point of the score is therefore attributable
+to a named signal and to evidence ids.
+
+| Signal | w | Material (C-04)? | Known false-positive risks |
+|---|---|---|---|
+| amount_mismatch (ratio ≥ 1.5) | 0.25 / 0.35 if ≥ 2× | yes | the estimate covers only part of the damage; towing or rental included in the declared amount |
+| document_predates_incident | 0.30 | yes | typo in a date; a pre-existing estimate for an earlier, unrelated repair |
+| damage_location_contradiction | 0.25 | yes | description written loosely ("front-left" read as front); photo of the wrong side |
+| estimate_photo_location_mismatch | 0.20 | yes | estimate lists every part touched by the repair, not only the damaged ones |
+| severity_mismatch (gap ≥ 2 / gap 1) | 0.20 / 0.08 | gap ≥ 2 only | lay people exaggerate ("major"); hidden structural damage is not visible on photos |
+| declared_area_undamaged_in_photo | 0.20 | no | photo taken from the wrong angle |
+| declared_before_incident | 0.30 | yes | timezone or date-format error |
+| late_declaration (> 30 days) | 0.10 | no | hospitalisation, travel |
+| early_claim (≤ 30 days after policy start) | 0.10 | no | new car bought with new insurance, so a common legitimate pattern |
+| unrelated_attachment | 0.05 | no | claimant attached the wrong file |
+
+Routing to fraud review uses **both** the score (≥ 0.50) and the presence of
+any material contradiction. The held-out evaluation shows why: a single
+material contradiction scores 0.23–0.34, so the score alone would miss it (see
+`docs/evaluation.md`). The score is never presented as proof. The validator
+rejects certainty wording, and the letter sent to the policyholder never
+mentions fraud.
+
+A signal on "vague wording" in the description (e.g. *alleged*, *overnight*) was
+tried and **removed**: it penalised honest claimants whose parked car was damaged
+without a witness, and its trigger words happened to match a dev case.

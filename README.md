@@ -1,5 +1,20 @@
 # VeriClaim Hackathon
 
+> ## Team OBORO: run our prototype (branch `BRANCH_OBORO`)
+>
+> ```bash
+> python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+> pip install -r requirements.txt
+> python -m src.main synthetic all                    # the 4 mandatory cases
+> python -m src.main folder data/eval-split/tst-007 --letter   # a degraded case (corrupted photo)
+> python -m pytest                                    # 70 tests: 4 cases, perturbations, blind arbiter, validator
+> python -m src.evaluate                              # metrics -> results/metrics.json + results/evaluation-report.md
+> ```
+>
+> Fully offline and deterministic: no API key, no model download.
+> Docs: [architecture & technical choices](docs/architecture.md) - [evaluation protocol, results, limits](docs/evaluation.md).
+> Outputs: [`results/example-decision.json`](results/example-decision.json), [`results/example-evidence-store.json`](results/example-evidence-store.json).
+
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
