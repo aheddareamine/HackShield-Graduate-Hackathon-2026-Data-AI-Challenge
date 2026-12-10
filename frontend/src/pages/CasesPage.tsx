@@ -17,7 +17,7 @@ export const TITLES: Record<string, string> = {
   'TST-001': 'Collision arrière simple, devis PDF', 'TST-002': 'Bris de glace : aucune clause ne le couvre',
   'TST-003': 'Photo des dommages absente', 'TST-004': 'Montant déclaré 3,6 fois le devis',
   'TST-005': 'Panne mécanique, type à déduire', 'TST-006': 'Sinistre avant le début du contrat',
-  'TST-007': 'Photo JPEG corrompue', 'TST-008': 'Photo réelle, non évaluable sans modèle de vision',
+  'TST-007': 'Photo JPEG corrompue', 'TST-008': 'Photo sans véhicule reconnaissable',
   'TST-009': 'Devis en français, date jj/mm/aaaa, sous-total', 'TST-010': 'Vol : aucune clause ne le couvre',
   'TST-011': "Devis daté 5 jours avant l'accident", 'TST-012': 'Avant déclaré, photo et devis montrent l’arrière',
   'TST-013': 'Pièce jointe .docx non prise en charge', 'TST-014': 'Date du sinistre absente',
@@ -25,7 +25,7 @@ export const TITLES: Record<string, string> = {
 }
 const KIT_DETAIL: Record<string, { pitch: string; traps?: string[] }> = {
   'CLM-KIT-001': {
-    pitch: 'Dates, zone, immatriculation, montants et déclaration orale concordent. Les photos sont réelles : sans modèle de vision, elles sont transmises à un gestionnaire.',
+    pitch: 'Dates, zone, immatriculation, montants et déclaration orale concordent. Les deux photos réelles sont examinées automatiquement : les dommages repérés sont dessinés sur la photo.',
   },
   'CLM-KIT-002': {
     pitch: 'Mêmes pièces en apparence, mais six pièges :',
@@ -61,10 +61,10 @@ export default function CasesPage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dossiers de sinistre</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Nouveau dossier</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Choisissez un dossier pour voir comment VeriClaim le traite. Chaque phrase de la décision cite les pièces
-            qui la fondent, et un dossier douteux part toujours chez un gestionnaire.
+            Déposez les pièces d'un sinistre, ou ouvrez un dossier d'exemple. VeriClaim lit les pièces, les compare
+            et propose une décision ; un dossier douteux part toujours chez un gestionnaire.
           </p>
         </div>
       </header>
@@ -73,14 +73,14 @@ export default function CasesPage() {
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-8">
           <section>
-            <SectionTitle title="Dossiers de démonstration" hint="vraies photos, devis PDF, déclaration orale, constat et carte grise" />
+            <SectionTitle title="Dossiers d'exemple" hint="vraies photos, devis, déclaration orale, constat et carte grise" />
             <div className="grid gap-4 md:grid-cols-2">
               {group('kit').map((c) => <KitCard key={c.case_id} c={c} busy={busy} onRun={run} />)}
             </div>
           </section>
 
           <section>
-            <SectionTitle title="Cas imposés par le sujet" hint="les 4 dossiers synthétiques fournis" />
+            <SectionTitle title="Cas du sujet" hint="les 4 dossiers fournis par les organisateurs" />
             <div className="grid gap-3 sm:grid-cols-2">
               {group('dev').map((c) => <CaseRow key={c.case_id} c={c} busy={busy} onRun={run} />)}
             </div>
@@ -89,7 +89,7 @@ export default function CasesPage() {
           <section>
             <button onClick={() => setShowTest(!showTest)} className="flex w-full items-center justify-between text-left">
               <SectionTitle title={`Jeu de test séparé (${group('test').length} dossiers)`}
-                hint="réservé à la mesure, jamais utilisé pour régler les règles" />
+                hint="dossiers de contrôle de la page Fiabilité" />
               <ChevronDown size={18} className={`mb-3 text-muted transition ${showTest ? 'rotate-180' : ''}`} />
             </button>
             {showTest && (
@@ -102,14 +102,14 @@ export default function CasesPage() {
 
         <aside className="space-y-6">
           <Dropzone busy={busy === 'upload'} disabled={busy !== null} onFiles={upload} />
-          <Card title="Traitements récents">
+          <Card title="Ouverts récemment">
             {runs.length === 0 ? <p className="text-sm text-muted">Aucun traitement pour l'instant.</p> : (
               <ul className="-my-1 divide-y divide-line">
-                {runs.slice(0, 8).map((r) => (
+                {runs.filter((r) => r.source !== 'portefeuille').slice(0, 8).map((r) => (
                   <li key={r.run_id}>
                     <a href={`#/dossier/${r.run_id}`} className="flex items-center justify-between gap-2 py-2 hover:opacity-80">
                       <span className="min-w-0">
-                        <span className="block font-mono text-xs">{r.claim_id}</span>
+                        <span className="block text-xs">{r.claim_id}</span>
                         <span className="block truncate text-[11px] text-muted">
                           {new Date(r.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                           {r.source.includes(' + ') ? `, ${r.source.split(' + ')[1]}` : ''}
@@ -141,7 +141,7 @@ function KitCard({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: 
   const d = KIT_DETAIL[c.case_id]
   const fake = c.expected_route === 'fraud_review'
   return (
-    <div className={`flex flex-col rounded-lg border border-line border-t-4 bg-white ${fake ? 'border-t-redpen' : 'border-t-emerald-500'}`}>
+    <div className={`flex flex-col rounded-2xl border border-line border-t-4 bg-white shadow-[0_1px_2px_rgba(13,43,78,0.05)] ${fake ? 'border-t-redpen' : 'border-t-emerald-500'}`}>
             <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -173,9 +173,9 @@ function KitCard({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: 
 function CaseRow({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: (id: string) => void }) {
   return (
     <button onClick={() => onRun(c.case_id)} disabled={busy !== null}
-      className="group flex items-center justify-between gap-3 rounded-lg border border-line bg-white px-4 py-3 text-left transition hover:border-blue-300 disabled:opacity-60">
+      className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3 text-left transition hover:border-blue-300 disabled:opacity-60">
       <span className="min-w-0">
-        <span className="block font-mono text-[11px] text-muted">{c.case_id}</span>
+        <span className="block text-[11px] text-muted">{c.case_id}</span>
         <span className="block truncate text-sm font-medium">{TITLES[c.case_id] ?? c.title}</span>
       </span>
       <span className="flex shrink-0 items-center gap-2">
@@ -192,12 +192,12 @@ function Dropzone({ busy, disabled, onFiles }: { busy: boolean; disabled: boolea
   const [over, setOver] = useState(false)
   const drop = (e: DragEvent) => { e.preventDefault(); setOver(false); if (!disabled) onFiles(Array.from(e.dataTransfer.files)) }
   return (
-    <Card title="Déposer un dossier" subtitle="claim.json + photos + devis (10 fichiers max)">
+    <Card title="Déposer un dossier" subtitle="déclaration (claim.json), photos, devis : 10 fichiers au plus">
       <input ref={input} type="file" multiple className="hidden"
         onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = '' }} />
       <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}
         onClick={() => !disabled && input.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition ${
+        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
           over ? 'border-brand bg-brand-soft' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}>
         {busy ? <Loader2 size={22} className="animate-spin text-brand" /> : <Upload size={22} className="text-slate-400" />}
         <span className="text-sm font-medium">{busy ? 'Analyse en cours…' : 'Glisser les fichiers ici'}</span>

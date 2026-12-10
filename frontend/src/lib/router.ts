@@ -1,22 +1,34 @@
 import { useEffect, useState } from 'react'
 
-// Minimal hash router: #/ , #/dossier/<runId> , #/revue , #/mesures. Survives refresh and back/forward.
+// Hash router: survives refresh and back/forward without server configuration.
 export type Route =
+  | { name: 'dashboard' }
+  | { name: 'queue' }
   | { name: 'cases' }
   | { name: 'run'; runId: string }
-  | { name: 'review' }
+  | { name: 'report'; runId: string }
   | { name: 'metrics' }
 
 function parse(hash: string): Route {
-  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
-  if (parts[0] === 'dossier' && parts[1]) return { name: 'run', runId: parts[1] }
-  if (parts[0] === 'revue') return { name: 'review' }
-  if (parts[0] === 'mesures') return { name: 'metrics' }
-  return { name: 'cases' }
+  const [a, b] = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
+  if (a === 'dossier' && b) return { name: 'run', runId: b }
+  if (a === 'rapport' && b) return { name: 'report', runId: b }
+  if (a === 'dossiers' || a === 'revue') return { name: 'queue' }
+  if (a === 'nouveau') return { name: 'cases' }
+  if (a === 'qualite' || a === 'mesures') return { name: 'metrics' }
+  return { name: 'dashboard' }
 }
 
-export const href = (r: Route) =>
-  r.name === 'run' ? `#/dossier/${r.runId}` : r.name === 'review' ? '#/revue' : r.name === 'metrics' ? '#/mesures' : '#/'
+export const href = (r: Route) => {
+  switch (r.name) {
+    case 'run': return `#/dossier/${r.runId}`
+    case 'report': return `#/rapport/${r.runId}`
+    case 'queue': return '#/dossiers'
+    case 'cases': return '#/nouveau'
+    case 'metrics': return '#/qualite'
+    default: return '#/'
+  }
+}
 
 export function navigate(r: Route) {
   window.location.hash = href(r)
@@ -31,4 +43,17 @@ export function useRoute(): Route {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   return route
+}
+
+// The handler's name, kept in the browser so notes and decisions are signed.
+const KEY = 'vericlaim.handler'
+export function useHandler(): [string, (v: string) => void] {
+  const [name, setName] = useState(() => localStorage.getItem(KEY) || 'S. Bennani')
+  const set = (v: string) => { setName(v); localStorage.setItem(KEY, v); window.dispatchEvent(new Event('handler')) }
+  useEffect(() => {
+    const on = () => setName(localStorage.getItem(KEY) || 'S. Bennani')
+    window.addEventListener('handler', on)
+    return () => window.removeEventListener('handler', on)
+  }, [])
+  return [name, set]
 }

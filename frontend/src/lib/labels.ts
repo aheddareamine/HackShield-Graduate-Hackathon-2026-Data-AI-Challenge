@@ -11,7 +11,7 @@ export const ROUTE_SHORT: Record<Route, string> = {
 }
 export const RISK_LABEL: Record<string, string> = { low: 'faible', medium: 'moyen', high: 'élevé', unknown: 'inconnu' }
 export const SOURCE_LABEL: Record<string, string> = {
-  form: 'Déclaration', image: 'Image', pdf: 'Document', audio: 'Oral', contract: 'Contrat',
+  form: 'Déclaration', image: 'Photo', pdf: 'Document', audio: 'Déclaration orale', contract: 'Contrat',
 }
 export const ERROR_LABEL: Record<string, string> = {
   invalid_input: 'Entrée invalide', low_quality: 'Pièce inutilisable', extraction_failed: 'Extraction en échec',
@@ -31,12 +31,12 @@ export const KIND_LABEL: Record<string, string> = {
   audio: 'Audio', missing: 'Fichier absent', unsupported: 'Non pris en charge', form: 'Formulaire',
 }
 export const STEP_LABEL: Record<string, string> = {
-  intake_validation: 'Réception et validation', form_agent: 'Agent déclaration', policy_agent: 'Agent contrat',
-  image_agent: 'Agent image', pdf_agent: 'Agent document', transcript_agent: 'Agent déclaration orale',
-  completeness_check: 'Contrôle de complétude (C-03)', fraud_aggregator: 'Score de fraude',
-  contract_reasoner: 'Recherche des clauses', coherence_auditor: 'Audit de cohérence',
-  schema_validation: 'Validation du schéma', specialists: 'Agents spécialistes',
-  arbiter: 'Arbitre aveugle + validateur', arbiter_fallback: 'Décision de repli',
+  intake_validation: 'Réception du dossier', form_agent: 'Lecture de la déclaration', policy_agent: 'Lecture du contrat',
+  image_agent: 'Examen des photos', pdf_agent: 'Lecture des documents', transcript_agent: 'Lecture de la déclaration orale',
+  completeness_check: 'Contrôle des pièces obligatoires', fraud_aggregator: 'Recherche d’incohérences',
+  contract_reasoner: 'Recherche des clauses du contrat', coherence_auditor: 'Comparaison des pièces entre elles',
+  schema_validation: 'Contrôle du format', specialists: 'Lecture des pièces',
+  arbiter: 'Proposition de décision et vérification des sources', arbiter_fallback: 'Décision prudente par défaut',
 }
 
 export const regions = (rs: string[] | undefined) => (rs?.length ? rs.map((r) => REGION_LABEL[r] ?? r).join(', ') : '—')
@@ -65,4 +65,12 @@ export const GAP_INFO: Record<string, { title: string; action: string }> = {
   unreadable_file: { title: 'Pièce inutilisable', action: 'Demander une version lisible.' },
   extraction_failed: { title: "Information impossible à extraire", action: 'Vérifier la pièce manuellement.' },
   scanned_document: { title: 'Document scanné non lu', action: 'À vérifier à l’écran par le gestionnaire.' },
+}
+
+export const STATUS_LABEL: Record<string, string> = {
+  pending: 'À traiter', not_required: 'Réglé automatiquement', approve: 'Validé', override: 'Décision modifiée',
+  request_documents: 'Pièces demandées',
+}
+export const CHANNEL_LABEL: Record<string, string> = {
+  agence: 'Agence', 'application mobile': 'Application', courtier: 'Courtier', "centre d'appels": 'Téléphone',
 }

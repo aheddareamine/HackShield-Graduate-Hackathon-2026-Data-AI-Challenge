@@ -1,42 +1,59 @@
-import { CheckCircle2, CircleSlash, TriangleAlert, XCircle } from 'lucide-react'
-import { Card } from '../../components/ui'
-import { STEP_LABEL } from '../../lib/labels'
-import type { RunDetail } from '../../types'
+import { CheckCircle2, CircleSlash, Inbox, MessageSquare, TriangleAlert, UserRound, XCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Card, dateFr } from '../../components/ui'
+import { DocNotes } from '../../components/viewer'
+import { DECISION_LABEL, ROUTE_LABEL, STATUS_LABEL, STEP_LABEL } from '../../lib/labels'
+import type { Note, RunDetail } from '../../types'
 
 const ICON = {
-  ok: <CheckCircle2 size={16} className="text-emerald-600" />, degraded: <TriangleAlert size={16} className="text-amber-600" />,
+  ok: <CheckCircle2 size={16} className="text-ok" />, degraded: <TriangleAlert size={16} className="text-warn" />,
   failed: <XCircle size={16} className="text-redpen" />, skipped: <CircleSlash size={16} className="text-slate-400" />,
 }
+const STATUS = { ok: 'fait', degraded: 'fait, avec des réserves', failed: 'impossible', skipped: 'non nécessaire' }
 
-export default function TraceTab({ run }: { run: RunDetail }) {
-  const t = run.result.trace
-  const max = Math.max(1, ...t.map((s) => s.duration_ms))
+export default function TraceTab({ run, onNote }: { run: RunDetail; onNote: (n: Note) => void }) {
+  const events: { at: string; icon: ReactNode; text: ReactNode }[] = [
+    { at: run.created_at, icon: <Inbox size={15} className="text-brand" />,
+      text: <>Dossier reçu et analysé : <b>{ROUTE_LABEL[run.route].toLowerCase()}</b>, proposition « {DECISION_LABEL[run.decision].toLowerCase()} »</> },
+    ...(run.reviews ?? []).map((r) => ({ at: r.at, icon: <UserRound size={15} className="text-warn" />,
+      text: <><b>{r.reviewer}</b> : {STATUS_LABEL[r.action]?.toLowerCase()}, décision finale « {DECISION_LABEL[r.final_decision].toLowerCase()} »{r.comment && <> : « {r.comment} »</>}</> })),
+    ...(run.notes ?? []).map((n) => ({ at: n.at, icon: <MessageSquare size={15} className="text-slate-500" />,
+      text: <><b>{n.author}</b>{n.document ? <> (sur {n.document})</> : null} : {n.text}</> })),
+  ].sort((a, b) => a.at.localeCompare(b.at))
+  const steps = run.result.trace.filter((s) => s.step in STEP_LABEL && s.step !== 'schema_validation' && s.step !== 'specialists')
+
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-      <Card title="Étapes du traitement" subtitle={`${t.length} étapes en ${run.latency_ms.toFixed(0)} ms, sans appel à un modèle (coût nul)`}>
-        <ol className="relative space-y-4 border-l border-line pl-6">
-          {t.map((s, i) => (
-            <li key={i} className="relative">
-              <span className="absolute -left-[33px] top-0 rounded-full bg-white p-0.5">{ICON[s.status]}</span>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-medium">{STEP_LABEL[s.step] ?? s.step}</span>
-                <span className="flex w-40 items-center gap-2">
-                  <span className="h-1.5 flex-1 rounded-full bg-slate-100"><span className="block h-1.5 rounded-full bg-blue-300" style={{ width: `${s.duration_ms / max * 100}%` }} /></span>
-                  <span className="w-14 text-right text-xs tabular text-muted">{s.duration_ms.toFixed(1)} ms</span>
-                </span>
+    <div className="grid items-start gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="space-y-6">
+        <Card title="Historique du dossier">
+          <ol className="relative space-y-4 border-l border-line pl-6">
+            {events.map((e, i) => (
+              <li key={i} className="relative">
+                <span className="absolute -left-[33px] top-0 rounded-full bg-white p-0.5">{e.icon}</span>
+                <div className="text-xs text-muted">{dateFr(e.at, true)}</div>
+                <p className="text-sm leading-relaxed">{e.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Card>
+        <Card><DocNotes run={run} doc={null} notes={run.notes ?? []} onNote={onNote} /></Card>
+      </div>
+      <Card title="Contrôles effectués par VeriClaim">
+        <ul className="space-y-2.5">
+          {steps.map((s, i) => (
+            <li key={i} className="flex gap-2.5">
+              <span className="mt-0.5">{ICON[s.status]}</span>
+              <div className="min-w-0">
+                <div className="text-sm">{STEP_LABEL[s.step]}</div>
+                <div className="text-xs text-muted">{STATUS[s.status]}</div>
               </div>
-              {s.detail && <p className="mt-0.5 text-xs text-muted">{s.detail}</p>}
-              {s.errors.map((e, k) => <p key={k} className="mt-0.5 text-xs text-redpen">{e}</p>)}
             </li>
           ))}
-        </ol>
-      </Card>
-      <Card title="Sorties rejetées" subtitle="ce que les garde-fous ont refusé pendant ce traitement">
-        {run.result.rejected_outputs.length === 0 ? <p className="text-sm text-muted">Aucune.</p> : (
-          <ul className="space-y-3 text-sm">{run.result.rejected_outputs.map((r, i) => (
-            <li key={i}><div className="font-medium">{r.component}</div>
-              <ul className="mt-1 list-disc pl-5 text-xs text-redpen">{r.reasons.map((x, k) => <li key={k}>{x}</li>)}</ul></li>
-          ))}</ul>
+        </ul>
+        {run.result.rejected_outputs.length > 0 && (
+          <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+            {run.result.rejected_outputs.length} proposition(s) sans source suffisante ont été écartées et remplacées par une décision prudente.
+          </p>
         )}
       </Card>
     </div>

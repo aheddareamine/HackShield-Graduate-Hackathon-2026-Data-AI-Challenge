@@ -70,6 +70,18 @@ export interface RunSummary {
   fraud_score: number; fraud_risk: string; confidence: number
   error_states: string[]; latency_ms: number; main_reason: string | null
   review_status: ReviewStatus
+  policyholder: string | null; city: string | null; garage: string | null; channel: string | null
+  incident_type: string | null; incident_date: string | null; declared_amount: number | null
+  eligible_amount: number | null; plate: string | null; notes_count: number
+}
+
+export interface Note { id: string; run_id: string; claim_id: string; at: string; author: string; text: string; document: string | null }
+
+export interface Dashboard {
+  total: number; routes: Record<string, number>; status: Record<string, number>; cities: Record<string, number>
+  types: Record<string, number>; per_day: Record<string, number>; signals: Record<string, number>
+  settled_amount: number; pending_amount: number; fraud_alerts: number
+  portfolio: { loaded: number; total: number; done: boolean }
 }
 
 export interface ReviewRecord {
@@ -85,6 +97,7 @@ export interface DossierAttachment {
 export interface RunDetail extends RunSummary {
   result: PipelineResult
   reviews?: ReviewRecord[]
+  notes?: Note[]
   dossier?: { form: Record<string, any> | null; attachments: DossierAttachment[] }
 }
 

@@ -1,69 +1,70 @@
 import { CheckCircle2, Loader2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../api'
-import { Button, ErrorBox } from '../../components/ui'
+import { Button, Card, ErrorBox, dateFr } from '../../components/ui'
 import { DECISION_LABEL } from '../../lib/labels'
+import { useHandler } from '../../lib/router'
 import type { Decision, RunDetail } from '../../types'
 
 const ACTIONS = [
-  { id: 'approve', label: 'Valider la proposition' },
-  { id: 'override', label: 'Modifier la décision' },
-  { id: 'request_documents', label: 'Demander des pièces' },
+  { id: 'approve', label: 'Valider', done: 'a validé la proposition' },
+  { id: 'request_documents', label: 'Demander des pièces', done: 'a demandé des pièces' },
+  { id: 'override', label: 'Modifier', done: 'a modifié la décision' },
 ] as const
 
 export default function ReviewPanel({ run, onDone }: { run: RunDetail; onDone: () => void }) {
   const last = run.reviews?.at(-1)
+  const [handler] = useHandler()
   const [action, setAction] = useState<(typeof ACTIONS)[number]['id']>('request_documents')
   const [final, setFinal] = useState<Decision>('covered')
-  const [reviewer, setReviewer] = useState('gestionnaire')
   const [comment, setComment] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   if (last) {
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-5 py-3 text-sm">
-        <CheckCircle2 size={16} className="text-emerald-600" />
-        <span>Revu par <b>{last.reviewer}</b> le {new Date(last.at).toLocaleString('fr-FR')} :
-          {' '}{ACTIONS.find((a) => a.id === last.action)?.label.toLowerCase()}, décision finale <b>{DECISION_LABEL[last.final_decision]}</b></span>
-        {last.comment && <span className="text-muted">« {last.comment} »</span>}
-      </div>
+      <Card title={<span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-ok" /> Décision du gestionnaire</span>}>
+        <p className="text-sm leading-relaxed"><b>{last.reviewer}</b> {ACTIONS.find((a) => a.id === last.action)?.done}, le {dateFr(last.at, true)}.
+          Décision finale : <b>{DECISION_LABEL[last.final_decision]}</b>.</p>
+        {last.comment && <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">« {last.comment} »</p>}
+      </Card>
     )
   }
   const submit = async () => {
     setBusy(true); setError(null)
     try {
-      await api.review(run.run_id, { action, reviewer, comment, ...(action === 'override' ? { final_decision: final } : {}) })
+      await api.review(run.run_id, { action, reviewer: handler, comment, ...(action === 'override' ? { final_decision: final } : {}) })
       onDone()
     } catch (e: any) { setError(e.message) }
     setBusy(false)
   }
   return (
-    <section className="no-print rounded-lg border border-line bg-white p-5">
-      <div className="flex items-center gap-2 text-sm font-semibold"><UserRound size={16} className="text-amber-600" /> Décision du gestionnaire</div>
-      <div className="mt-3 flex flex-wrap items-end gap-3">
-        <div className="flex rounded-lg bg-slate-100 p-0.5">
+    <section className="no-print overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-[0_1px_2px_rgba(13,43,78,0.05)]">
+      <div className="flex items-center gap-2 border-b border-amber-100 bg-amber-50/70 px-5 py-3 text-sm font-semibold"><UserRound size={16} className="text-warn" /> Votre décision</div>
+      <div className="space-y-3 p-5">
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
           {ACTIONS.map((a) => (
             <button key={a.id} onClick={() => setAction(a.id)}
-              className={`rounded-md px-3 py-1.5 text-sm transition ${action === a.id ? 'bg-white font-medium' : 'text-muted hover:text-ink'}`}>{a.label}</button>
+              className={`rounded-lg px-2 py-1.5 text-sm transition ${action === a.id ? 'bg-white font-medium shadow-sm' : 'text-muted hover:text-ink'}`}>{a.label}</button>
           ))}
         </div>
         {action === 'override' && (
-          <select value={final} onChange={(e) => setFinal(e.target.value as Decision)} className="rounded-lg px-2 py-1.5 text-sm ring-1 ring-line">
+          <select value={final} onChange={(e) => setFinal(e.target.value as Decision)} className="w-full rounded-xl px-3 py-2 text-sm ring-1 ring-line">
             {(['covered', 'not_covered', 'undetermined'] as Decision[]).map((d) => <option key={d} value={d}>{DECISION_LABEL[d]}</option>)}
           </select>
         )}
-        <input value={reviewer} onChange={(e) => setReviewer(e.target.value)} placeholder="Nom"
-          className="w-36 rounded-lg px-2.5 py-1.5 text-sm ring-1 ring-line" />
-        <input value={comment} onChange={(e) => setComment(e.target.value)}
-          placeholder={action === 'override' ? 'Motif (obligatoire)' : 'Commentaire'}
-          className="min-w-56 flex-1 rounded-lg px-2.5 py-1.5 text-sm ring-1 ring-line" />
-        <Button onClick={submit} disabled={busy || !reviewer.trim() || (action === 'override' && !comment.trim())}>
-          {busy && <Loader2 size={15} className="animate-spin" />} Enregistrer
-        </Button>
+        <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={2}
+          placeholder={action === 'override' ? 'Motif (obligatoire)' : action === 'request_documents' ? 'Pièces demandées' : 'Commentaire'}
+          className="w-full rounded-xl px-3 py-2 text-sm ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand" />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted">signé {handler}</span>
+          <Button onClick={submit} disabled={busy || (action === 'override' && !comment.trim())}>
+            {busy && <Loader2 size={15} className="animate-spin" />} Enregistrer
+          </Button>
+        </div>
+        {error && <ErrorBox message={error} />}
+        <p className="text-xs text-muted">La proposition de VeriClaim reste enregistrée à côté de la vôtre.</p>
       </div>
-      {error && <div className="mt-3"><ErrorBox message={error} /></div>}
-      <p className="mt-2 text-xs text-muted">La décision automatique reste enregistrée à côté de la vôtre.</p>
     </section>
   )
 }

@@ -15,12 +15,12 @@ export default function Tools({ run, caseId }: { run: RunDetail; caseId: string 
   const [open, setOpen] = useState<'degrade' | 'tamper' | null>(null)
   return (
     <div className="no-print flex gap-2">
-      <Button variant="secondary" onClick={() => setOpen('degrade')}><Wand2 size={15} /> Dégrader ce dossier</Button>
-      <Button variant="secondary" onClick={() => setOpen('tamper')}><FlaskConical size={15} /> Tester le validateur</Button>
-      <Modal open={open === 'degrade'} onClose={() => setOpen(null)} title="Dégrader ce dossier">
+      <Button variant="secondary" onClick={() => setOpen('degrade')}><Wand2 size={15} /> Essai : pièces abîmées</Button>
+      <Button variant="secondary" onClick={() => setOpen('tamper')}><FlaskConical size={15} /> Essai : décision falsifiée</Button>
+      <Modal open={open === 'degrade'} onClose={() => setOpen(null)} title="Essai : abîmer une copie du dossier">
         <Degrade caseId={caseId} />
       </Modal>
-      <Modal open={open === 'tamper'} onClose={() => setOpen(null)} title="Tester le validateur de citations">
+      <Modal open={open === 'tamper'} onClose={() => setOpen(null)} title="Essai : soumettre une décision falsifiée au contrôle">
         <Tamper run={run} />
       </Modal>
     </div>
@@ -41,7 +41,7 @@ function Degrade({ caseId }: { caseId: string }) {
       <p className="text-sm text-muted">Une copie du dossier {caseId} est abîmée puis analysée. Les fichiers d'origine ne changent pas.
         Le résultat attendu est indiqué : vérifiez que VeriClaim ne prend jamais de décision automatique sur un dossier abîmé.</p>
       {error && <ErrorBox message={error} />}
-      <ul className="divide-y divide-line rounded-lg border border-line">
+      <ul className="divide-y divide-line rounded-xl border border-line">
         {list.map((d) => (
           <li key={d.key}>
             <button onClick={() => go(d.key)} disabled={busy !== null}
@@ -70,13 +70,13 @@ function Tamper({ run }: { run: RunDetail }) {
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">On falsifie volontairement la décision de ce dossier, puis on la soumet au validateur qui contrôle
+      <p className="text-sm text-muted">On falsifie volontairement la décision de ce dossier, puis on la soumet au contrôle qui vérifie
         toute décision avant qu'elle sorte. Rien n'est enregistré.</p>
       {error && <ErrorBox message={error} />}
       {TAMPERS.map((t) => {
         const r = res[t.mode]
         return (
-          <div key={t.mode} className="rounded-lg border border-line p-4">
+          <div key={t.mode} className="rounded-xl border border-line p-4">
             <div className="flex items-center justify-between gap-3">
               <div><div className="text-sm font-medium">{t.label}</div><div className="text-xs text-muted">{t.hint}</div></div>
               <Button variant="secondary" onClick={() => go(t.mode)} disabled={busy !== null}>
@@ -86,10 +86,10 @@ function Tamper({ run }: { run: RunDetail }) {
             {r && (
               <div className={`mt-3 rounded-lg px-3 py-2 text-sm ${r.valid ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900'}`}>
                 <div className="flex items-center gap-1.5 font-medium">
-                  {r.valid ? <ShieldX size={15} /> : <ShieldCheck size={15} />} {r.valid ? 'Acceptée' : 'Rejetée par le validateur'}
+                  {r.valid ? <ShieldX size={15} /> : <ShieldCheck size={15} />} {r.valid ? 'Acceptée' : 'Refusée par le contrôle'}
                 </div>
-                {r.errors.length > 0 && <ul className="mt-1 list-disc pl-5 font-mono text-[11.5px]">{r.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
-                {!r.valid && <p className="mt-1 text-xs">Le dossier aurait été envoyé en revue humaine (état citation_invalid).</p>}
+                {r.errors.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs">{r.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
+                {!r.valid && <p className="mt-1 text-xs">Le dossier aurait été envoyé en revue humaine.</p>}
               </div>
             )}
           </div>

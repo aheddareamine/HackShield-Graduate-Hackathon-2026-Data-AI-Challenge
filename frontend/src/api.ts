@@ -1,4 +1,4 @@
-import type { CaseInfo, Degradation, ReviewRecord, RunDetail, RunSummary, TamperResult } from './types'
+import type { CaseInfo, Dashboard, Degradation, Note, ReviewRecord, RunDetail, RunSummary, TamperResult } from './types'
 
 export class ApiError extends Error {
   code: string
@@ -10,7 +10,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, init)
   } catch {
-    throw new ApiError('network', "Le serveur VeriClaim ne répond pas. Est-il lancé (uvicorn src.api.main:app) ?")
+    throw new ApiError('network', "Le serveur VeriClaim ne répond pas. Réessayez dans un instant.")
   }
   const body = await res.json().catch(() => null)
   if (!res.ok) {
@@ -42,6 +42,15 @@ export const api = {
   review: (runId: string, body: { action: string; reviewer: string; final_decision?: string; comment: string }) =>
     call<ReviewRecord>(`/api/claims/${runId}/review`, post(body)),
   tamper: (runId: string, mode: string) => call<TamperResult>(`/api/claims/${runId}/tamper`, post({ mode })),
+  note: (runId: string, body: { author: string; text: string; document?: string | null }) =>
+    call<Note>(`/api/claims/${runId}/notes`, post(body)),
+  dashboard: () => call<Dashboard>('/api/dashboard'),
+  exportUrl: (runId: string) => `/api/claims/${runId}/export`,
+  importCase: (file: File) => {
+    const form = new FormData()
+    form.append('file', file, file.name)
+    return call<RunSummary>('/api/claims/import', { method: 'POST', body: form })
+  },
   metrics: () => call<Record<string, any>>('/api/metrics'),
   fileUrl: (runId: string, name: string) => `/api/claims/${runId}/files/${encodeURIComponent(name)}`,
 }
