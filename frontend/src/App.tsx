@@ -3,6 +3,7 @@ import { useState } from 'react'
 import CasesPage from './pages/CasesPage'
 import Dashboard from './pages/Dashboard'
 import MetricsPage from './pages/MetricsPage'
+import ProjectReport from './pages/ProjectReport'
 import ReportPage from './pages/ReportPage'
 import ReviewQueue from './pages/ReviewQueue'
 import RunPage from './pages/RunPage'
@@ -13,6 +14,7 @@ const NAV = [
   { name: 'queue', label: 'Dossiers' },
   { name: 'cases', label: 'Nouveau dossier' },
   { name: 'metrics', label: 'Fiabilité' },
+  { name: 'project', label: 'Rapport du projet' },
 ] as const
 
 export default function App() {
@@ -52,6 +54,7 @@ export default function App() {
         {route.name === 'run' && <RunPage key={route.runId} runId={route.runId} />}
         {route.name === 'queue' && <ReviewQueue />}
         {route.name === 'metrics' && <MetricsPage />}
+        {route.name === 'project' && <ProjectReport />}
       </main>
     </div>
   )

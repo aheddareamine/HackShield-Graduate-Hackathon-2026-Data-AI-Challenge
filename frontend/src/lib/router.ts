@@ -8,6 +8,7 @@ export type Route =
   | { name: 'run'; runId: string }
   | { name: 'report'; runId: string }
   | { name: 'metrics' }
+  | { name: 'project' }
 
 function parse(hash: string): Route {
   const [a, b] = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -16,6 +17,7 @@ function parse(hash: string): Route {
   if (a === 'dossiers' || a === 'revue') return { name: 'queue' }
   if (a === 'nouveau') return { name: 'cases' }
   if (a === 'qualite' || a === 'mesures') return { name: 'metrics' }
+  if (a === 'rapport-projet') return { name: 'project' }
   return { name: 'dashboard' }
 }
 
@@ -26,6 +28,7 @@ export const href = (r: Route) => {
     case 'queue': return '#/dossiers'
     case 'cases': return '#/nouveau'
     case 'metrics': return '#/qualite'
+    case 'project': return '#/rapport-projet'
     default: return '#/'
   }
 }

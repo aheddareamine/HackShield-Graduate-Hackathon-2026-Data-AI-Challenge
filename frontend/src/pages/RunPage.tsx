@@ -2,9 +2,9 @@ import { AlertOctagon, ArrowLeft, CheckCircle2, Download, FolderOpen, Loader2, P
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { EvidenceProvider } from '../components/evidence'
-import { Badge, Button, ErrorBox, Modal, ScoreBar, dateFr, dh } from '../components/ui'
+import { Badge, Button, ErrorBox, Modal, dateFr, dh } from '../components/ui'
 import { DocumentViewer } from '../components/viewer'
-import { DECISION_LABEL, ERROR_LABEL, INCIDENT_LABEL, RISK_LABEL, ROUTE_LABEL } from '../lib/labels'
+import { DECISION_LABEL, ERROR_LABEL, INCIDENT_LABEL, ROUTE_LABEL } from '../lib/labels'
 import type { Note, RunDetail } from '../types'
 import { TITLES } from './CasesPage'
 import { Comparison } from './run/AnalysisTab'
@@ -139,23 +139,67 @@ function Verdict({ run }: { run: RunDetail }) {
             <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-700">{d.explanation}</p>
           </div>
         </div>
-        <dl className="grid grid-cols-3 gap-6 self-center lg:min-w-[420px]">
-          <div>
+        <dl className="grid grid-cols-1 divide-y divide-line self-center rounded-2xl bg-slate-50/80 ring-1 ring-line sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:min-w-[540px]">
+          <div className="px-5 py-4">
             <dt className="text-xs font-medium text-muted">Indemnité proposée</dt>
-            <dd className="mt-1 text-xl font-semibold tabular">{dh(d.eligible_amount_eur)}</dd>
-            {d.deductible_eur !== null && <dd className="text-xs text-muted">franchise {dh(d.deductible_eur)}</dd>}
+            {d.eligible_amount_eur !== null ? (
+              <>
+                <dd className="mt-1.5 text-2xl font-semibold tracking-tight tabular">{dh(d.eligible_amount_eur)}</dd>
+                <dd className="mt-0.5 text-xs text-muted">après franchise de {dh(d.deductible_eur)}</dd>
+              </>
+            ) : (
+              <>
+                <dd className="mt-1.5 text-base font-semibold text-slate-500">Aucune pour l'instant</dd>
+                <dd className="mt-0.5 text-xs text-muted">{d.deductible_eur !== null ? `franchise du contrat : ${dh(d.deductible_eur)}` : 'à fixer par le gestionnaire'}</dd>
+              </>
+            )}
           </div>
-          <div title="En dessous de 70 %, VeriClaim ne décide jamais seul.">
-            <dt className="text-xs font-medium text-muted">Fiabilité de l'analyse</dt>
-            <dd className="mt-1 text-xl font-semibold tabular">{Math.round(d.confidence * 100)} %</dd>
+          <div className="flex items-center gap-3 px-5 py-4" title="En dessous de 70 %, VeriClaim ne décide jamais seul.">
+            <Ring value={d.confidence} />
+            <div>
+              <dt className="text-xs font-medium text-muted">Fiabilité de l'analyse</dt>
+              <dd className={`mt-0.5 text-sm font-semibold ${d.confidence >= 0.7 ? 'text-ok' : 'text-warn'}`}>{d.confidence >= 0.7 ? 'Suffisante' : 'Insuffisante'}</dd>
+              <dd className="text-xs text-muted">seuil automatique 70 %</dd>
+            </div>
           </div>
-          <div>
-            <dt className="text-xs font-medium text-muted">Risque de fraude</dt>
-            <dd className="mt-1 text-xl font-semibold capitalize">{RISK_LABEL[d.fraud_risk]}</dd>
-            <ScoreBar value={d.fraud_score} threshold={threshold} className="mt-1.5" />
+          <div className="px-5 py-4">
+            <dt className="flex items-baseline justify-between text-xs font-medium text-muted">Risque de fraude<span className="tabular">{Math.round(d.fraud_score * 100)}/100</span></dt>
+            <RiskScale risk={d.fraud_risk} />
+            <dd className="mt-1 text-xs text-muted">{run.route === 'fraud_review' ? 'contradictions à examiner' : d.fraud_score >= threshold ? 'au-dessus du seuil de revue' : 'sous le seuil de revue'}</dd>
           </div>
         </dl>
       </div>
     </section>
+  )
+}
+
+function Ring({ value }: { value: number }) {
+  const r = 20, c = 2 * Math.PI * r, ok = value >= 0.7
+  return (
+    <svg width="54" height="54" viewBox="0 0 54 54" className="shrink-0" aria-label={`${Math.round(value * 100)} %`}>
+      <circle cx="27" cy="27" r={r} fill="none" stroke="#e2e8f0" strokeWidth="5" />
+      <circle cx="27" cy="27" r={r} fill="none" stroke={ok ? 'var(--color-ok)' : '#d97706'} strokeWidth="5" strokeLinecap="round"
+        strokeDasharray={`${c * value} ${c}`} transform="rotate(-90 27 27)" />
+      <text x="27" y="31" textAnchor="middle" className="fill-ink text-[12px] font-semibold">{Math.round(value * 100)}%</text>
+    </svg>
+  )
+}
+
+function RiskScale({ risk }: { risk: string }) {
+  const steps = [
+    { k: 'low', label: 'Faible', on: 'bg-ok' },
+    { k: 'medium', label: 'Moyen', on: 'bg-amber-500' },
+    { k: 'high', label: 'Élevé', on: 'bg-redpen' },
+  ]
+  const idx = steps.findIndex((x) => x.k === risk)
+  return (
+    <dd className="mt-2">
+      <div className="grid grid-cols-3 gap-1">
+        {steps.map((x, i) => <span key={x.k} className={`h-2 rounded-full ${i <= idx ? steps[idx].on : 'bg-slate-200'}`} />)}
+      </div>
+      <div className="mt-1 grid grid-cols-3 gap-1 text-[11px]">
+        {steps.map((x, i) => <span key={x.k} className={i === idx ? 'font-semibold text-ink' : 'text-muted'}>{x.label}</span>)}
+      </div>
+    </dd>
   )
 }
