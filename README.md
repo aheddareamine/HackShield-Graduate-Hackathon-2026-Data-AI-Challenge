@@ -26,7 +26,7 @@
 >
 > Pour modifier l'interface : `cd frontend && npm install && npm run dev` (proxy vers l'API sur :8000), puis `npm run build`.
 >
-> Documentation : [architecture et choix techniques](docs/architecture.md) · [protocole d'évaluation, résultats, limites](docs/evaluation.md).
+> **Rapport (PDF) : [`docs/rapport-vericlaim-oboro.pdf`](docs/rapport-vericlaim-oboro.pdf)** · Documentation : [architecture et choix techniques](docs/architecture.md) · [protocole d'évaluation, résultats, limites](docs/evaluation.md).
 > Résultats des 4 dossiers synthétiques : [`results/synthetic-claims/`](results/synthetic-claims/README.md) (décision, EvidenceStore, trace et lettre par dossier).
 > Exemples de sorties : [`results/example-decision.json`](results/example-decision.json), [`results/example-evidence-store.json`](results/example-evidence-store.json).
 
