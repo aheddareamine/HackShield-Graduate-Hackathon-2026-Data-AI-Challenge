@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04136",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-374540",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "62797-A-23",
+    "model": "Skoda Octavia"
+  },
+  "incident": {
+    "date": "2026-11-03",
+    "type": "collision",
+    "location": "boulevard Anfa, Kénitra",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Anfa, Kénitra. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 15290.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-07T11:13:00Z",
+  "meta": {
+    "policyholder": "Imane Sebti",
+    "city": "Kénitra",
+    "garage": "Carrosserie Al Amal",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

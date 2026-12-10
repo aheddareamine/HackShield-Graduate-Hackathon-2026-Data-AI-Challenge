@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04128",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-685977",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "69917-W-36",
+    "model": "Peugeot 208"
+  },
+  "incident": {
+    "date": "2026-11-27",
+    "type": "collision",
+    "location": "boulevard Abdelmoumen, Fès",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Abdelmoumen, Fès. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-28T12:38:00Z",
+  "meta": {
+    "policyholder": "Youssef Amrani",
+    "city": "Fès",
+    "garage": "Garage Ennour",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

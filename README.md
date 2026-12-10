@@ -2,7 +2,7 @@
 
 > ## Équipe OBORO : lancer notre prototype (branche `BRANCH_OBORO`)
 >
-> Il faut Python 3.11 ou plus récent. La chaîne tourne hors ligne et donne toujours le même résultat pour le même dossier : pas de clé d'API, pas de modèle à télécharger, et un coût nul par dossier.
+> Il faut Python 3.11 ou plus récent. La chaîne tourne hors ligne et donne toujours le même résultat pour le même dossier : pas de clé d'API, aucun appel à un service externe, coût nul par dossier. Les montants sont en dirhams (DH).
 >
 > ```bash
 > python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
@@ -10,7 +10,23 @@
 > uvicorn src.api.main:app                            # interface : http://127.0.0.1:8000, API : /docs
 > ```
 >
-> L'interface est déjà compilée dans `frontend/dist`, Node n'est donc pas nécessaire. La page d'accueil propose deux dossiers de démonstration réalistes (un correct, un falsifié), les 4 cas du sujet et le jeu de test séparé, ou le dépôt d'un dossier. Pour chaque dossier, on voit les pièces reçues, un tableau qui compare ce que dit chaque pièce, les problèmes détectés avec l'action à mener, la décision avec ses citations, les preuves, la lettre et les étapes du traitement. Deux boutons permettent d'abîmer le dossier ou de falsifier la décision pour vérifier que le validateur la rejette. Les dossiers orientés vers un humain arrivent dans la file de revue ; une page affiche les mesures.
+> Analyse des vraies photos (facultatif, le processeur suffit) :
+>
+> ```bash
+> pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+> pip install -r requirements-vision.txt
+> python scripts/download_models.py                   # 3 modèles YOLO11 (environ 87 Mo) dans models/, non versionnés
+> ```
+>
+> Sans ces modèles tout fonctionne, mais une vraie photo n'est pas évaluée et le dossier part chez un gestionnaire. Avec eux, chaque photo passe par un détecteur de dommages (bosse, rayure, fissure, vitre brisée, optique cassée, pneu crevé), un second détecteur qui confirme ou non, et un modèle qui découpe les éléments de carrosserie : on sait ainsi sur quelle pièce est le dommage (pare-chocs avant, capot…) et la zone qui en découle. Les détections impossibles (une bosse sur une vitre) sont écartées. Les dommages sont dessinés sur la photo dans l'interface. Ces modèles n'ont pas été mesurés sur nos données ; la gravité est estimée d'après la surface touchée, ce n'est pas un chiffrage. Licences : Ultralytics est sous AGPL-3.0, le détecteur d'origine sous MIT, les deux autres poids n'indiquent pas de licence (voir `docs/architecture.md`).
+>
+> L'interface est déjà compilée dans `frontend/dist`, Node n'est donc pas nécessaire. Au démarrage, 60 dossiers fictifs (`data/portfolio/`, assurés, villes et garages marocains inventés) sont chargés pour donner de l'activité au tableau de bord et à la liste des dossiers ; `VERICLAIM_PORTFOLIO=off` les désactive. Pages :
+>
+> * Tableau de bord : dossiers reçus, réglés automatiquement, à traiter, alertes fraude, montants, répartition par jour et par ville, incohérences les plus fréquentes.
+> * Dossiers : liste avec recherche et filtres (à traiter, alertes fraude, traités, réglés), import d'un dossier exporté.
+> * Fiche dossier : synthèse avec l'action à mener pour chaque problème, décision du gestionnaire et notes ; pièces avec visionneuse (zoom, rotation, dommages dessinés, notes par pièce) ; tableau de comparaison des pièces ; justification de la décision avec ses sources ; lettre ; historique. Le dossier s'exporte en un fichier (décision, notes, actions et pièces) qui se réimporte tel quel, et un rapport imprimable reprend la proposition, les points relevés et le suivi du gestionnaire.
+> * Nouveau dossier : dépôt de pièces, deux dossiers d'exemple réalistes (un correct, un falsifié), les 4 cas du sujet et les dossiers de contrôle. Deux essais abîment le dossier ou falsifient la décision pour vérifier qu'elle est refusée.
+> * Fiabilité : résultats sur les dossiers de contrôle, en langage courant.
 >
 > En ligne de commande :
 >
@@ -18,8 +34,9 @@
 > python -m src.main synthetic all                             # les 4 cas obligatoires
 > python -m src.main folder data/test-kit/kit-002 --letter     # le dossier falsifié du kit de démonstration
 > python -m src.main folder data/eval-split/tst-007 --letter   # un dossier dégradé (photo corrompue)
-> python -m pytest                                             # 89 tests
+> python -m pytest                                             # 94 tests, avec ou sans les modèles de vision
 > python -m src.evaluate                                       # mesures dans results/metrics.json et results/evaluation-report.md
+> python scripts/build_portfolio.py                            # régénère les 60 dossiers fictifs (graine fixe)
 > ```
 >
 > Pour modifier l'interface : `cd frontend && npm install && npm run dev` (l'API doit tourner sur le port 8000), puis `npm run build`.

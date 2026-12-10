@@ -1,0 +1,7 @@
+# Optional: damage recognition on real photos (CPU is enough). Without it VeriClaim still runs
+# and sends real photos to a claim handler. Licences: Ultralytics is AGPL-3.0; see docs/architecture.md.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-vision.txt
+#   python scripts/download_models.py
+ultralytics>=8.3
+opencv-python-headless>=4.9

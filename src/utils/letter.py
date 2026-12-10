@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from src.models.decision import Decision
 from src.models.evidence import EvidenceStore
+from src.utils import fr
 
 
 def _clause_lines(store: EvidenceStore, decision: Decision) -> list[str]:
@@ -30,8 +31,8 @@ def generate_letter(decision: Decision, store: EvidenceStore) -> str:
         body = [
             "Nous avons bien reçu votre déclaration et les pièces jointes. Après analyse, votre sinistre est "
             "pris en charge au titre de la garantie dommages collision.",
-            f"Le montant indemnisable s'élève à {decision.eligible_amount_eur:.2f} EUR, apres deduction de la "
-            f"franchise contractuelle de {decision.deductible_eur:.2f} EUR.",
+            f"Le montant indemnisable s'élève à {fr.dh(decision.eligible_amount_eur)}, apres deduction de la "
+            f"franchise contractuelle de {fr.dh(decision.deductible_eur)}.",
         ]
     elif decision.decision == "not_covered" and decision.route == "automatic":
         body = [

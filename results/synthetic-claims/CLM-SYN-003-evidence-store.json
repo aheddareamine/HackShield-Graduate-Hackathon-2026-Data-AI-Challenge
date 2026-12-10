@@ -19,7 +19,7 @@
       "evidence_id": "ev-form-estimated-amount",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-003#/estimated_amount_eur",
-      "claim": "L'assuré estime le préjudice à 9800 EUR.",
+      "claim": "L'assuré estime le préjudice à 9 800 DH.",
       "confidence": 1.0,
       "attributes": {
         "kind": "estimated_amount",
@@ -79,7 +79,7 @@
       "evidence_id": "ev-pdf-repair-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#total",
-      "claim": "Le document « repair-estimate.txt » indique un total de 1850.00 EUR.",
+      "claim": "Le document « repair-estimate.txt » indique un total de 1 850 DH.",
       "confidence": 0.97,
       "attributes": {
         "kind": "document_amount",
@@ -158,7 +158,7 @@
       "evidence_id": "ev-policy-deductible",
       "source_type": "contract",
       "source_ref": "policy:POL-SYN-AUTO-003#deductible",
-      "claim": "La franchise du contrat est de 750 EUR.",
+      "claim": "La franchise du contrat est de 750 DH.",
       "confidence": 1.0,
       "attributes": {
         "kind": "policy_deductible",
@@ -275,7 +275,7 @@
   "fraud": {
     "score": 0.5617,
     "signals": [
-      "[material] amount_mismatch : montant déclaré 9800 EUR contre 1850 EUR au devis (x5.3) (poids=0.35, confiance=0.97, preuves=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])",
+      "[material] amount_mismatch : montant déclaré 9 800 DH contre 1 850 DH au devis (x5.3) (poids=0.35, confiance=0.97, preuves=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])",
       "[material] document_predates_incident : devis de réparation daté du 2026-11-18, soit 7 jour(s) avant le sinistre déclaré (2026-11-25) (poids=0.30, confiance=0.95, preuves=[ev-form-incident-date, ev-pdf-repair-estimate-date])",
       "[weak] severity_mismatch : la description évoque un dommage important mais la photo la plus endommagée montre un dommage modéré (poids=0.08, confiance=0.90, preuves=[ev-form-description, ev-image-damage-left-side])"
     ]
@@ -283,7 +283,7 @@
   "consistency": {
     "status": "inconsistent",
     "issues": [
-      "[material] amount_mismatch: montant déclaré 9800 EUR contre 1850 EUR au devis (x5.3) [ev-form-estimated-amount, ev-pdf-repair-estimate-amount]",
+      "[material] amount_mismatch: montant déclaré 9 800 DH contre 1 850 DH au devis (x5.3) [ev-form-estimated-amount, ev-pdf-repair-estimate-amount]",
       "[material] document_predates_incident: devis de réparation daté du 2026-11-18, soit 7 jour(s) avant le sinistre déclaré (2026-11-25) [ev-form-incident-date, ev-pdf-repair-estimate-date]",
       "[info] severity_mismatch: la description évoque un dommage important mais la photo la plus endommagée montre un dommage modéré [ev-form-description, ev-image-damage-left-side]"
     ]

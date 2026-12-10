@@ -264,7 +264,7 @@ def classify_attachment(att: Attachment) -> Attachment:
     sniffed = next((k for magic, k in _MAGIC if head.startswith(magic)), None)
     if ext in IMAGE_EXT and (att.declared_type or "").lower() in SCAN_TYPES:
         kind = "scan"
-        note = f"document scanné ({SCAN_TYPES[att.declared_type.lower()]}) : non lu automatiquement, pas d'OCR"
+        note = f"document scanné ({SCAN_TYPES[att.declared_type.lower()]}) : non lu automatiquement, à lire à l'écran"
     elif ext in IMAGE_EXT:
         kind, note = "image", None
         if ext != ".svg" and sniffed not in (None, "image"):

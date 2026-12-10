@@ -1,0 +1,34 @@
+{
+  "claim_id": "SIN-2026-04123",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-292135",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "25851-W-67",
+    "model": "Kia Picanto"
+  },
+  "incident": {
+    "date": "2026-11-08",
+    "type": "theft",
+    "location": "boulevard Abdelmoumen, Rabat",
+    "description": "Véhicule volé pendant la nuit, boulevard Abdelmoumen, Rabat. Plainte déposée.",
+    "damaged_area": "pare-chocs arriere, hayon",
+    "estimated_amount_eur": 8160.0
+  },
+  "attachments": [],
+  "declared_at": "2026-11-11T16:49:00Z",
+  "meta": {
+    "policyholder": "Hiba Benjelloun",
+    "city": "Rabat",
+    "garage": "Auto Service Anfa",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

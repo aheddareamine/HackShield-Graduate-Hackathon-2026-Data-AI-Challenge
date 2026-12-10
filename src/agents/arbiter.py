@@ -218,8 +218,8 @@ class RulesArbiter:
         if images:
             b.say("Les photos montrent des dommages cohérents avec la déclaration : "
                   + "; ".join(i.claim for i in images if i.attributes.get("damage_visible")), [*images, desc], ["C-01"])
-        b.say(f"Montant indemnisable = devis {amount.attributes['amount_eur']:.2f} EUR - franchise "
-              f"{ded.attributes['deductible_eur']:.2f} EUR = {eligible:.2f} EUR.", [amount, ded, clause("C-05")], ["C-05"])
+        b.say(f"Montant indemnisable = devis {fr.dh(amount.attributes['amount_eur'])} - franchise "
+              f"{fr.dh(ded.attributes['deductible_eur'])} = {fr.dh(eligible)}.", [amount, ded, clause("C-05")], ["C-05"])
         return finish("covered", "automatic", conf,
-                      f"Collision couverte (C-01). Montant indemnisable de {eligible:.2f} EUR après déduction de la "
-                      f"franchise de {ded.attributes['deductible_eur']:.0f} EUR (C-05).", eligible)
+                      f"Collision couverte (C-01). Montant indemnisable de {fr.dh(eligible)} après déduction de la "
+                      f"franchise de {fr.dh(ded.attributes['deductible_eur'])} (C-05).", eligible)

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04133",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-623078",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "34779-B-78",
+    "model": "Fiat Tipo"
+  },
+  "incident": {
+    "date": "2026-11-25",
+    "type": "collision",
+    "location": "avenue des FAR, Agadir",
+    "description": "Accrochage latéral en stationnement, avenue des FAR, Agadir. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 6000.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_avant.jpg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-12-01T11:33:00Z",
+  "meta": {
+    "policyholder": "Meryem Ouazzani",
+    "city": "Agadir",
+    "garage": "Garage du Centre",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

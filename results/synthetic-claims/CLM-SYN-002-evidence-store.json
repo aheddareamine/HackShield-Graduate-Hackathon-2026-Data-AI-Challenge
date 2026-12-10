@@ -21,7 +21,7 @@
       "evidence_id": "ev-form-estimated-amount",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-002#/estimated_amount_eur",
-      "claim": "L'assuré estime le préjudice à 4200 EUR.",
+      "claim": "L'assuré estime le préjudice à 4 200 DH.",
       "confidence": 1.0,
       "attributes": {
         "kind": "estimated_amount",
@@ -56,7 +56,7 @@
       "evidence_id": "ev-image-damage-front-bumper",
       "source_type": "image",
       "source_ref": "damage-front-bumper.svg#svg-structure",
-      "claim": "L'image « damage-front-bumper.svg » ne montre aucun dommage notable (avant).",
+      "claim": "L'image « damage-front-bumper.svg » ne montre aucun dommage visible.",
       "confidence": 0.85,
       "attributes": {
         "kind": "damage_assessment",
@@ -99,7 +99,7 @@
       "evidence_id": "ev-policy-deductible",
       "source_type": "contract",
       "source_ref": "policy:POL-SYN-AUTO-002#deductible",
-      "claim": "La franchise du contrat est de 500 EUR.",
+      "claim": "La franchise du contrat est de 500 DH.",
       "confidence": 1.0,
       "attributes": {
         "kind": "policy_deductible",

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04116",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-476631",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "13724-W-72",
+    "model": "Fiat Tipo"
+  },
+  "incident": {
+    "date": "2026-11-30",
+    "type": "collision",
+    "location": "avenue Hassan II, Meknès",
+    "description": "Percuté par l'arrière à l'arrêt, avenue Hassan II, Meknès. Pare-chocs arrière et hayon abîmés.",
+    "damaged_area": "pare-chocs arriere, hayon",
+    "estimated_amount_eur": 8160.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_rear.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-12-01T14:08:00Z",
+  "meta": {
+    "policyholder": "Mehdi Alaoui",
+    "city": "Meknès",
+    "garage": "Atelier Saiss Auto",
+    "channel": "agence",
+    "fictional": true
+  }
+}

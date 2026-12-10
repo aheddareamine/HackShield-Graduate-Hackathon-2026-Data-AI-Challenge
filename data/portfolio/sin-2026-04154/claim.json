@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04154",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-267088",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "13664-H-35",
+    "model": "Dacia Logan"
+  },
+  "incident": {
+    "date": "2026-11-21",
+    "type": "collision",
+    "location": "avenue Allal El Fassi, Agadir",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue Allal El Fassi, Agadir. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-22T14:27:00Z",
+  "meta": {
+    "policyholder": "Sara Chraibi",
+    "city": "Agadir",
+    "garage": "Garage Ennour",
+    "channel": "agence",
+    "fictional": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04101",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-335265",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "74360-H-68",
+    "model": "Skoda Octavia"
+  },
+  "incident": {
+    "date": "2026-11-05",
+    "type": "collision",
+    "location": "avenue des FAR, Rabat",
+    "description": "Percuté par l'arrière à l'arrêt, avenue des FAR, Rabat. Pare-chocs arrière et hayon abîmés.",
+    "damaged_area": "pare-chocs arriere, hayon",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-10T09:45:00Z",
+  "meta": {
+    "policyholder": "Ilyas Amrani",
+    "city": "Rabat",
+    "garage": "Carrosserie Moderne",
+    "channel": "agence",
+    "fictional": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04130",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-737178",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "52864-D-5",
+    "model": "Kia Picanto"
+  },
+  "incident": {
+    "date": "2026-12-06",
+    "type": "collision",
+    "location": "boulevard Ghandi, Agadir",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Ghandi, Agadir. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-12-09T15:19:00Z",
+  "meta": {
+    "policyholder": "Hiba Tazi",
+    "city": "Agadir",
+    "garage": "Garage Oasis",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

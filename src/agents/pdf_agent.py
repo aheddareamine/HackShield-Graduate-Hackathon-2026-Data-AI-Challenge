@@ -35,7 +35,7 @@ def extract_text(path) -> tuple[str, str]:
         except (PdfReadError, ValueError, KeyError, OSError) as exc:
             raise DocumentUnreadable(f"PDF illisible : {exc}") from exc
         if len(text.strip()) < 10:
-            raise DocumentUnreadable("PDF sans texte extractible (document scanné ? OCR non implémenté)")
+            raise DocumentUnreadable("PDF sans texte lisible (document scanné ?) : à lire à l'écran")
         return text, "pypdf"
     raw = path.read_bytes()
     try:
@@ -53,14 +53,14 @@ def extract_text(path) -> tuple[str, str]:
 
 # ----------------------------------------------------------------------------- field extraction
 AMOUNT_LABELS = r"(?:montant\s+total(?:\s+ttc)?|total\s+ttc|total(?:\s+amount)?(?:\s+incl\.?\s*vat)?|grand\s+total|amount\s+due|net\s+[àa]\s+payer)"
-AMOUNT_RE = re.compile(AMOUNT_LABELS + r"\s*[:=]?\s*(?:EUR|€)?\s*([0-9][0-9\s.,']*[0-9]|[0-9])\s*(?:EUR|€|euros?)?", re.I)
+AMOUNT_RE = re.compile(AMOUNT_LABELS + r"\s*[:=]?\s*(?:EUR|€|DH|MAD|dhs?)?\s*([0-9][0-9\s.,']*[0-9]|[0-9])\s*(?:EUR|€|euros?|DH|MAD|dirhams?|dhs?)?", re.I)
 DATE_LABEL_RE = re.compile(
     r"(?:date\s+du\s+devis|date\s+de\s+l'?estimation|estimate\s+date|date\s+of\s+estimate|quote\s+date|date)\s*[:=]?\s*"
     r"(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})", re.I)
 ZONE_RE = re.compile(r"(?:zone|parts?|pi[eè]ces?|damaged\s+area|area|travaux|repairs?)\s*[:=]\s*(.+)", re.I)
 REF_RE = re.compile(r"(?:r[ée]f[ée]rence|reference|ref\.?|quote\s+no\.?|n°\s*devis)\s*[:=]?\s*([A-Z0-9][A-Z0-9-]{2,})", re.I)
 PLATE_RE = re.compile(r"(?:immatriculation|immat\.?|plaque|registration|plate)\s*(?:n°)?\s*[:=]?\s*([0-9A-Z]{1,6}(?:[- ][0-9A-Z]{1,6}){1,3})", re.I)
-TOTAL_HT_RE = re.compile(r"total\s+(?:ht|hors\s+taxes?|excl\.?\s*vat|net)\s*[:=]?\s*(?:EUR|€)?\s*([0-9][0-9\s.,']*[0-9])", re.I)
+TOTAL_HT_RE = re.compile(r"total\s+(?:ht|hors\s+taxes?|excl\.?\s*vat|net)\s*[:=]?\s*(?:EUR|€|DH|MAD|dhs?)?\s*([0-9][0-9\s.,']*[0-9])", re.I)
 # "Designation | Qte | P.U. | Montant" rows; the header row has no numbers and is skipped
 LINE_RE = re.compile(r"^\s*([^|\n]*[A-Za-zÀ-ÿ][^|\n]*?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*([0-9][0-9\s.,']*)\|\s*([0-9][0-9\s.,']*[0-9])\s*$", re.M)
 DOC_TYPES = [
@@ -153,7 +153,7 @@ def run_pdf_agent(documents: list[Attachment], esm: EvidenceStoreManager) -> dic
         if f["amount_eur"] is not None:
             several = len(set(f["amount_candidates"])) > 1
             add(evidence_id=f"ev-pdf-{sid}-amount", source_ref=f"{att.name}#total",
-                claim=f"Le document « {att.name} » indique un total de {f['amount_eur']:.2f} EUR.",
+                claim=f"Le document « {att.name} » indique un total de {fr.dh(f['amount_eur'])}.",
                 confidence=0.85 if several else 0.97,
                 attributes={"kind": "document_amount", "file": att.name, "doc_type": f["doc_type"],
                             "amount_eur": f["amount_eur"], "candidates": f["amount_candidates"]})
@@ -176,9 +176,9 @@ def run_pdf_agent(documents: list[Attachment], esm: EvidenceStoreManager) -> dic
             lines_sum = round(sum(l["amount_eur"] for l in f["lines"]), 2)
             ok = abs(lines_sum - f["total_ht"]) <= 0.01 * max(1.0, f["total_ht"])
             add(evidence_id=f"ev-pdf-{sid}-lines", source_ref=f"{att.name}#lignes",
-                claim=(f"Le document « {att.name} » détaille {len(f['lines'])} ligne(s) pour {lines_sum:.2f} EUR ; "
-                       f"total hors taxes indiqué : {f['total_ht']:.2f} EUR"
-                       + (" (cohérent)." if ok else f" (écart de {f['total_ht'] - lines_sum:+.2f} EUR).")),
+                claim=(f"Le document « {att.name} » détaille {len(f['lines'])} ligne(s) pour {fr.dh(lines_sum)} ; "
+                       f"total hors taxes indiqué : {fr.dh(f['total_ht'])}"
+                       + (" (cohérent)." if ok else f" (écart de {fr.dh(f['total_ht'] - lines_sum, sign=True)}).")),
                 confidence=0.9,
                 attributes={"kind": "document_lines", "file": att.name, "doc_type": f["doc_type"], "lines": f["lines"],
                             "lines_sum_eur": lines_sum, "total_ht_eur": f["total_ht"], "consistent": ok})

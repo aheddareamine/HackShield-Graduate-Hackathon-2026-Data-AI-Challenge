@@ -2,7 +2,7 @@
   {
     "step": "intake_validation",
     "status": "ok",
-    "duration_ms": 0.31,
+    "duration_ms": 0.41,
     "detail": null,
     "errors": [],
     "data": {
@@ -23,7 +23,7 @@
   {
     "step": "form_agent",
     "status": "ok",
-    "duration_ms": 0.07,
+    "duration_ms": 0.1,
     "detail": null,
     "errors": [],
     "data": {
@@ -36,21 +36,9 @@
     }
   },
   {
-    "step": "image_agent",
-    "status": "ok",
-    "duration_ms": 0.24,
-    "detail": null,
-    "errors": [],
-    "data": {
-      "evidence_ids": [
-        "ev-image-damage-left-side"
-      ]
-    }
-  },
-  {
     "step": "policy_agent",
     "status": "ok",
-    "duration_ms": 0.05,
+    "duration_ms": 0.07,
     "detail": null,
     "errors": [],
     "data": {
@@ -62,9 +50,21 @@
     }
   },
   {
+    "step": "image_agent",
+    "status": "ok",
+    "duration_ms": 0.34,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-image-damage-left-side"
+      ]
+    }
+  },
+  {
     "step": "pdf_agent",
     "status": "ok",
-    "duration_ms": 0.21,
+    "duration_ms": 0.34,
     "detail": null,
     "errors": [],
     "data": {
@@ -115,7 +115,7 @@
   {
     "step": "contract_reasoner",
     "status": "ok",
-    "duration_ms": 0.14,
+    "duration_ms": 0.23,
     "detail": null,
     "errors": [],
     "data": {
@@ -162,7 +162,7 @@
   {
     "step": "coherence_auditor",
     "status": "ok",
-    "duration_ms": 0.09,
+    "duration_ms": 0.15,
     "detail": null,
     "errors": [],
     "data": {
@@ -181,7 +181,7 @@
   {
     "step": "arbiter",
     "status": "ok",
-    "duration_ms": 0.18,
+    "duration_ms": 0.28,
     "detail": null,
     "errors": [],
     "data": {

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04142",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-863397",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "47601-B-33",
+    "model": "Toyota Yaris"
+  },
+  "incident": {
+    "date": "2026-11-12",
+    "type": "collision",
+    "location": "route de Rabat, Marrakech",
+    "description": "Percuté par l'arrière à l'arrêt, route de Rabat, Marrakech. Pare-chocs arrière et hayon abîmés.",
+    "damaged_area": "pare-chocs arriere, hayon",
+    "estimated_amount_eur": 8160.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_rear.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-13T16:25:00Z",
+  "meta": {
+    "policyholder": "Reda Fassi",
+    "city": "Marrakech",
+    "garage": "Garage du Centre",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

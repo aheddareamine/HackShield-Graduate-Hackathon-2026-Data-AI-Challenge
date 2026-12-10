@@ -69,7 +69,7 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
             if ratio >= AMOUNT_MISMATCH_RATIO:
                 sig.append(FraudSignal(
                     name="amount_mismatch",
-                    description=f"montant déclaré {declared:.0f} EUR contre {doc_amt:.0f} EUR au devis (x{ratio:.1f})",
+                    description=f"montant déclaré {fr.dh(declared)} contre {fr.dh(doc_amt)} au devis (x{ratio:.1f})",
                     weight=0.35 if ratio >= 2 else 0.25, confidence=a_doc.confidence,
                     evidence_ids=[est_ev.evidence_id, a_doc.evidence_id], material=True))
 
@@ -160,8 +160,8 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         if l.attributes["file"] in relevant_files and not l.attributes.get("consistent", True):
             sig.append(FraudSignal(
                 name="estimate_arithmetic_error",
-                description=f"dans « {l.attributes['file']} », la somme des lignes ({l.attributes['lines_sum_eur']:.2f} EUR) "
-                            f"diffère du total hors taxes indiqué ({l.attributes['total_ht_eur']:.2f} EUR)",
+                description=f"dans « {l.attributes['file']} », la somme des lignes ({fr.dh(l.attributes['lines_sum_eur'])}) "
+                            f"diffère du total hors taxes indiqué ({fr.dh(l.attributes['total_ht_eur'])})",
                 weight=0.15, confidence=l.confidence, evidence_ids=[l.evidence_id]))
 
     # 4e. declared amount above the estimate, below the strong-mismatch ratio (weak)
@@ -170,7 +170,7 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
         if doc_amt > 0 and 1.05 <= declared / doc_amt < AMOUNT_MISMATCH_RATIO:
             sig.append(FraudSignal(
                 name="amount_above_estimate",
-                description=f"montant déclaré {declared:.0f} EUR supérieur au devis ({doc_amt:.0f} EUR, x{declared / doc_amt:.2f})",
+                description=f"montant déclaré {fr.dh(declared)} supérieur au devis ({fr.dh(doc_amt)}, x{declared / doc_amt:.2f})",
                 weight=0.08, confidence=amounts[0].confidence,
                 evidence_ids=[est_ev.evidence_id, amounts[0].evidence_id]))
 

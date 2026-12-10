@@ -52,7 +52,7 @@ def run_form_agent(bundle: ClaimBundle, esm: EvidenceStoreManager) -> dict:
 
     if form.estimated_amount_eur is not None:
         add(evidence_id="ev-form-estimated-amount", source_ref=f"{ref}#/estimated_amount_eur",
-            claim=f"L'assuré estime le préjudice à {form.estimated_amount_eur:.0f} EUR.", confidence=1.0,
+            claim=f"L'assuré estime le préjudice à {fr.dh(form.estimated_amount_eur)}.", confidence=1.0,
             attributes={"kind": "estimated_amount", "amount_eur": form.estimated_amount_eur})
 
     if form.damaged_area:
@@ -63,7 +63,7 @@ def run_form_agent(bundle: ClaimBundle, esm: EvidenceStoreManager) -> dict:
 
     if form.requested_reimbursement_eur is not None:
         add(evidence_id="ev-form-requested-reimbursement", source_ref=f"{ref}#/incident/requested_reimbursement_eur",
-            claim=f"L'assuré demande un remboursement de {form.requested_reimbursement_eur:.0f} EUR.", confidence=1.0,
+            claim=f"L'assuré demande un remboursement de {fr.dh(form.requested_reimbursement_eur)}.", confidence=1.0,
             attributes={"kind": "requested_reimbursement", "amount_eur": form.requested_reimbursement_eur})
 
     if form.vehicle_plate or form.vehicle_model:
@@ -138,6 +138,6 @@ def run_policy_agent(bundle: ClaimBundle, esm: EvidenceStoreManager) -> dict:
 
     if pol.deductible_eur is not None:
         add(evidence_id="ev-policy-deductible", source_ref=f"{ref}#deductible",
-            claim=f"La franchise du contrat est de {pol.deductible_eur:.0f} EUR.", confidence=1.0,
+            claim=f"La franchise du contrat est de {fr.dh(pol.deductible_eur)}.", confidence=1.0,
             attributes={"kind": "policy_deductible", "deductible_eur": pol.deductible_eur})
     return {"evidence_ids": written}

@@ -5,6 +5,7 @@ import pytest
 
 from src.agents.transcript_agent import extract_date
 from src.orchestrator import Orchestrator
+from src.vision import damage
 
 
 @pytest.fixture(scope="module")
@@ -13,13 +14,21 @@ def kit():
     return {k: o.run_folder(f"data/test-kit/{k}") for k in ("kit-001", "kit-002")}
 
 
-def test_correct_claim_has_no_fraud_signal_but_needs_a_human_for_real_photos(kit):
+def test_correct_claim_has_no_fraud_signal(kit):
     r = kit["kit-001"]
-    assert (r.decision.decision, r.decision.route) == ("undetermined", "human_review")
     assert r.fraud_report.signals == []
-    assert "C-03" in r.decision.citations
     ids = {e["evidence_id"] for e in r.evidence_store["evidences"]}
     assert {"ev-pdf-devis-plate", "ev-pdf-devis-lines", "ev-audio-declaration-orale-date"} <= ids
+    if damage.available():
+        # the damage models see the front damage: everything agrees, the claim is settled (quote 4080 - deductible 300)
+        assert (r.decision.decision, r.decision.route) == ("covered", "automatic")
+        assert r.decision.eligible_amount_eur == 3780
+        photos = [e for e in r.evidence_store["evidences"] if e["attributes"].get("kind") == "damage_assessment"]
+        assert all(p["attributes"]["assessed"] and "front" in p["attributes"]["regions"] for p in photos)
+    else:
+        # without the models real photos cannot be assessed: a handler has to look (C-03)
+        assert (r.decision.decision, r.decision.route) == ("undetermined", "human_review")
+        assert "C-03" in r.decision.citations
 
 
 def test_falsified_claim_goes_to_fraud_review_with_each_trap_named(kit):

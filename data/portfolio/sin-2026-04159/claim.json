@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04159",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-474415",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "67323-B-42",
+    "model": "Toyota Yaris"
+  },
+  "incident": {
+    "date": "2026-11-19",
+    "type": "collision",
+    "location": "boulevard Abdelmoumen, Agadir",
+    "description": "Accrochage latéral en stationnement, boulevard Abdelmoumen, Agadir. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 6000.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-23T09:41:00Z",
+  "meta": {
+    "policyholder": "Ilyas Naciri",
+    "city": "Agadir",
+    "garage": "Garage du Centre",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

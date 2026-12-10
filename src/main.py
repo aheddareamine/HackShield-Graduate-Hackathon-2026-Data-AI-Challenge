@@ -14,6 +14,7 @@ from pathlib import Path
 from configs.config import SYNTHETIC_DIR
 from src.models.decision import PipelineResult
 from src.orchestrator import Orchestrator
+from src.utils import fr
 
 
 def summarise(r: PipelineResult) -> str:
@@ -24,7 +25,7 @@ def summarise(r: PipelineResult) -> str:
         f"   citations: {', '.join(d.citations)}",
     ]
     if d.eligible_amount_eur is not None:
-        lines.append(f"   eligible amount: {d.eligible_amount_eur:.2f} EUR (deductible {d.deductible_eur})")
+        lines.append(f"   eligible amount: {fr.dh(d.eligible_amount_eur)} (deductible {d.deductible_eur})")
     for reason in d.review_reasons[:4]:
         lines.append(f"   review: {reason[:140]}")
     if r.error_states:

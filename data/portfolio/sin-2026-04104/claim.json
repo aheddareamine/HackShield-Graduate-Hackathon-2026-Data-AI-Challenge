@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04104",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-631290",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "67468-W-34",
+    "model": "Dacia Sandero"
+  },
+  "incident": {
+    "date": "2026-11-12",
+    "type": "collision",
+    "location": "boulevard Abdelmoumen, Fès",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Abdelmoumen, Fès. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 3120.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-13T11:28:00Z",
+  "meta": {
+    "policyholder": "Ayoub Benjelloun",
+    "city": "Fès",
+    "garage": "Garage Oasis",
+    "channel": "agence",
+    "fictional": true
+  }
+}

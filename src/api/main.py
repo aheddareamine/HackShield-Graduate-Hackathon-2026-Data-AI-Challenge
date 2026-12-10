@@ -15,6 +15,7 @@ import shutil
 import tempfile
 import threading
 import uuid
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -38,6 +39,8 @@ from src.perturbations import LIVE_DEGRADATIONS, materialise_synthetic
 
 UPLOAD_DIR = RESULTS_DIR / "uploads"
 REVIEW_LOG = RESULTS_DIR / "reviews.jsonl"
+NOTES_LOG = RESULTS_DIR / "notes.jsonl"
+PORTFOLIO_DIR = ROOT / "data" / "portfolio"
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 KIT_DIR = ROOT / "data" / "test-kit"
 EVAL_DIR = ROOT / "data" / "eval-split"
@@ -56,7 +59,9 @@ app = FastAPI(
 _orch = Orchestrator()
 _runs: dict[str, dict] = {}  # run_id -> {"result": PipelineResult, "source": str, "created_at": str}
 _reviews: dict[str, list[dict]] = {}
+_notes: dict[str, list[dict]] = {}
 _lock = threading.Lock()
+_portfolio_state = {"loaded": 0, "total": 0, "done": False}
 
 
 # ----------------------------------------------------------------------------- errors
@@ -147,10 +152,10 @@ def _dossier(load) -> dict:
     return {"form": form, "attachments": atts, "files": files}
 
 
-def _store(result: PipelineResult, source: str, dossier: dict | None = None) -> dict:
+def _store(result: PipelineResult, source: str, dossier: dict | None = None, created_at: str | None = None) -> dict:
     run_id = uuid.uuid4().hex[:10]
     entry = {"run_id": run_id, "result": result, "source": source, "dossier": dossier or {},
-             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+             "created_at": created_at or datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with _lock:
         _runs[run_id] = entry
     return entry
@@ -160,7 +165,14 @@ def _summary(entry: dict) -> dict:
     r: PipelineResult = entry["result"]
     d = r.decision
     reviews = _reviews.get(entry["run_id"], [])
+    form = (entry.get("dossier") or {}).get("form") or {}
+    inc, meta = form.get("incident") or {}, form.get("meta") or {}
     return {"run_id": entry["run_id"], "claim_id": r.claim_id, "source": entry["source"],
+            "policyholder": meta.get("policyholder"), "city": meta.get("city"), "garage": meta.get("garage"),
+            "channel": meta.get("channel"), "incident_type": inc.get("type"), "incident_date": inc.get("date"),
+            "declared_amount": inc.get("estimated_amount_eur", form.get("estimated_amount_eur")),
+            "eligible_amount": d.eligible_amount_eur, "plate": (form.get("vehicle") or {}).get("plate"),
+            "notes_count": len(_notes.get(entry["run_id"], [])),
             "created_at": entry["created_at"], "decision": d.decision, "route": d.route,
             "needs_human_review": d.needs_human_review, "fraud_score": d.fraud_score, "fraud_risk": d.fraud_risk,
             "confidence": d.confidence, "error_states": r.error_states, "latency_ms": r.latency_ms,
@@ -197,7 +209,39 @@ def _get(run_id: str) -> dict:
 # ----------------------------------------------------------------------------- routes
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "mode": "offline-deterministic", "runs_in_memory": len(_runs)}
+    return {"status": "ok", "runs_in_memory": len(_runs), "portfolio": _portfolio_state}
+
+
+def load_portfolio() -> int:
+    """Process the 60 fictional portfolio claims so the queue and dashboard have activity.
+
+    Each claim keeps its fictional reception date; a few carry an earlier handler action."""
+    index = PORTFOLIO_DIR / "index.json"
+    if not index.exists():
+        return 0
+    items = json.loads(index.read_text("utf-8"))
+    _portfolio_state.update(total=len(items), loaded=0, done=False)
+    for item in items:
+        folder = PORTFOLIO_DIR / item["folder"]
+        load = lambda f=folder: load_claim_folder(f)  # noqa: E731
+        entry = _store(_orch.run(load), source="portefeuille", dossier=_dossier(load), created_at=item["received_at"])
+        h = item.get("handled")
+        if h and entry["result"].decision.needs_human_review:
+            auto = entry["result"].decision
+            _reviews[entry["run_id"]] = [{"run_id": entry["run_id"], "claim_id": auto.claim_id,
+                                          "at": item["received_at"], "action": h["action"], "reviewer": h["reviewer"],
+                                          "comment": h["comment"], "automated_decision": auto.decision,
+                                          "automated_route": auto.route, "final_decision": auto.decision}]
+        _portfolio_state["loaded"] += 1
+    _portfolio_state["done"] = True
+    return len(items)
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    import os
+    if os.environ.get("VERICLAIM_PORTFOLIO", "on") != "off":
+        threading.Thread(target=load_portfolio, daemon=True).start()
 
 
 @app.get("/api/cases")
@@ -275,7 +319,7 @@ def get_run(run_id: str):
     entry = _get(run_id)
     dossier = entry.get("dossier") or {}
     return {**_summary(entry), "result": entry["result"].model_dump(mode="json"),
-            "reviews": _reviews.get(run_id, []),
+            "reviews": _reviews.get(run_id, []), "notes": _notes.get(run_id, []),
             "dossier": {"form": dossier.get("form"), "attachments": dossier.get("attachments", [])}}
 
 
@@ -359,6 +403,99 @@ def review(run_id: str, body: ReviewIn):
         with REVIEW_LOG.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
     return record
+
+
+class NoteIn(BaseModel):
+    author: str = Field(min_length=1, max_length=60)
+    text: str = Field(min_length=1, max_length=2000)
+    document: str | None = Field(default=None, max_length=120)
+
+
+@app.post("/api/claims/{run_id}/notes")
+def add_note(run_id: str, body: NoteIn):
+    """A claim handler's note on the claim or on one of its documents. Notes never change the decision."""
+    entry = _get(run_id)
+    if body.document and body.document not in (entry.get("dossier") or {}).get("files", {}):
+        raise ApiError(404, "unknown_file", f"Pièce inconnue : {body.document}")
+    record = {"id": uuid.uuid4().hex[:8], "run_id": run_id, "claim_id": entry["result"].claim_id,
+              "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "author": body.author,
+              "text": body.text.strip(), "document": body.document}
+    with _lock:
+        _notes.setdefault(run_id, []).append(record)
+        RESULTS_DIR.mkdir(exist_ok=True)
+        with NOTES_LOG.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return record
+
+
+EXPORT_FORMAT = "vericlaim-dossier/1"
+
+
+@app.get("/api/claims/{run_id}/export")
+def export_run(run_id: str):
+    """The whole case as one JSON file: decision, analysis, handler notes and actions, and the documents."""
+    import base64
+    entry = _get(run_id)
+    dossier = entry.get("dossier") or {}
+    payload = {"format": EXPORT_FORMAT, "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "source": entry["source"], "created_at": entry["created_at"],
+               "result": entry["result"].model_dump(mode="json"), "reviews": _reviews.get(run_id, []),
+               "notes": _notes.get(run_id, []),
+               "dossier": {"form": dossier.get("form"), "attachments": dossier.get("attachments", []),
+                           "files": {n: {"media_type": mt, "base64": base64.b64encode(b).decode()}
+                                     for n, (b, mt) in dossier.get("files", {}).items()}}}
+    name = SAFE_NAME.sub("_", entry["result"].claim_id)
+    return Response(json.dumps(payload, ensure_ascii=False), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="dossier-{name}.json"'})
+
+
+@app.post("/api/claims/import")
+async def import_run(file: UploadFile = File(...)):
+    """Reopen an exported case, with its notes and handler actions. The decision is not recomputed."""
+    import base64
+    data = await file.read(64 * 1024 * 1024 + 1)
+    try:
+        payload = json.loads(data)
+        if payload.get("format") != EXPORT_FORMAT:
+            raise ValueError("format")
+        result = PipelineResult.model_validate(payload["result"])
+        files = {n: (base64.b64decode(f["base64"]), f.get("media_type") or "application/octet-stream")
+                 for n, f in (payload.get("dossier", {}).get("files") or {}).items()}
+    except Exception:
+        raise ApiError(400, "invalid_export", "Ce fichier n'est pas un dossier exporté par VeriClaim")
+    dossier = {"form": payload["dossier"].get("form"), "attachments": payload["dossier"].get("attachments", []),
+               "files": files}
+    entry = _store(result, source="import", dossier=dossier, created_at=payload.get("created_at"))
+    rid = entry["run_id"]
+    with _lock:
+        _reviews[rid] = [{**r, "run_id": rid} for r in payload.get("reviews", [])]
+        _notes[rid] = [{**n, "run_id": rid} for n in payload.get("notes", [])]
+    return _summary(entry)
+
+
+@app.get("/api/dashboard")
+def dashboard():
+    """Activity figures over every claim processed in this session (portfolio included)."""
+    items = [_summary(e) for e in _runs.values()]
+    by = lambda key: dict(sorted(Counter(i[key] or "inconnu" for i in items).items(),  # noqa: E731
+                                 key=lambda kv: -kv[1]))
+    status = Counter("automatique" if not i["needs_human_review"] else
+                     ("à traiter" if i["review_status"] == "pending" else "traité") for i in items)
+    days: Counter = Counter(i["created_at"][:10] for i in items)
+    signals: Counter = Counter()
+    for e in _runs.values():
+        fr_ = e["result"].fraud_report
+        for s in (fr_.signals if fr_ else []):
+            signals[s.name] += 1
+    settled = sum(i["eligible_amount"] or 0 for i in items if i["route"] == "automatic")
+    pending = sum(i["declared_amount"] or 0 for i in items
+                  if i["needs_human_review"] and i["review_status"] == "pending")
+    return {"total": len(items), "routes": by("route"), "status": dict(status), "cities": by("city"),
+            "types": by("incident_type"), "per_day": dict(sorted(days.items())),
+            "signals": dict(signals.most_common(8)), "settled_amount": round(settled, 2),
+            "pending_amount": round(pending, 2),
+            "fraud_alerts": sum(1 for i in items if i["route"] == "fraud_review" and i["review_status"] == "pending"),
+            "portfolio": _portfolio_state}
 
 
 @app.get("/api/metrics")

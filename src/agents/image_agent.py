@@ -3,9 +3,10 @@
 Backends, chosen deterministically by file type and configuration:
   * vector (SVG) analyser: parses the drawing (damage overlays in red hues,
     titles/labels) - used for the synthetic starter images;
-  * raster (PNG/JPG): Pillow quality gate (decodable, size, not blank). No photo
-    damage model is shipped, so a readable photo is "not assessed" (low
-    confidence): the arbiter treats it as insufficient evidence (human review),
+  * raster (PNG/JPG): Pillow quality gate (decodable, size, not blank), then the local
+    YOLO damage and car-parts models (src/vision/damage.py) when they are installed.
+    Without them, or when no car is recognised, a readable photo is "not assessed"
+    (low confidence): the arbiter treats it as insufficient evidence (human review),
     never as damage.
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from src.evidence_store.store import EvidenceStoreManager, slug
 from src.utils import fr
 from src.models.claim import Attachment
 from src.utils.vocab import regions_in, severity_in
+from src.vision import damage as damage_models
 
 COMPONENT = "image_agent"
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
@@ -141,13 +143,18 @@ def _raster_quality(path) -> tuple[Image.Image, dict]:
 
 
 def analyse_raster(path) -> dict:
-    """Quality gate only. No damage model is shipped: a readable photo is reported as
-    'not assessed' (low confidence), which routes the claim to a human. A trained
-    damage model would plug in here and return regions / severity / confidence."""
+    """Quality gate, then the damage models if they are installed."""
     _, quality = _raster_quality(path)
+    if damage_models.available():
+        try:
+            res = damage_models.analyse(path)
+            return {**res, "quality": quality}
+        except Exception as exc:  # a model failure must not stop the claim
+            note = f"analyse automatique impossible : {str(exc)[:120]}"
+    else:
+        note = "modèles de reconnaissance des dommages non installés : dommages non évalués"
     return {"method": "raster-quality-only", "regions": [], "severity": "unknown",
-            "damage_visible": None, "confidence": 0.3, "assessed": False, "quality": quality,
-            "note": "aucun modèle de reconnaissance des dommages pour les photos : dommages non évalués"}
+            "damage_visible": None, "confidence": 0.3, "assessed": False, "quality": quality, "note": note}
 
 
 # ----------------------------------------------------------------------------- agent
@@ -170,8 +177,15 @@ def run_image_agent(images: list[Attachment], esm: EvidenceStoreManager) -> dict
         conf = res.pop("confidence")
         if res["assessed"]:
             where = fr.regions(res["regions"])
-            claim = (f"L'image « {att.name} » montre un dommage {fr.SEVERITY.get(res['severity'], res['severity'])} ({where})."
-                     if res["damage_visible"] else f"L'image « {att.name} » ne montre aucun dommage notable ({where}).")
+            if res["damage_visible"] and res.get("detections"):
+                seen = ", ".join(dict.fromkeys(f"{d['label']}" + (f" sur {d['part_label']}" if d["part_label"] else "")
+                                               for d in res["detections"][:3]))
+                claim = (f"L'image « {att.name} » montre un dommage {fr.SEVERITY.get(res['severity'], res['severity'])} "
+                         f"({where}) : {seen}.")
+            elif res["damage_visible"]:
+                claim = f"L'image « {att.name} » montre un dommage {fr.SEVERITY.get(res['severity'], res['severity'])} ({where})."
+            else:
+                claim = f"L'image « {att.name} » ne montre aucun dommage visible."
         else:
             claim = f"L'image « {att.name} » est lisible mais ses dommages n'ont pas pu être évalués automatiquement."
         ev = esm.add(COMPONENT, evidence_id=f"ev-image-{sid}", source_type="image",

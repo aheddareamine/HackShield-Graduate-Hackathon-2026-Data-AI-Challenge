@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04110",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-391314",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "79107-W-36",
+    "model": "Dacia Sandero"
+  },
+  "incident": {
+    "date": "2026-11-25",
+    "type": "collision",
+    "location": "avenue Allal El Fassi, Agadir",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue Allal El Fassi, Agadir. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-26T09:22:00Z",
+  "meta": {
+    "policyholder": "Hiba Berrada",
+    "city": "Agadir",
+    "garage": "Carrosserie Al Amal",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

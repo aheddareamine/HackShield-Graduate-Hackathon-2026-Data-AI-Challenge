@@ -20,3 +20,14 @@ def incident(t: str | None) -> str:
 
 def coverage(items) -> str:
     return ", ".join(COVERAGE.get(c, c) for c in items) or "aucune garantie"
+
+
+def dh(amount: float | None, sign: bool = False) -> str:
+    """Amount in dirhams for people to read: 1550 -> "1 550 DH", 1550.5 -> "1 550,50 DH"."""
+    if amount is None:
+        return "—"
+    whole = abs(amount - round(amount)) < 0.005
+    txt = f"{abs(amount):,.0f}" if whole else f"{abs(amount):,.2f}"
+    txt = txt.replace(",", " ").replace(".", ",")
+    prefix = ("+" if amount >= 0 else "-") if sign else ("-" if amount < 0 else "")
+    return f"{prefix}{txt} DH"

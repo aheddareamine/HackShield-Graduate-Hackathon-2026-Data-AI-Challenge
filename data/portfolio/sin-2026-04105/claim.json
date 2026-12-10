@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04105",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-341415",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "20887-W-26",
+    "model": "Fiat Tipo"
+  },
+  "incident": {
+    "date": "2026-12-05",
+    "type": "collision",
+    "location": "boulevard Zerktouni, Rabat",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Zerktouni, Rabat. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-12-08T17:14:00Z",
+  "meta": {
+    "policyholder": "Ayoub Ouazzani",
+    "city": "Rabat",
+    "garage": "Auto Service Anfa",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

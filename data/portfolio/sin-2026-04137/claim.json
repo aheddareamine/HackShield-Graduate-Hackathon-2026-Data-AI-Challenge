@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04137",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-411151",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "36817-D-29",
+    "model": "Toyota Yaris"
+  },
+  "incident": {
+    "date": "2026-11-19",
+    "type": "glass",
+    "location": "avenue des FAR, Tétouan",
+    "description": "Pare-brise fissuré par un projectile sur la avenue des FAR, Tétouan.",
+    "damaged_area": "pare-brise",
+    "estimated_amount_eur": 4080.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-22T14:07:00Z",
+  "meta": {
+    "policyholder": "Zineb Benjelloun",
+    "city": "Tétouan",
+    "garage": "Garage du Centre",
+    "channel": "agence",
+    "fictional": true
+  }
+}

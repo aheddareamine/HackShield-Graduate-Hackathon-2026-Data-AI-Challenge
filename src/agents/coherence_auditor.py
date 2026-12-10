@@ -11,6 +11,7 @@ from __future__ import annotations
 from configs.config import AUTO_DECISION_MIN_CONFIDENCE
 from src.models.decision import FraudReport
 from src.models.evidence import EvidenceStore
+from src.utils import fr
 
 KEY_KINDS = ("incident_date", "incident_type", "damage_assessment", "document_amount", "policy_coverage", "policy_period")
 
@@ -56,8 +57,8 @@ def audit(store: EvidenceStore, fraud: FraudReport) -> tuple[str, list[str]]:
     if req and ded and est:
         expected = float(est.attributes["amount_eur"]) - float(ded.attributes["deductible_eur"])
         if abs(float(req.attributes["amount_eur"]) - expected) > 1:
-            issues.append(f"[info] le remboursement demandé ({req.attributes['amount_eur']:.0f} EUR) ne correspond pas au devis "
-                          f"moins la franchise ({expected:.0f} EUR) ; seul ce dernier montant peut être retenu "
+            issues.append(f"[info] le remboursement demandé ({fr.dh(req.attributes['amount_eur'])}) ne correspond pas au devis "
+                          f"moins la franchise ({fr.dh(expected)}) ; seul ce dernier montant peut être retenu "
                           f"[{req.evidence_id}, {est.evidence_id}, {ded.evidence_id}]")
 
     amounts = store.by_kind("document_amount")

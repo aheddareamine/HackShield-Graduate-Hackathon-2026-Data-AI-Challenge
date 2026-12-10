@@ -8,7 +8,7 @@ flowchart TD
     B --> C[Classification<br/>extension + magic bytes]
     C --> O{{Deterministic orchestrator<br/>src/orchestrator.py}}
     O -->|parallel| F[Form agent + policy agent]
-    O -->|parallel| I[Image agent<br/>SVG analyser / photo quality gate]
+    O -->|parallel| I[Image agent<br/>SVG analyser / photo quality gate + YOLO11 damage models]
     O -->|parallel| P[PDF/text agent<br/>pypdf + FR/EN field rules]
     O -->|parallel| T[Transcript agent<br/>oral statement, text file]
     F --> E[(EvidenceStore<br/>Pydantic + JSON Schema)]
@@ -43,7 +43,7 @@ EvidenceStore.
 | PDF/text agent | deterministic | regex over FR/EN labels; every field carries a confidence |
 | Transcript agent | deterministic | date (French month names, dd/mm/yyyy) and damaged zone from the oral statement transcript |
 | Image agent, SVG | deterministic | geometry of red damage overlays + drawing labels |
-| Image agent, raster photos | deterministic | quality gate only (decodable, not blank, not tiny); no damage model is shipped, so a readable photo is "not assessed" and goes to a human |
+| Image agent, raster photos | probabilistic (optional) | quality gate (decodable, not blank, not tiny), then local YOLO11 models when installed (`src/vision/damage.py`). Without them, or when no car is recognised, a readable photo is "not assessed" and goes to a human |
 | Fraud aggregator | deterministic | hand-set weights (see below) |
 | Contract reasoner | deterministic | BM25 retrieval + explicit clause condition checks |
 | Arbiter | deterministic | decision table; its output still goes through the validator |
@@ -52,6 +52,37 @@ EvidenceStore.
 The whole system runs offline: no model API, no key, the same output on every run,
 and a cost of 0 EUR per claim. There is no probabilistic component, so every
 decision can be replayed and explained line by line.
+
+## Photo analysis (`src/vision/damage.py`)
+
+Optional, CPU only, no network at run time. `python scripts/download_models.py` fetches three
+weights into `models/` (git-ignored, checksums pinned in the script):
+
+| File | Role | Source and licence |
+|---|---|---|
+| `damage/yolo11m-cardd-ft.pt` | main damage detector: dent, scratch, crack, shattered glass, broken lamp, flat tyre | huggingface.co/shanexf/car-damage-yolo11m-ft, fine-tuned on CarDD with undamaged-car negatives; its card reports val mAP50 0.924 and a 4 % false-alarm rate on undamaged cars. No licence stated |
+| `damage/yolo11m-cardd.pt` | second opinion: a detection both models agree on (IoU ≥ 0.3) is marked confirmed | github.com/ReverendBayes/YOLO11m-Car-Damage-Detector, MIT |
+| `carparts/yolo11n-carparts-seg.pt` | segmentation of car parts (bumpers, bonnet, doors, lights, glass, wheels…) | huggingface.co/konst22/yolo11n-carparts-seg, trained on the Ultralytics carparts-seg dataset (AGPL-3.0). No licence stated |
+
+The inference library, Ultralytics, is AGPL-3.0. That is acceptable for a hackathon prototype; a
+production deployment would need an Ultralytics commercial licence or another detector.
+
+For each detection: the box is intersected with the car mask; it is dropped when it is physically
+implausible (a dent on glass, a lamp or a wheel; a scratch only on glass; shattered glass away from
+any glass; a broken lamp away from any light; a flat tyre away from a wheel). It is attributed to
+the part that covers most of it among the parts this damage type can be on, which gives the zone
+in the shared vocabulary (front / rear / side / glass). Severity is the share of that part covered,
+with per-type thresholds taken from the team's v7 prototype. Confidence is the best detection
+score, plus 0.1 when the second model confirms (capped at 0.95). A photo where the car covers at
+least 15 % of the frame and nothing is found counts as "no visible damage" (confidence 0.6, below
+the 0.70 automatic threshold); a photo with no recognisable car is "not assessed".
+
+Measured here: on the two real photos of `data/test-kit/kit-001` the models find two cracks on the
+front bumper and a dent on the bonnet, all confirmed by the second model, so the correct claim is
+settled automatically and the falsified one gains a photo-versus-estimate contradiction. On the
+held-out split the only raster photo is a drawing with no recognisable car, so its result does not
+change. Beyond that the models are not measured on this project's data; the handler sees every box
+on the photo and confirms it.
 
 ## How the arbiter is kept blind
 
@@ -188,17 +219,26 @@ without a witness, and its trigger words happened to match a dev case.
 | `GET /api/claims/{run_id}/files/{name}` | one attachment, served with a CSP that blocks scripts |
 | `POST /api/claims/{run_id}/tamper` | falsify the decision on purpose (invented citation, certainty wording, unsupported coverage) and return the validator's verdict; nothing is stored |
 | `POST /api/claims/{run_id}/review` | reviewer action: `approve`, `override` (comment required) or `request_documents` |
+| `POST /api/claims/{run_id}/notes` | a handler's note on the claim or on one document; notes never change the decision (appended to `results/notes.jsonl`) |
+| `GET /api/claims/{run_id}/export` | the whole case as one JSON file: result, notes, reviewer actions and the attachments (base64) |
+| `POST /api/claims/import` | reopen an exported case with its notes and actions; the decision is not recomputed |
+| `GET /api/dashboard` | activity figures over every processed claim (routes, statuses, cities, days, frequent signals, amounts in DH) |
 | `GET /api/metrics` | `results/metrics.json` |
 
 Reviewer actions are stored next to the automated decision (in memory and appended to
 `results/reviews.jsonl`), never in place of it, so the audit trail keeps both. Errors are JSON
 (`{"error": {"code", "message"}}`) and never expose a stack trace.
 
-The React UI (`frontend/`, Vite + TypeScript + Tailwind) is in French for claim handlers. It is
-built into `frontend/dist`, which FastAPI serves at `/`, so running it needs only Python. A claim
-page shows the incoming file, a table comparing what each document says (contradictions underlined
-in red, doubtful values highlighted), the problems found with the action to take, and the decision.
-Every citation opens the cited EvidenceStore item.
+The React UI (`frontend/`, Vite + TypeScript + Tailwind) is in French for claim handlers and avoids
+technical vocabulary: sources are named after the document they come from ("devis.pdf", "Clause C-01"),
+not by evidence id. It is built into `frontend/dist`, which FastAPI serves at `/`, so running it needs
+only Python. At start-up the API processes the 60 fictional claims of `data/portfolio/`
+(`scripts/build_portfolio.py`, fixed seed; demo data only, never used to set rules) so the dashboard
+and the claims list have activity; `VERICLAIM_PORTFOLIO=off` turns this off. Pages: dashboard, claims
+list (search, filters, import), claim page (summary with one action per problem, handler decision and
+notes, documents with a viewer that zooms, rotates and draws the detected damage, comparison table,
+justification, letter, history), printable case report, new claim, and a plain-language reliability
+page. Amounts are shown in dirhams; the schema keeps its `_eur` field names from the organisers' contract.
 
 All user-facing text (evidence claims, signal descriptions, explanations, letters) is in French;
 machine values (decision, route, evidence kinds, signal names, error states) stay in English so

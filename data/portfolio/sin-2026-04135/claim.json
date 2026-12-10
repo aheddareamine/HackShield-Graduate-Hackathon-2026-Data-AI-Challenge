@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04135",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-690499",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "54947-B-50",
+    "model": "Renault Clio"
+  },
+  "incident": {
+    "date": "2026-11-07",
+    "type": "glass",
+    "location": "avenue Hassan II, Rabat",
+    "description": "Pare-brise fissuré par un projectile sur la avenue Hassan II, Rabat.",
+    "damaged_area": "pare-brise",
+    "estimated_amount_eur": 4080.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-13T15:44:00Z",
+  "meta": {
+    "policyholder": "Nadia Sebti",
+    "city": "Rabat",
+    "garage": "Garage Ennour",
+    "channel": "agence",
+    "fictional": true
+  }
+}

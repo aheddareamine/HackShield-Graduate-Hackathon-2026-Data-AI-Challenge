@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04132",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-483831",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "92646-A-78",
+    "model": "Volkswagen Golf"
+  },
+  "incident": {
+    "date": "2026-11-09",
+    "type": "collision",
+    "location": "avenue Allal El Fassi, Fès",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue Allal El Fassi, Fès. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-11T16:08:00Z",
+  "meta": {
+    "policyholder": "Ilyas Naciri",
+    "city": "Fès",
+    "garage": "Auto Service Anfa",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

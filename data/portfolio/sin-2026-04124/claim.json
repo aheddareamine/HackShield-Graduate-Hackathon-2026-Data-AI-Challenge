@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04124",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-565477",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "76358-W-43",
+    "model": "Volkswagen Golf"
+  },
+  "incident": {
+    "date": "2026-11-06",
+    "type": "collision",
+    "location": "avenue Hassan II, Fès",
+    "description": "Accrochage latéral en stationnement, avenue Hassan II, Fès. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 6000.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-09T14:26:00Z",
+  "meta": {
+    "policyholder": "Kawtar Chraibi",
+    "city": "Fès",
+    "garage": "Garage Ennour",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

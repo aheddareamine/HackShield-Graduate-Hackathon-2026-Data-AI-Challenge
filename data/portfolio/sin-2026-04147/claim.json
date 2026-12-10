@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04147",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-384618",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "75246-A-15",
+    "model": "Skoda Octavia"
+  },
+  "incident": {
+    "date": "2026-11-03",
+    "type": "collision",
+    "location": "boulevard Ghandi, Meknès",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Ghandi, Meknès. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-07T17:51:00Z",
+  "meta": {
+    "policyholder": "Karim Bennani",
+    "city": "Meknès",
+    "garage": "Garage Atlas Auto",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

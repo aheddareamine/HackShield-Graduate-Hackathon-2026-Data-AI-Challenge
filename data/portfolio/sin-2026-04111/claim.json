@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04111",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-657234",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "38382-A-36",
+    "model": "Fiat Tipo"
+  },
+  "incident": {
+    "date": "2026-11-19",
+    "type": "collision",
+    "location": "avenue Allal El Fassi, Agadir",
+    "description": "Accrochage latéral en stationnement, avenue Allal El Fassi, Agadir. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 13200.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-22T11:06:00Z",
+  "meta": {
+    "policyholder": "Othmane Amrani",
+    "city": "Agadir",
+    "garage": "Auto Service Anfa",
+    "channel": "agence",
+    "fictional": true
+  }
+}

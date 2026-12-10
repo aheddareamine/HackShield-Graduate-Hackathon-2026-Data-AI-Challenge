@@ -1,0 +1,454 @@
+[
+  {
+    "claim_id": "SIN-2026-04101",
+    "folder": "sin-2026-04101",
+    "scenario": "zone_mismatch",
+    "received_at": "2026-11-10T09:45:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04102",
+    "folder": "sin-2026-04102",
+    "scenario": "zone_mismatch",
+    "received_at": "2026-11-06T17:44:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04103",
+    "folder": "sin-2026-04103",
+    "scenario": "clean",
+    "received_at": "2026-11-09T15:35:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04104",
+    "folder": "sin-2026-04104",
+    "scenario": "clean_minor",
+    "received_at": "2026-11-13T11:28:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "M. Tazi",
+      "comment": "Photo complémentaire demandée."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04105",
+    "folder": "sin-2026-04105",
+    "scenario": "plate_mismatch",
+    "received_at": "2026-12-08T17:14:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04106",
+    "folder": "sin-2026-04106",
+    "scenario": "clean",
+    "received_at": "2026-11-21T09:06:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04107",
+    "folder": "sin-2026-04107",
+    "scenario": "missing_quote",
+    "received_at": "2026-11-21T11:09:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04108",
+    "folder": "sin-2026-04108",
+    "scenario": "missing_photo",
+    "received_at": "2026-11-28T09:08:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04109",
+    "folder": "sin-2026-04109",
+    "scenario": "missing_quote",
+    "received_at": "2026-11-16T13:29:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "K. Alaoui",
+      "comment": "Devis demandé à l'assuré par téléphone."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04110",
+    "folder": "sin-2026-04110",
+    "scenario": "clean",
+    "received_at": "2026-11-26T09:22:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04111",
+    "folder": "sin-2026-04111",
+    "scenario": "inflated",
+    "received_at": "2026-11-22T11:06:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04112",
+    "folder": "sin-2026-04112",
+    "scenario": "clean_minor",
+    "received_at": "2026-11-30T15:00:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04113",
+    "folder": "sin-2026-04113",
+    "scenario": "clean",
+    "received_at": "2026-11-11T16:27:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04114",
+    "folder": "sin-2026-04114",
+    "scenario": "clean",
+    "received_at": "2026-11-19T17:21:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04115",
+    "folder": "sin-2026-04115",
+    "scenario": "plate_mismatch",
+    "received_at": "2026-11-18T15:24:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04116",
+    "folder": "sin-2026-04116",
+    "scenario": "clean",
+    "received_at": "2026-12-01T14:08:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04117",
+    "folder": "sin-2026-04117",
+    "scenario": "clean",
+    "received_at": "2026-12-10T14:50:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04118",
+    "folder": "sin-2026-04118",
+    "scenario": "inflated",
+    "received_at": "2026-11-10T16:57:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04119",
+    "folder": "sin-2026-04119",
+    "scenario": "clean",
+    "received_at": "2026-11-06T13:36:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04120",
+    "folder": "sin-2026-04120",
+    "scenario": "clean",
+    "received_at": "2026-11-16T12:10:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04121",
+    "folder": "sin-2026-04121",
+    "scenario": "clean",
+    "received_at": "2026-11-18T09:56:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04122",
+    "folder": "sin-2026-04122",
+    "scenario": "clean",
+    "received_at": "2026-11-25T15:16:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04123",
+    "folder": "sin-2026-04123",
+    "scenario": "theft",
+    "received_at": "2026-11-11T16:49:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04124",
+    "folder": "sin-2026-04124",
+    "scenario": "clean",
+    "received_at": "2026-11-09T14:26:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04125",
+    "folder": "sin-2026-04125",
+    "scenario": "clean",
+    "received_at": "2026-12-03T12:21:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04126",
+    "folder": "sin-2026-04126",
+    "scenario": "clean_minor",
+    "received_at": "2026-11-19T17:33:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04127",
+    "folder": "sin-2026-04127",
+    "scenario": "clean",
+    "received_at": "2026-11-19T12:40:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04128",
+    "folder": "sin-2026-04128",
+    "scenario": "quote_before",
+    "received_at": "2026-11-28T12:38:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04129",
+    "folder": "sin-2026-04129",
+    "scenario": "clean",
+    "received_at": "2026-12-09T14:21:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04130",
+    "folder": "sin-2026-04130",
+    "scenario": "clean",
+    "received_at": "2026-12-09T15:19:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04131",
+    "folder": "sin-2026-04131",
+    "scenario": "clean",
+    "received_at": "2026-12-05T11:04:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04132",
+    "folder": "sin-2026-04132",
+    "scenario": "clean",
+    "received_at": "2026-11-11T16:08:00Z",
+    "handled": {
+      "action": "approve",
+      "reviewer": "S. Bennani",
+      "comment": "Pièces vérifiées."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04133",
+    "folder": "sin-2026-04133",
+    "scenario": "corrupted_photo",
+    "received_at": "2026-12-01T11:33:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04134",
+    "folder": "sin-2026-04134",
+    "scenario": "quote_before",
+    "received_at": "2026-11-07T10:29:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04135",
+    "folder": "sin-2026-04135",
+    "scenario": "glass",
+    "received_at": "2026-11-13T15:44:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04136",
+    "folder": "sin-2026-04136",
+    "scenario": "inflated",
+    "received_at": "2026-11-07T11:13:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04137",
+    "folder": "sin-2026-04137",
+    "scenario": "glass",
+    "received_at": "2026-11-22T14:07:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04138",
+    "folder": "sin-2026-04138",
+    "scenario": "clean",
+    "received_at": "2026-11-23T09:38:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04139",
+    "folder": "sin-2026-04139",
+    "scenario": "out_of_period",
+    "received_at": "2026-11-28T14:53:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04140",
+    "folder": "sin-2026-04140",
+    "scenario": "clean",
+    "received_at": "2026-11-08T12:32:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04141",
+    "folder": "sin-2026-04141",
+    "scenario": "plate_mismatch",
+    "received_at": "2026-11-07T09:23:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04142",
+    "folder": "sin-2026-04142",
+    "scenario": "clean",
+    "received_at": "2026-11-13T16:25:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04143",
+    "folder": "sin-2026-04143",
+    "scenario": "clean",
+    "received_at": "2026-11-17T09:36:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04144",
+    "folder": "sin-2026-04144",
+    "scenario": "clean_minor",
+    "received_at": "2026-11-30T13:16:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "M. Tazi",
+      "comment": "Photo complémentaire demandée."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04145",
+    "folder": "sin-2026-04145",
+    "scenario": "missing_quote",
+    "received_at": "2026-11-14T16:21:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "M. Tazi",
+      "comment": "Devis demandé à l'assuré par téléphone."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04146",
+    "folder": "sin-2026-04146",
+    "scenario": "clean_minor",
+    "received_at": "2026-11-07T17:56:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "S. Bennani",
+      "comment": "Photo complémentaire demandée."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04147",
+    "folder": "sin-2026-04147",
+    "scenario": "quote_before",
+    "received_at": "2026-11-07T17:51:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04148",
+    "folder": "sin-2026-04148",
+    "scenario": "zone_mismatch",
+    "received_at": "2026-11-29T13:54:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04149",
+    "folder": "sin-2026-04149",
+    "scenario": "missing_quote",
+    "received_at": "2026-11-30T11:05:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "K. Alaoui",
+      "comment": "Devis demandé à l'assuré par téléphone."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04150",
+    "folder": "sin-2026-04150",
+    "scenario": "clean_minor",
+    "received_at": "2026-12-02T11:04:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04151",
+    "folder": "sin-2026-04151",
+    "scenario": "missing_quote",
+    "received_at": "2026-11-07T14:42:00Z",
+    "handled": {
+      "action": "request_documents",
+      "reviewer": "K. Alaoui",
+      "comment": "Devis demandé à l'assuré par téléphone."
+    }
+  },
+  {
+    "claim_id": "SIN-2026-04152",
+    "folder": "sin-2026-04152",
+    "scenario": "missing_photo",
+    "received_at": "2026-11-19T16:06:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04153",
+    "folder": "sin-2026-04153",
+    "scenario": "missing_photo",
+    "received_at": "2026-12-10T09:52:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04154",
+    "folder": "sin-2026-04154",
+    "scenario": "clean",
+    "received_at": "2026-11-22T14:27:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04155",
+    "folder": "sin-2026-04155",
+    "scenario": "clean",
+    "received_at": "2026-11-14T13:16:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04156",
+    "folder": "sin-2026-04156",
+    "scenario": "inflated",
+    "received_at": "2026-12-07T11:41:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04157",
+    "folder": "sin-2026-04157",
+    "scenario": "late",
+    "received_at": "2026-12-06T15:41:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04158",
+    "folder": "sin-2026-04158",
+    "scenario": "missing_quote",
+    "received_at": "2026-11-21T17:02:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04159",
+    "folder": "sin-2026-04159",
+    "scenario": "clean",
+    "received_at": "2026-11-23T09:41:00Z",
+    "handled": null
+  },
+  {
+    "claim_id": "SIN-2026-04160",
+    "folder": "sin-2026-04160",
+    "scenario": "clean",
+    "received_at": "2026-11-14T10:29:00Z",
+    "handled": null
+  }
+]

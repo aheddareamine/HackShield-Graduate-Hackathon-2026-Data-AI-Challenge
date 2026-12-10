@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04102",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-774775",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "40005-A-59",
+    "model": "Kia Picanto"
+  },
+  "incident": {
+    "date": "2026-11-01",
+    "type": "collision",
+    "location": "avenue des FAR, Tétouan",
+    "description": "Accrochage latéral en stationnement, avenue des FAR, Tétouan. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-06T17:44:00Z",
+  "meta": {
+    "policyholder": "Hiba Alaoui",
+    "city": "Tétouan",
+    "garage": "Garage Oasis",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

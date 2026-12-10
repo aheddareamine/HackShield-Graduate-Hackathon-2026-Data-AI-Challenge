@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04160",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-458106",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "57405-A-53",
+    "model": "Kia Picanto"
+  },
+  "incident": {
+    "date": "2026-11-08",
+    "type": "collision",
+    "location": "avenue Mohammed V, Meknès",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue Mohammed V, Meknès. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-14T10:29:00Z",
+  "meta": {
+    "policyholder": "Anas Chraibi",
+    "city": "Meknès",
+    "garage": "Carrosserie Moderne",
+    "channel": "agence",
+    "fictional": true
+  }
+}

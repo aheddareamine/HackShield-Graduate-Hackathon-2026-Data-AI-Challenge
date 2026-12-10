@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04122",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-276683",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "49668-B-69",
+    "model": "Toyota Yaris"
+  },
+  "incident": {
+    "date": "2026-11-24",
+    "type": "collision",
+    "location": "boulevard Zerktouni, Kénitra",
+    "description": "Accrochage latéral en stationnement, boulevard Zerktouni, Kénitra. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 6000.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-25T15:16:00Z",
+  "meta": {
+    "policyholder": "Laila El Idrissi",
+    "city": "Kénitra",
+    "garage": "Garage du Centre",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

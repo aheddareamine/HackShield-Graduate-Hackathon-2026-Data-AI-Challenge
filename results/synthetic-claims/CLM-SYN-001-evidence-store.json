@@ -21,7 +21,7 @@
       "evidence_id": "ev-form-estimated-amount",
       "source_type": "form",
       "source_ref": "claims.json#CLM-SYN-001#/estimated_amount_eur",
-      "claim": "L'assuré estime le préjudice à 1850 EUR.",
+      "claim": "L'assuré estime le préjudice à 1 850 DH.",
       "confidence": 1.0,
       "attributes": {
         "kind": "estimated_amount",
@@ -81,7 +81,7 @@
       "evidence_id": "ev-pdf-repair-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#total",
-      "claim": "Le document « repair-estimate.txt » indique un total de 1850.00 EUR.",
+      "claim": "Le document « repair-estimate.txt » indique un total de 1 850 DH.",
       "confidence": 0.97,
       "attributes": {
         "kind": "document_amount",
@@ -162,7 +162,7 @@
       "evidence_id": "ev-policy-deductible",
       "source_type": "contract",
       "source_ref": "policy:POL-SYN-AUTO-001#deductible",
-      "claim": "La franchise du contrat est de 300 EUR.",
+      "claim": "La franchise du contrat est de 300 DH.",
       "confidence": 1.0,
       "attributes": {
         "kind": "policy_deductible",

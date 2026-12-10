@@ -67,10 +67,11 @@ values for the committed run.
 
 ## What is not measured (limits)
 
-* Real photos. The image agent reads SVG structure and labels, which real
-  photos do not have. Raster photos are only quality-checked and always go to
-  a human. A damage model trained on VehiDE would plug into
-  `src/agents/image_agent.py::analyse_raster`; none is shipped.
+* Real photos. With the optional YOLO11 models installed, real photos are analysed
+  (see `docs/architecture.md`, photo analysis). The models were checked on the two real
+  photos of the demonstration kit only; their accuracy on this project's data is not
+  measured, and the held-out split has no real car photo. Without the models, raster
+  photos are only quality-checked and go to a human. The test suite passes in both modes.
 * Scanned documents. There is no OCR: a scanned PDF is detected as `low_quality`
   and sent to a human, and a scanned image declared as an accident report or
   registration document is shown to the reviewer without being read.

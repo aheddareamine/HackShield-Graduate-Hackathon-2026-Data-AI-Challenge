@@ -1,0 +1,39 @@
+{
+  "claim_id": "SIN-2026-04149",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-669426",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "45807-H-50",
+    "model": "Kia Picanto"
+  },
+  "incident": {
+    "date": "2026-11-29",
+    "type": "collision",
+    "location": "avenue Mohammed V, Tanger",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue Mohammed V, Tanger. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    }
+  ],
+  "declared_at": "2026-11-30T11:05:00Z",
+  "meta": {
+    "policyholder": "Ayoub Amrani",
+    "city": "Tanger",
+    "garage": "Carrosserie Moderne",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

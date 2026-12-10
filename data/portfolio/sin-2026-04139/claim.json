@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04139",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-314040",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "38537-A-50",
+    "model": "Hyundai Accent"
+  },
+  "incident": {
+    "date": "2025-12-10",
+    "type": "collision",
+    "location": "boulevard Zerktouni, Kénitra",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Zerktouni, Kénitra. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-28T14:53:00Z",
+  "meta": {
+    "policyholder": "Imane Chraibi",
+    "city": "Kénitra",
+    "garage": "Carrosserie Al Amal",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

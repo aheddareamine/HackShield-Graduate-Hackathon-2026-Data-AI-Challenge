@@ -47,7 +47,7 @@
       ]
     },
     {
-      "text": "Montant indemnisable = devis 1850.00 EUR - franchise 300.00 EUR = 1550.00 EUR.",
+      "text": "Montant indemnisable = devis 1 850 DH - franchise 300 DH = 1 550 DH.",
       "evidence_ids": [
         "ev-pdf-repair-estimate-amount",
         "ev-policy-deductible",
@@ -61,7 +61,7 @@
   "confidence": 0.9,
   "review_reasons": [],
   "error_states": [],
-  "explanation": "Collision couverte (C-01). Montant indemnisable de 1550.00 EUR après déduction de la franchise de 300 EUR (C-05).",
+  "explanation": "Collision couverte (C-01). Montant indemnisable de 1 550 DH après déduction de la franchise de 300 DH (C-05).",
   "arbiter": "rules-v1",
   "disclaimer": null
 }

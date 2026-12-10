@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04144",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-620771",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "39920-B-66",
+    "model": "Peugeot 208"
+  },
+  "incident": {
+    "date": "2026-11-25",
+    "type": "collision",
+    "location": "boulevard Abdelmoumen, Casablanca",
+    "description": "Accrochage latéral en stationnement, boulevard Abdelmoumen, Casablanca. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 3840.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-30T13:16:00Z",
+  "meta": {
+    "policyholder": "Ghita Tazi",
+    "city": "Casablanca",
+    "garage": "Garage Oasis",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

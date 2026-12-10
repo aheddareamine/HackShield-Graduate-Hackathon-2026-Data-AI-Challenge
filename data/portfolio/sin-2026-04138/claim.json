@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04138",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-584997",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "19311-H-10",
+    "model": "Kia Picanto"
+  },
+  "incident": {
+    "date": "2026-11-21",
+    "type": "collision",
+    "location": "avenue des FAR, Casablanca",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue des FAR, Casablanca. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-23T09:38:00Z",
+  "meta": {
+    "policyholder": "Anas Benjelloun",
+    "city": "Casablanca",
+    "garage": "Carrosserie Al Amal",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

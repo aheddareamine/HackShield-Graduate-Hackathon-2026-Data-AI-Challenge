@@ -1,0 +1,39 @@
+{
+  "claim_id": "SIN-2026-04109",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-635932",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "61114-D-55",
+    "model": "Renault Clio"
+  },
+  "incident": {
+    "date": "2026-11-14",
+    "type": "collision",
+    "location": "boulevard Anfa, Kénitra",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Anfa, Kénitra. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    }
+  ],
+  "declared_at": "2026-11-16T13:29:00Z",
+  "meta": {
+    "policyholder": "Kawtar Kettani",
+    "city": "Kénitra",
+    "garage": "Atelier Saiss Auto",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

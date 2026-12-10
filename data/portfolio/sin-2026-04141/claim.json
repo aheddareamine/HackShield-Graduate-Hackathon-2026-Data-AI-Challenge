@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04141",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-503158",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "24920-B-24",
+    "model": "Renault Clio"
+  },
+  "incident": {
+    "date": "2026-11-05",
+    "type": "collision",
+    "location": "avenue Hassan II, Rabat",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, avenue Hassan II, Rabat. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-07T09:23:00Z",
+  "meta": {
+    "policyholder": "Laila Amrani",
+    "city": "Rabat",
+    "garage": "Garage du Centre",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04125",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-481203",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "96093-B-56",
+    "model": "Skoda Octavia"
+  },
+  "incident": {
+    "date": "2026-11-30",
+    "type": "collision",
+    "location": "boulevard Anfa, Tanger",
+    "description": "Percuté par l'arrière à l'arrêt, boulevard Anfa, Tanger. Pare-chocs arrière et hayon abîmés.",
+    "damaged_area": "pare-chocs arriere, hayon",
+    "estimated_amount_eur": 8160.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_rear.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-12-03T12:21:00Z",
+  "meta": {
+    "policyholder": "Ayoub Sebti",
+    "city": "Tanger",
+    "garage": "Carrosserie Moderne",
+    "channel": "application mobile",
+    "fictional": true
+  }
+}

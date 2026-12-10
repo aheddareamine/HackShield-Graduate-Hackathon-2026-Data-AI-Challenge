@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04143",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-675394",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "90370-B-51",
+    "model": "Peugeot 208"
+  },
+  "incident": {
+    "date": "2026-11-16",
+    "type": "collision",
+    "location": "route de Rabat, Casablanca",
+    "description": "Accrochage latéral en stationnement, route de Rabat, Casablanca. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 6000.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-17T09:36:00Z",
+  "meta": {
+    "policyholder": "Ayoub El Idrissi",
+    "city": "Casablanca",
+    "garage": "Garage Atlas Auto",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}

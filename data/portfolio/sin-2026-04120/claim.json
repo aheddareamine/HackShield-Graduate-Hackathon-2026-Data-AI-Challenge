@@ -1,0 +1,43 @@
+{
+  "claim_id": "SIN-2026-04120",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-894435",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1000,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "76684-A-11",
+    "model": "Renault Clio"
+  },
+  "incident": {
+    "date": "2026-11-11",
+    "type": "collision",
+    "location": "avenue des FAR, Meknès",
+    "description": "Accrochage latéral en stationnement, avenue des FAR, Meknès. Portière avant gauche enfoncée.",
+    "damaged_area": "porte avant gauche",
+    "estimated_amount_eur": 6000.0
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo_side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-16T12:10:00Z",
+  "meta": {
+    "policyholder": "Meryem Fassi",
+    "city": "Meknès",
+    "garage": "Garage du Centre",
+    "channel": "courtier",
+    "fictional": true
+  }
+}

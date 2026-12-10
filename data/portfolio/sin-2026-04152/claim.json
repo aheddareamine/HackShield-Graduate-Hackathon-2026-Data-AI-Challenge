@@ -1,0 +1,39 @@
+{
+  "claim_id": "SIN-2026-04152",
+  "domain": "auto",
+  "policy": {
+    "policy_id": "POL-AUTO-398597",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 1500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "vehicle": {
+    "plate": "33727-A-63",
+    "model": "Skoda Octavia"
+  },
+  "incident": {
+    "date": "2026-11-16",
+    "type": "collision",
+    "location": "boulevard Ghandi, Marrakech",
+    "description": "Choc avant en heurtant le véhicule qui me précédait au feu, boulevard Ghandi, Marrakech. Pare-chocs avant enfoncé.",
+    "damaged_area": "pare-chocs avant, calandre",
+    "estimated_amount_eur": 5880.0
+  },
+  "attachments": [
+    {
+      "type": "pdf",
+      "path": "devis.pdf"
+    }
+  ],
+  "declared_at": "2026-11-19T16:06:00Z",
+  "meta": {
+    "policyholder": "Laila Alaoui",
+    "city": "Marrakech",
+    "garage": "Carrosserie Moderne",
+    "channel": "centre d'appels",
+    "fictional": true
+  }
+}
