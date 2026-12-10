@@ -1,0 +1,57 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "route": "human_review",
+  "needs_human_review": true,
+  "fraud_score": 0.17,
+  "fraud_risk": "unknown",
+  "fraud_signals": [
+    "[weak] declared_area_undamaged_in_photo : la ou les photos de la zone déclarée (avant) ne montrent aucun dommage notable (poids=0.20, confiance=0.85, preuves=[ev-form-description, ev-image-damage-front-bumper])"
+  ],
+  "eligible_amount_eur": null,
+  "deductible_eur": 500.0,
+  "citations": [
+    "ev-completeness-missing-repair-estimate",
+    "C-03",
+    "ev-contract-c-03",
+    "ev-form-incident-type"
+  ],
+  "statements": [
+    {
+      "text": "Le dossier est incomplet : Pièce requise manquante pour un sinistre « collision » : un devis de réparation lisible avec un montant total.",
+      "evidence_ids": [
+        "ev-completeness-missing-repair-estimate"
+      ],
+      "clause_ids": [
+        "C-03"
+      ]
+    },
+    {
+      "text": "Clause C-03 : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "evidence_ids": [
+        "ev-contract-c-03",
+        "ev-completeness-missing-repair-estimate"
+      ],
+      "clause_ids": [
+        "C-03"
+      ]
+    },
+    {
+      "text": "Score de risque de fraude 0.17 (inconnu). Le score de fraude est un indicateur de risque qui oriente le dossier vers un humain ; il ne constitue pas une preuve de fraude (C-04).",
+      "evidence_ids": [
+        "ev-form-incident-type"
+      ],
+      "clause_ids": []
+    }
+  ],
+  "confidence": 0.5,
+  "review_reasons": [
+    "Pièce requise manquante pour un sinistre « collision » : un devis de réparation lisible avec un montant total."
+  ],
+  "error_states": [
+    "needs_human_review"
+  ],
+  "explanation": "Revue humaine requise : des pièces sont manquantes ou inutilisables. Aucune conclusion n'est tirée de l'absence de ces pièces (C-03).",
+  "arbiter": "rules-v1",
+  "disclaimer": "Le score de fraude est un indicateur de risque qui oriente le dossier vers un humain ; il ne constitue pas une preuve de fraude (C-04)."
+}

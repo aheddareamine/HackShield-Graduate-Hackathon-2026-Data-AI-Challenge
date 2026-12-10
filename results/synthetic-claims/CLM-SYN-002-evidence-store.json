@@ -1,0 +1,259 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002#/incident/description",
+      "claim": "L'assuré décrit le sinistre ainsi : « Front impact at low speed. »",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "description",
+        "text": "Front impact at low speed.",
+        "regions": [
+          "front"
+        ],
+        "declared_severity": null
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002#/estimated_amount_eur",
+      "claim": "L'assuré estime le préjudice à 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "estimated_amount",
+        "amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002#/incident/date",
+      "claim": "La date du sinistre déclarée est le 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "incident_date",
+        "incident_date": "2026-11-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-002#/incident/type",
+      "claim": "Le type de sinistre est « collision » (déclaré).",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "incident_type",
+        "incident_type": "collision",
+        "inferred": false,
+        "required_coverage": "collision_damage"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-front-bumper",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg#svg-structure",
+      "claim": "L'image « damage-front-bumper.svg » ne montre aucun dommage notable (avant).",
+      "confidence": 0.85,
+      "attributes": {
+        "kind": "damage_assessment",
+        "file": "damage-front-bumper.svg",
+        "method": "svg-structure",
+        "regions": [
+          "front"
+        ],
+        "severity": "none",
+        "damage_visible": false,
+        "damage_area_ratio": null,
+        "labels": [
+          "Vue avant synthetique sans dommage notable",
+          "Vehicule vu de face avec un pare-chocs intact.",
+          "DONNEE SYNTHETIQUE - VUE AVANT",
+          "Pare-chocs avant : aucun dommage notable"
+        ],
+        "assessed": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-002#coverage",
+      "claim": "Le contrat POL-SYN-AUTO-002 couvre : dommages collision, vol, bris de glace ; le sinistre déclaré relève de « dommages collision » : couvert.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "policy_coverage",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "required_coverage": "collision_damage",
+        "incident_type_covered": true,
+        "product": "auto-premium"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-002#deductible",
+      "claim": "La franchise du contrat est de 500 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "policy_deductible",
+        "deductible_eur": 500.0
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-002#effective_dates",
+      "claim": "Le contrat POL-SYN-AUTO-002 est en vigueur du 2026-01-01 au 2026-12-31 ; sinistre dans la période : oui.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "policy_period",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "incident_in_period": true,
+        "days_since_policy_start": 323
+      }
+    },
+    {
+      "evidence_id": "ev-completeness-missing-repair-estimate",
+      "source_type": "form",
+      "source_ref": "claim file",
+      "claim": "Pièce requise manquante pour un sinistre « collision » : un devis de réparation lisible avec un montant total.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "missing_evidence",
+        "requirement": "repair_estimate",
+        "incident_type": "collision"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "retrieval_score": 2.117,
+        "retrieved_by": [
+          "trigger"
+        ],
+        "applies": true,
+        "exclusion": false,
+        "conditions": {
+          "incident_is_collision": true,
+          "policy_covers_collision": true,
+          "incident_within_policy_period": true,
+          "damage_consistent_with_event": "evaluated by the coherence auditor (see consistency section)"
+        },
+        "supporting_evidence_ids": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-form-incident-date"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement): The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "retrieval_score": 9.781,
+        "retrieved_by": [
+          "bm25",
+          "trigger"
+        ],
+        "applies": true,
+        "exclusion": false,
+        "conditions": {
+          "evidence_gaps": [
+            "repair_estimate"
+          ]
+        },
+        "supporting_evidence_ids": [
+          "ev-completeness-missing-repair-estimate"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review): Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "retrieval_score": 9.956,
+        "retrieved_by": [
+          "bm25"
+        ],
+        "applies": false,
+        "exclusion": false,
+        "conditions": {
+          "material_contradictions": [],
+          "fraud_score_over_review_threshold": false
+        },
+        "supporting_evidence_ids": []
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "retrieval_score": 5.756,
+        "retrieved_by": [
+          "bm25",
+          "trigger"
+        ],
+        "applies": true,
+        "exclusion": false,
+        "conditions": {
+          "deductible_eur": 500.0,
+          "only_if_claim_accepted": true
+        },
+        "supporting_evidence_ids": [
+          "ev-policy-deductible"
+        ]
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.17,
+    "signals": [
+      "[weak] declared_area_undamaged_in_photo : la ou les photos de la zone déclarée (avant) ne montrent aucun dommage notable (poids=0.20, confiance=0.85, preuves=[ev-form-description, ev-image-damage-front-bumper])"
+    ]
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "[minor] declared_area_undamaged_in_photo: la ou les photos de la zone déclarée (avant) ne montrent aucun dommage notable [ev-form-description, ev-image-damage-front-bumper]",
+      "[minor] pièce manquante : Pièce requise manquante pour un sinistre « collision » : un devis de réparation lisible avec un montant total. [ev-completeness-missing-repair-estimate]"
+    ]
+  }
+}

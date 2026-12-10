@@ -1,0 +1,17 @@
+PROJET DE LETTRE - généré automatiquement, à relire avant envoi
+Objet : votre déclaration de sinistre CLM-SYN-002
+
+Madame, Monsieur,
+
+Nous avons bien reçu votre déclaration. Votre dossier a été transmis à un gestionnaire pour examen.
+Afin de poursuivre l'instruction, merci de nous transmettre ou de nous renvoyer :
+  - Pièce requise manquante pour un sinistre « collision » : un devis de réparation lisible avec un montant total.
+
+Références contractuelles :
+  - Clause C-03 (Evidence requirement) : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.
+
+Références du dossier (preuves) : ev-completeness-missing-repair-estimate, ev-contract-c-03, ev-form-incident-type
+
+Nous restons a votre disposition pour toute question.
+Veuillez agréer, Madame, Monsieur, nos salutations distinguées.
+Le service sinistres

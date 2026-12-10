@@ -268,6 +268,34 @@ def write_report(metrics: dict, path: Path) -> None:
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+def write_synthetic_results(dev, out: Path) -> None:
+    """Committed test results for the 4 mandatory synthetic claims: one decision, EvidenceStore,
+    trace and letter per case, plus a summary table (expected vs obtained)."""
+    out.mkdir(parents=True, exist_ok=True)
+    L = ["# Résultats des 4 dossiers synthétiques obligatoires", "",
+         "Généré par `python -m src.evaluate`. Attendu : `data/synthetic-dataset/expected-results.json`.", "",
+         "| Dossier | Décision attendue | Décision obtenue | Route attendue | Route obtenue | Risque fraude attendu "
+         "| Score / risque obtenu | Clauses requises | Clauses citées | Montant | OK |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for lab, r in dev:
+        d, cid = r.decision, lab["claim_id"]
+        cited = [c for c in d.citations if not c.startswith("ev-")]
+        ok = (d.decision == lab["coverage_decision"] and d.route == lab["route"]
+              and set(lab["required_citations"]) <= set(cited))
+        L.append(f"| {cid} | {lab['coverage_decision']} | {d.decision} | {lab['route']} | {d.route} | {lab['fraud_risk']} "
+                 f"| {d.fraud_score:.2f} / {d.fraud_risk} | {', '.join(lab['required_citations'])} | {', '.join(cited)} "
+                 f"| {f'{d.eligible_amount_eur:.2f} EUR' if d.eligible_amount_eur is not None else '—'} | {'oui' if ok else 'NON'} |")
+        (out / f"{cid}-decision.json").write_text(d.model_dump_json(indent=2), encoding="utf-8")
+        (out / f"{cid}-evidence-store.json").write_text(json.dumps(r.evidence_store, indent=2, ensure_ascii=False), encoding="utf-8")
+        (out / f"{cid}-trace.json").write_text(json.dumps([t.model_dump(mode="json") for t in r.trace], indent=2,
+                                                          ensure_ascii=False), encoding="utf-8")
+        (out / f"{cid}-letter.txt").write_text(r.letter, encoding="utf-8")
+    L += ["", "Pour chaque dossier : `*-decision.json` (décision, citations, explication), `*-evidence-store.json` "
+          "(conforme à `contracts/evidence-store.schema.json`), `*-trace.json` (étapes et durées), `*-letter.txt` "
+          "(projet de lettre)."]
+    (out / "README.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     orch = Orchestrator()
     dev, test, pert = run_dev(orch), run_test(orch), run_perturbations(orch)
@@ -280,6 +308,7 @@ def main() -> int:
     ex = next(r for lab, r in dev if lab["claim_id"] == "CLM-SYN-001")
     (RESULTS_DIR / "example-decision.json").write_text(ex.decision.model_dump_json(indent=2), encoding="utf-8")
     (RESULTS_DIR / "example-evidence-store.json").write_text(json.dumps(ex.evidence_store, indent=2), encoding="utf-8")
+    write_synthetic_results(dev, RESULTS_DIR / "synthetic-claims")
     for split in ("dev", "test", "perturbation"):
         s = metrics[split]
         print(f"{split:13s} n={s['n_cases']:2d} joint_acc={s['joint_accuracy']:.0%} "

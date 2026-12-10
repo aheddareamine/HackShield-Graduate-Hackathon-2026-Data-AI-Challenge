@@ -1,0 +1,13 @@
+PROJET DE LETTRE - généré automatiquement, à relire avant envoi
+Objet : votre déclaration de sinistre CLM-SYN-003
+
+Madame, Monsieur,
+
+Nous avons bien reçu votre déclaration. Certaines informations du dossier nécessitent une vérification complémentaire par un gestionnaire avant qu'une décision puisse être prise.
+Un gestionnaire pourra vous contacter afin d'obtenir des précisions. Cette étape est habituelle et ne préjuge pas de la décision finale.
+
+Références du dossier (preuves) : ev-contract-c-04, ev-form-estimated-amount, ev-form-incident-date, ev-pdf-repair-estimate-amount, ev-pdf-repair-estimate-date, ev-contract-c-01, ev-form-description, ev-form-incident-type
+
+Nous restons a votre disposition pour toute question.
+Veuillez agréer, Madame, Monsieur, nos salutations distinguées.
+Le service sinistres

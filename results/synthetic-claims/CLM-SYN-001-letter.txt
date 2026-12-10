@@ -1,0 +1,17 @@
+PROJET DE LETTRE - généré automatiquement, à relire avant envoi
+Objet : votre déclaration de sinistre CLM-SYN-001
+
+Madame, Monsieur,
+
+Nous avons bien reçu votre déclaration et les pièces jointes. Après analyse, votre sinistre est pris en charge au titre de la garantie dommages collision.
+Le montant indemnisable s'élève à 1550.00 EUR, apres deduction de la franchise contractuelle de 300.00 EUR.
+
+Références contractuelles :
+  - Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.
+  - Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.
+
+Références du dossier (preuves) : ev-form-incident-date, ev-form-incident-type, ev-policy-period, ev-policy-coverage, ev-contract-c-01, ev-image-damage-left-side, ev-form-description, ev-pdf-repair-estimate-amount, ev-policy-deductible, ev-contract-c-05
+
+Nous restons a votre disposition pour toute question.
+Veuillez agréer, Madame, Monsieur, nos salutations distinguées.
+Le service sinistres

@@ -1,0 +1,198 @@
+[
+  {
+    "step": "intake_validation",
+    "status": "ok",
+    "duration_ms": 0.34,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "attachments": [
+        {
+          "file": "damage-left-side.svg",
+          "kind": "image",
+          "note": null
+        },
+        {
+          "file": "repair-estimate.txt",
+          "kind": "document",
+          "note": null
+        }
+      ]
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "duration_ms": 0.07,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-description",
+        "ev-form-estimated-amount"
+      ]
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "duration_ms": 0.39,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-image-damage-left-side"
+      ]
+    }
+  },
+  {
+    "step": "pdf_agent",
+    "status": "ok",
+    "duration_ms": 0.18,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-pdf-repair-estimate-doctype",
+        "ev-pdf-repair-estimate-amount",
+        "ev-pdf-repair-estimate-date",
+        "ev-pdf-repair-estimate-zone"
+      ]
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "duration_ms": 0.03,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ]
+    }
+  },
+  {
+    "step": "completeness_check",
+    "status": "ok",
+    "duration_ms": 0.01,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [],
+      "required": [
+        "description",
+        "damage_image",
+        "repair_estimate"
+      ],
+      "status": {
+        "description": true,
+        "damage_image": true,
+        "repair_estimate": true
+      }
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "score": 0.5617,
+      "risk": "high",
+      "signals": [
+        "amount_mismatch",
+        "document_predates_incident",
+        "severity_mismatch"
+      ]
+    }
+  },
+  {
+    "step": "contract_reasoner",
+    "status": "ok",
+    "duration_ms": 0.16,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-contract-c-01",
+        "ev-contract-c-04",
+        "ev-contract-c-05"
+      ],
+      "query": "collision collision_damage Major damage reported after an alleged overnight incident. deductible repair amount contradictions date damage description repair estimate fraud review",
+      "retrieved": [
+        "C-01",
+        "C-04",
+        "C-05"
+      ],
+      "triggered": [
+        "C-01",
+        "C-04",
+        "C-05"
+      ],
+      "ranking": [
+        [
+          "C-04",
+          9.301
+        ],
+        [
+          "C-05",
+          5.756
+        ],
+        [
+          "C-01",
+          5.213
+        ],
+        [
+          "C-03",
+          4.229
+        ],
+        [
+          "C-02",
+          2.673
+        ]
+      ]
+    }
+  },
+  {
+    "step": "coherence_auditor",
+    "status": "ok",
+    "duration_ms": 0.1,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "status": "inconsistent",
+      "issues": 3
+    }
+  },
+  {
+    "step": "schema_validation",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {}
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "duration_ms": 0.18,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "arbiter": "rules-v1",
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "citations_checked": 10,
+        "citations_existing": 10,
+        "support_rules_passed": 1
+      }
+    }
+  }
+]

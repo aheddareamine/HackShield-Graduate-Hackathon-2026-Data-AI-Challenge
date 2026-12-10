@@ -1,0 +1,189 @@
+[
+  {
+    "step": "intake_validation",
+    "status": "ok",
+    "duration_ms": 0.33,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "attachments": [
+        {
+          "file": "damage-front-bumper.svg",
+          "kind": "image",
+          "note": null
+        }
+      ]
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "duration_ms": 0.07,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-description",
+        "ev-form-estimated-amount"
+      ]
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "duration_ms": 0.04,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ]
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "duration_ms": 0.2,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-image-damage-front-bumper"
+      ]
+    }
+  },
+  {
+    "step": "pdf_agent",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": []
+    }
+  },
+  {
+    "step": "completeness_check",
+    "status": "ok",
+    "duration_ms": 0.04,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-completeness-missing-repair-estimate"
+      ],
+      "required": [
+        "description",
+        "damage_image",
+        "repair_estimate"
+      ],
+      "status": {
+        "description": true,
+        "damage_image": true,
+        "repair_estimate": false
+      }
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "score": 0.17,
+      "risk": "unknown",
+      "signals": [
+        "declared_area_undamaged_in_photo"
+      ]
+    }
+  },
+  {
+    "step": "contract_reasoner",
+    "status": "ok",
+    "duration_ms": 0.18,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-contract-c-01",
+        "ev-contract-c-03",
+        "ev-contract-c-04",
+        "ev-contract-c-05"
+      ],
+      "query": "collision collision_damage Front impact at low speed. missing evidence requirement human review deductible repair amount contradictions date damage description repair estimate fraud review",
+      "retrieved": [
+        "C-03",
+        "C-04",
+        "C-05"
+      ],
+      "triggered": [
+        "C-01",
+        "C-03",
+        "C-05"
+      ],
+      "ranking": [
+        [
+          "C-04",
+          9.956
+        ],
+        [
+          "C-03",
+          9.781
+        ],
+        [
+          "C-05",
+          5.756
+        ],
+        [
+          "C-02",
+          2.673
+        ],
+        [
+          "C-01",
+          2.117
+        ]
+      ]
+    }
+  },
+  {
+    "step": "coherence_auditor",
+    "status": "ok",
+    "duration_ms": 0.1,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "status": "ambiguous",
+      "issues": 2
+    }
+  },
+  {
+    "step": "schema_validation",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {}
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "duration_ms": 0.18,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "arbiter": "rules-v1",
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "citations_checked": 4,
+        "citations_existing": 4,
+        "support_rules_passed": 1
+      }
+    }
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "needs_human_review": false,
+  "fraud_score": 0.045,
+  "fraud_risk": "low",
+  "fraud_signals": [
+    "[weak] unrelated_attachment : le document « repair-estimate.txt » concerne côté, ce qui ne correspond pas à un sinistre « panne mécanique » ; il est exclu des contrôles de montant et de date (poids=0.05, confiance=0.90, preuves=[ev-pdf-repair-estimate-doctype, ev-form-incident-type])"
+  ],
+  "eligible_amount_eur": null,
+  "deductible_eur": 0.0,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-form-description",
+    "ev-contract-c-02",
+    "ev-policy-coverage",
+    "C-02"
+  ],
+  "statements": [
+    {
+      "text": "Le sinistre déclaré est de type « panne mécanique ».",
+      "evidence_ids": [
+        "ev-form-incident-type",
+        "ev-form-description"
+      ],
+      "clause_ids": []
+    },
+    {
+      "text": "La clause C-02 (Mechanical failure) exclut ce sinistre : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "evidence_ids": [
+        "ev-contract-c-02",
+        "ev-form-incident-type",
+        "ev-form-description",
+        "ev-policy-coverage"
+      ],
+      "clause_ids": [
+        "C-02"
+      ]
+    },
+    {
+      "text": "Garanties du contrat : responsabilité civile.",
+      "evidence_ids": [
+        "ev-policy-coverage"
+      ],
+      "clause_ids": []
+    }
+  ],
+  "confidence": 0.955,
+  "review_reasons": [],
+  "error_states": [],
+  "explanation": "Non couvert : la clause C-02 exclut la panne mécanique.",
+  "arbiter": "rules-v1",
+  "disclaimer": "Le score de fraude est un indicateur de risque qui oriente le dossier vers un humain ; il ne constitue pas une preuve de fraude (C-04)."
+}

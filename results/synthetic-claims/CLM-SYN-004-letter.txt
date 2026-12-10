@@ -1,0 +1,15 @@
+PROJET DE LETTRE - généré automatiquement, à relire avant envoi
+Objet : votre déclaration de sinistre CLM-SYN-004
+
+Madame, Monsieur,
+
+Nous avons bien reçu votre déclaration. Après analyse, nous sommes au regret de vous informer que ce sinistre n'entre pas dans le champ des garanties de votre contrat, en application de la clause rappelée ci-dessous.
+
+Références contractuelles :
+  - Clause C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.
+
+Références du dossier (preuves) : ev-form-incident-type, ev-form-description, ev-contract-c-02, ev-policy-coverage
+
+Nous restons a votre disposition pour toute question.
+Veuillez agréer, Madame, Monsieur, nos salutations distinguées.
+Le service sinistres

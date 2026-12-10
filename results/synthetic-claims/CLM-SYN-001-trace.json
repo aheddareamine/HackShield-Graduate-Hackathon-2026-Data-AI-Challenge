@@ -1,0 +1,193 @@
+[
+  {
+    "step": "intake_validation",
+    "status": "ok",
+    "duration_ms": 2.94,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "attachments": [
+        {
+          "file": "damage-left-side.svg",
+          "kind": "image",
+          "note": null
+        },
+        {
+          "file": "repair-estimate.txt",
+          "kind": "document",
+          "note": null
+        }
+      ]
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "duration_ms": 0.78,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-description",
+        "ev-form-estimated-amount"
+      ]
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "duration_ms": 0.07,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ]
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "duration_ms": 0.49,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-image-damage-left-side"
+      ]
+    }
+  },
+  {
+    "step": "pdf_agent",
+    "status": "ok",
+    "duration_ms": 0.37,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-pdf-repair-estimate-doctype",
+        "ev-pdf-repair-estimate-amount",
+        "ev-pdf-repair-estimate-date",
+        "ev-pdf-repair-estimate-zone"
+      ]
+    }
+  },
+  {
+    "step": "completeness_check",
+    "status": "ok",
+    "duration_ms": 0.02,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [],
+      "required": [
+        "description",
+        "damage_image",
+        "repair_estimate"
+      ],
+      "status": {
+        "description": true,
+        "damage_image": true,
+        "repair_estimate": true
+      }
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "score": 0.0,
+      "risk": "low",
+      "signals": []
+    }
+  },
+  {
+    "step": "contract_reasoner",
+    "status": "ok",
+    "duration_ms": 0.42,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-contract-c-01",
+        "ev-contract-c-02",
+        "ev-contract-c-05"
+      ],
+      "query": "collision collision_damage Lateral impact while parking. deductible repair amount",
+      "retrieved": [
+        "C-01",
+        "C-02",
+        "C-05"
+      ],
+      "triggered": [
+        "C-01",
+        "C-05"
+      ],
+      "ranking": [
+        [
+          "C-05",
+          4.756
+        ],
+        [
+          "C-02",
+          2.673
+        ],
+        [
+          "C-01",
+          1.23
+        ],
+        [
+          "C-04",
+          0.747
+        ],
+        [
+          "C-03",
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "step": "coherence_auditor",
+    "status": "ok",
+    "duration_ms": 0.14,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "status": "consistent",
+      "issues": 0
+    }
+  },
+  {
+    "step": "schema_validation",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {}
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "duration_ms": 0.23,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "arbiter": "rules-v1",
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "citations_checked": 12,
+        "citations_existing": 12,
+        "support_rules_passed": 1
+      }
+    }
+  }
+]

@@ -22,7 +22,7 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | fraud precision / recall / F1 | 100% / 100% / 100% |
 | fraud confusion (tp/fp/fn/tn) | {'tp': 1, 'fp': 0, 'fn': 0, 'tn': 2} |
 | score-only recall @0.2 / @0.3 / @0.5 | 100% / 100% / 100% |
-| latency mean / p95 (ms) | 3.8 / 7.1 |
+| latency mean / p95 (ms) | 4.7 / 8.3 |
 | crashes | 0 |
 | schema errors / rejected outputs / safe fallbacks | 0 / 0 / 0 |
 
@@ -53,7 +53,7 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | fraud precision / recall / F1 | 100% / 100% / 100% |
 | fraud confusion (tp/fp/fn/tn) | {'tp': 3, 'fp': 0, 'fn': 0, 'tn': 7} |
 | score-only recall @0.2 / @0.3 / @0.5 | 100% / 33% / 0% |
-| latency mean / p95 (ms) | 7.8 / 21.7 |
+| latency mean / p95 (ms) | 8.1 / 25.1 |
 | crashes | 0 |
 | schema errors / rejected outputs / safe fallbacks | 0 / 0 / 0 |
 
@@ -95,7 +95,7 @@ Mode: fully offline, deterministic, no model API. Cost per claim: 0 EUR.
 | fraud precision / recall / F1 | n/a / n/a / n/a |
 | fraud confusion (tp/fp/fn/tn) | {'tp': 0, 'fp': 0, 'fn': 0, 'tn': 0} |
 | score-only recall @0.2 / @0.3 / @0.5 | n/a / n/a / n/a |
-| latency mean / p95 (ms) | 2.8 / 3.9 |
+| latency mean / p95 (ms) | 5.4 / 8.2 |
 | crashes | 0 |
 | schema errors / rejected outputs / safe fallbacks | 0 / 0 / 0 |
 

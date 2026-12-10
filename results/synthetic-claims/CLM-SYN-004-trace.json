@@ -1,0 +1,183 @@
+[
+  {
+    "step": "intake_validation",
+    "status": "ok",
+    "duration_ms": 0.28,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "attachments": [
+        {
+          "file": "repair-estimate.txt",
+          "kind": "document",
+          "note": null
+        }
+      ]
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "duration_ms": 0.11,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-description",
+        "ev-form-estimated-amount"
+      ]
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": []
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "duration_ms": 0.07,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ]
+    }
+  },
+  {
+    "step": "pdf_agent",
+    "status": "ok",
+    "duration_ms": 0.22,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-pdf-repair-estimate-doctype",
+        "ev-pdf-repair-estimate-amount",
+        "ev-pdf-repair-estimate-date",
+        "ev-pdf-repair-estimate-zone"
+      ]
+    }
+  },
+  {
+    "step": "completeness_check",
+    "status": "ok",
+    "duration_ms": 0.03,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [],
+      "required": [
+        "description"
+      ],
+      "status": {
+        "description": true
+      }
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "score": 0.045,
+      "risk": "low",
+      "signals": [
+        "unrelated_attachment"
+      ]
+    }
+  },
+  {
+    "step": "contract_reasoner",
+    "status": "ok",
+    "duration_ms": 0.29,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "evidence_ids": [
+        "ev-contract-c-02",
+        "ev-contract-c-04",
+        "ev-contract-c-05"
+      ],
+      "query": "mechanical failure Engine failure without a collision. deductible repair amount contradictions date damage description repair estimate fraud review",
+      "retrieved": [
+        "C-02",
+        "C-04",
+        "C-05"
+      ],
+      "triggered": [
+        "C-02"
+      ],
+      "ranking": [
+        [
+          "C-02",
+          9.349
+        ],
+        [
+          "C-04",
+          8.841
+        ],
+        [
+          "C-05",
+          5.756
+        ],
+        [
+          "C-03",
+          2.923
+        ],
+        [
+          "C-01",
+          2.117
+        ]
+      ]
+    }
+  },
+  {
+    "step": "coherence_auditor",
+    "status": "ok",
+    "duration_ms": 0.16,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "status": "consistent",
+      "issues": 1
+    }
+  },
+  {
+    "step": "schema_validation",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "detail": null,
+    "errors": [],
+    "data": {}
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "duration_ms": 0.17,
+    "detail": null,
+    "errors": [],
+    "data": {
+      "arbiter": "rules-v1",
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "citations_checked": 5,
+        "citations_existing": 5,
+        "support_rules_passed": 1
+      }
+    }
+  }
+]

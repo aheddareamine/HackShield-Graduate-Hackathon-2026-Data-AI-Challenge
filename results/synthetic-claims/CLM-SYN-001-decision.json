@@ -1,0 +1,67 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "needs_human_review": false,
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "deductible_eur": 300.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-policy-period",
+    "ev-policy-coverage",
+    "ev-contract-c-01",
+    "C-01",
+    "ev-image-damage-left-side",
+    "ev-form-description",
+    "ev-pdf-repair-estimate-amount",
+    "ev-policy-deductible",
+    "ev-contract-c-05",
+    "C-05"
+  ],
+  "statements": [
+    {
+      "text": "Le sinistre (collision, 2026-11-17) survient pendant la période de validité du contrat et la garantie collision est active.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "text": "Les photos montrent des dommages cohérents avec la déclaration : L'image « damage-left-side.svg » montre un dommage modéré (côté).",
+      "evidence_ids": [
+        "ev-image-damage-left-side",
+        "ev-form-description"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "text": "Montant indemnisable = devis 1850.00 EUR - franchise 300.00 EUR = 1550.00 EUR.",
+      "evidence_ids": [
+        "ev-pdf-repair-estimate-amount",
+        "ev-policy-deductible",
+        "ev-contract-c-05"
+      ],
+      "clause_ids": [
+        "C-05"
+      ]
+    }
+  ],
+  "confidence": 0.9,
+  "review_reasons": [],
+  "error_states": [],
+  "explanation": "Collision couverte (C-01). Montant indemnisable de 1550.00 EUR après déduction de la franchise de 300 EUR (C-05).",
+  "arbiter": "rules-v1",
+  "disclaimer": null
+}
