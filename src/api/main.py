@@ -1,0 +1,236 @@
+"""VeriClaim HTTP API (FastAPI) + static hosting of the React UI.
+
+    uvicorn src.api.main:app --reload        # http://127.0.0.1:8000  (UI)  /docs (OpenAPI)
+
+The API is a thin layer over the deterministic orchestrator: it never takes a
+decision itself. Reviewer actions are recorded next to the automated decision,
+never instead of it, so the audit trail keeps both.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import threading
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from configs.config import RESULTS_DIR, ROOT, SYNTHETIC_DIR
+from src.agents.validator import load_claim_folder, load_synthetic_case
+from src.models.decision import PipelineResult
+from src.orchestrator import Orchestrator
+
+UPLOAD_DIR = RESULTS_DIR / "uploads"
+REVIEW_LOG = RESULTS_DIR / "reviews.jsonl"
+FRONTEND_DIST = ROOT / "frontend" / "dist"
+MAX_UPLOAD_FILES = 10
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]")
+
+app = FastAPI(
+    title="VeriClaim API",
+    version="1.0.0",
+    description="Tri et arbitrage traçable de sinistres automobiles (prototype, données synthétiques).",
+)
+_orch = Orchestrator()
+_runs: dict[str, dict] = {}  # run_id -> {"result": PipelineResult, "source": str, "created_at": str}
+_reviews: dict[str, list[dict]] = {}
+_lock = threading.Lock()
+
+
+# ----------------------------------------------------------------------------- errors
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        self.status, self.code, self.message = status, code, message
+
+
+@app.exception_handler(ApiError)
+async def _api_error(_: Request, exc: ApiError):
+    return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(_: Request, exc: RequestValidationError):
+    return JSONResponse(status_code=422, content={"error": {"code": "invalid_request",
+                                                            "message": "Requête invalide", "details": exc.errors()}})
+
+
+@app.exception_handler(Exception)
+async def _unexpected(_: Request, exc: Exception):  # never leak a stack trace to the client
+    return JSONResponse(status_code=500, content={"error": {"code": "internal_error", "message": str(exc)[:300]}})
+
+
+# ----------------------------------------------------------------------------- catalogue of demo cases
+def _catalogue() -> list[dict]:
+    cases = []
+    expected = {e["claim_id"]: e for e in json.loads((SYNTHETIC_DIR / "expected-results.json").read_text("utf-8"))}
+    for c in json.loads((SYNTHETIC_DIR / "claims.json").read_text("utf-8")):
+        cases.append({"case_id": c["claim_id"], "split": "dev", "title": c["incident"]["description"],
+                      "expected_route": expected.get(c["claim_id"], {}).get("route")})
+    labels = ROOT / "data" / "eval-split" / "labels.json"
+    if labels.exists():
+        for lab in json.loads(labels.read_text("utf-8")):
+            cases.append({"case_id": lab["claim_id"], "split": "test", "title": lab.get("scenario"),
+                          "expected_route": lab.get("route")})
+    return cases
+
+
+def _load_case(case_id: str):
+    if case_id.startswith("CLM-SYN-"):
+        return lambda: load_synthetic_case(case_id)
+    folder = ROOT / "data" / "eval-split" / case_id.lower()
+    if case_id.startswith("TST-") and folder.is_dir():
+        return lambda: load_claim_folder(folder)
+    raise ApiError(404, "unknown_case", f"Cas inconnu : {case_id}")
+
+
+def _store(result: PipelineResult, source: str) -> dict:
+    run_id = uuid.uuid4().hex[:10]
+    entry = {"run_id": run_id, "result": result, "source": source,
+             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    with _lock:
+        _runs[run_id] = entry
+    return entry
+
+
+def _summary(entry: dict) -> dict:
+    r: PipelineResult = entry["result"]
+    d = r.decision
+    reviews = _reviews.get(entry["run_id"], [])
+    return {"run_id": entry["run_id"], "claim_id": r.claim_id, "source": entry["source"],
+            "created_at": entry["created_at"], "decision": d.decision, "route": d.route,
+            "needs_human_review": d.needs_human_review, "fraud_score": d.fraud_score, "fraud_risk": d.fraud_risk,
+            "confidence": d.confidence, "error_states": r.error_states, "latency_ms": r.latency_ms,
+            "review_status": reviews[-1]["action"] if reviews else ("pending" if d.needs_human_review else "not_required")}
+
+
+def _get(run_id: str) -> dict:
+    entry = _runs.get(run_id)
+    if entry is None:
+        raise ApiError(404, "unknown_run", f"Aucun traitement avec l'identifiant {run_id}")
+    return entry
+
+
+# ----------------------------------------------------------------------------- routes
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "mode": "offline-deterministic", "runs_in_memory": len(_runs)}
+
+
+@app.get("/api/cases")
+def list_cases():
+    return _catalogue()
+
+
+@app.post("/api/claims/run/{case_id}")
+def run_case(case_id: str):
+    """Process one of the provided synthetic cases (dev split or held-out split)."""
+    entry = _store(_orch.run(_load_case(case_id)), source=f"case:{case_id}")
+    return {**_summary(entry), "result": entry["result"].model_dump(mode="json")}
+
+
+@app.post("/api/claims/upload")
+async def upload_claim(files: list[UploadFile] = File(...)):
+    """Upload a claim folder: claim.json + attachments (images, PDF/text)."""
+    if not files:
+        raise ApiError(400, "no_files", "Aucun fichier reçu")
+    if len(files) > MAX_UPLOAD_FILES:
+        raise ApiError(400, "too_many_files", f"Maximum {MAX_UPLOAD_FILES} fichiers")
+    folder = UPLOAD_DIR / uuid.uuid4().hex[:10]
+    folder.mkdir(parents=True)
+    try:
+        for f in files:
+            name = SAFE_NAME.sub("_", Path(f.filename or "file").name)[:100] or "file"
+            data = await f.read(MAX_UPLOAD_BYTES + 1)
+            if len(data) > MAX_UPLOAD_BYTES:
+                raise ApiError(413, "file_too_large", f"Fichier trop volumineux : {name}")
+            (folder / name).write_bytes(data)
+        # An invalid or missing claim.json is not an HTTP error: the pipeline handles it
+        # (invalid_input -> human review) and the client gets a usable result.
+        entry = _store(_orch.run(lambda: load_claim_folder(folder)), source="upload")
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)  # raw pieces are not kept after processing
+    return {**_summary(entry), "result": entry["result"].model_dump(mode="json")}
+
+
+@app.get("/api/claims")
+def list_runs(needs_review: bool | None = None):
+    items = [_summary(e) for e in _runs.values()]
+    if needs_review is not None:
+        items = [i for i in items if i["needs_human_review"] == needs_review]
+    return sorted(items, key=lambda i: i["created_at"], reverse=True)
+
+
+@app.get("/api/claims/{run_id}")
+def get_run(run_id: str):
+    entry = _get(run_id)
+    return {**_summary(entry), "result": entry["result"].model_dump(mode="json"),
+            "reviews": _reviews.get(run_id, [])}
+
+
+@app.get("/api/claims/{run_id}/decision")
+def get_decision(run_id: str):
+    return _get(run_id)["result"].decision.model_dump(mode="json")
+
+
+@app.get("/api/claims/{run_id}/evidence")
+def get_evidence(run_id: str):
+    return _get(run_id)["result"].evidence_store
+
+
+class ReviewIn(BaseModel):
+    action: Literal["approve", "override", "request_documents"]
+    reviewer: str = Field(min_length=1, max_length=60)
+    final_decision: Literal["covered", "not_covered", "undetermined"] | None = None
+    comment: str = Field(default="", max_length=1000)
+
+
+@app.post("/api/claims/{run_id}/review")
+def review(run_id: str, body: ReviewIn):
+    """Human-in-the-loop: record the reviewer's decision next to the automated one."""
+    entry = _get(run_id)
+    if body.action == "override" and body.final_decision is None:
+        raise ApiError(400, "missing_final_decision", "Une décision finale est requise pour modifier la décision")
+    if body.action == "override" and not body.comment.strip():
+        raise ApiError(400, "missing_comment", "Un commentaire est obligatoire pour modifier la décision automatique")
+    auto = entry["result"].decision
+    record = {"run_id": run_id, "claim_id": auto.claim_id, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "action": body.action, "reviewer": body.reviewer, "comment": body.comment,
+              "automated_decision": auto.decision, "automated_route": auto.route,
+              "final_decision": body.final_decision if body.action == "override" else auto.decision}
+    with _lock:
+        _reviews.setdefault(run_id, []).append(record)
+        RESULTS_DIR.mkdir(exist_ok=True)
+        with REVIEW_LOG.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return record
+
+
+@app.get("/api/metrics")
+def metrics():
+    path = RESULTS_DIR / "metrics.json"
+    if not path.exists():
+        raise ApiError(404, "no_metrics", "Lancer `python -m src.evaluate` pour générer les métriques")
+    return json.loads(path.read_text("utf-8"))
+
+
+# ----------------------------------------------------------------------------- UI
+if FRONTEND_DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404)
+        candidate = (FRONTEND_DIST / path).resolve()
+        if path and candidate.is_file() and FRONTEND_DIST.resolve() in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST / "index.html")
