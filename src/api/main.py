@@ -169,7 +169,14 @@ def _summary(entry: dict) -> dict:
 
 
 def _main_reason(r: PipelineResult) -> str | None:
-    """One readable line for the review queue: first evidence gap, else first material contradiction."""
+    """One readable line for the review queue.
+
+    Fraud review: the first material contradiction. Otherwise: the first evidence gap, then the
+    first material contradiction, then the arbiter's first reason."""
+    if r.decision.route == "fraud_review" and r.fraud_report:
+        for s in r.fraud_report.signals:
+            if s.material:
+                return s.description
     for e in r.evidence_store.get("evidences", []):
         if e.get("attributes", {}).get("kind") in ("missing_evidence", "unreadable_file", "extraction_failed"):
             return e["claim"]

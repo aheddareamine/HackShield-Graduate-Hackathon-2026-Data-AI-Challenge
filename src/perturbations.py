@@ -1,9 +1,8 @@
 """Perturbation suite: degrade a known-good claim and check the system stays usable.
 
 Each perturbation materialises a claim folder in a temp directory (raw data is
-never modified) and states the expected route. The point is not the label
-itself but that the system (1) does not crash, (2) produces a validated
-decision, (3) explains what went wrong.
+never modified) and states the expected route. A run passes when the system
+does not crash, returns a validated decision and says what went wrong.
 """
 from __future__ import annotations
 

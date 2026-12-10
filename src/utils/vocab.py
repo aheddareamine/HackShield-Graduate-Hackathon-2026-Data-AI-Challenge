@@ -3,7 +3,7 @@
 Every modality is projected onto the same small vocabulary:
   * vehicle regions: front / rear / side / glass / mechanical
   * severity: none < minor < moderate < severe
-This is what makes cross-modal contradiction checks possible.
+The cross-modal contradiction checks compare values on this scale.
 """
 from __future__ import annotations
 

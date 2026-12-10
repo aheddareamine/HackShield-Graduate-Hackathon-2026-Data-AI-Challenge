@@ -1,6 +1,6 @@
 """Blind arbiter.
 
-BLINDNESS CONTRACT
+What the arbiter can see:
   * The only input is an `EvidenceStore` object (a validated snapshot).
   * No file paths, no ClaimBundle, no raw documents are reachable from here.
   * This module imports nothing that touches the filesystem; the test
@@ -146,13 +146,10 @@ class RulesArbiter:
         # 2. evidence gaps ---------------------------------------------------------------
         c03, c04, c01 = clause("C-03"), clause("C-04"), clause("C-01")
         material = bool(c04 and c04.attributes.get("applies"))
-        if gaps and material:
-            # a material contradiction outranks a gap: fraud review (C-04), gaps listed for the reviewer
-            for g in gaps:
-                b.reasons.append(g.claim)
-            b.say("Le dossier est également incomplet : " + " ; ".join(g.claim for g in gaps),
-                  gaps, ["C-03"] if c03 else [])
-        elif gaps:
+        # a material contradiction outranks a gap: the claim goes to fraud review (C-04) and the
+        # gaps are listed after the contradictions
+        deferred_gaps = gaps if material else []
+        if gaps and not material:
             for g in gaps:
                 b.reasons.append(g.claim)
             b.say("Le dossier est incomplet : " + " ; ".join(g.claim for g in gaps),
@@ -179,6 +176,10 @@ class RulesArbiter:
             if c01:
                 b.say("La garantie C-01 exige des dommages cohérents avec l'événement déclaré, ce qui "
                       "n'est pas établi.", [c01, desc, *support[:2]], ["C-01"])
+            if deferred_gaps:
+                b.reasons.extend(g.claim for g in deferred_gaps)
+                b.say("Le dossier est également incomplet : " + " ; ".join(g.claim for g in deferred_gaps),
+                      deferred_gaps, ["C-03"] if c03 else [])
             return finish("undetermined", "fraud_review", 0.5,
                           "Orienté vers une revue fraude : contradictions détectées. Ce n'est pas une accusation ; "
                           "un signal de fraude n'est pas une preuve de fraude (C-04).")

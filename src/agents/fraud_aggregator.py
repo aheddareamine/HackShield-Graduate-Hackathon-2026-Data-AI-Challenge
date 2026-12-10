@@ -1,14 +1,14 @@
 """Fraud aggregator: explainable, rule-based risk score.
 
 Each signal = (name, weight, confidence, evidence_ids, material?).
-  * weight      prior strength of the signal (hand-set, documented in docs/fraud.md)
+  * weight      prior strength of the signal (hand-set, listed in docs/architecture.md)
   * confidence  confidence of the evidence the signal is computed from
 Score = noisy-OR of contributions: 1 - prod(1 - weight_i * confidence_i).
 This keeps every point of the score attributable to a named signal and to
 evidence ids, and a single weak signal can never push a claim over the review
 threshold on its own.
 
-A high score routes to a human fraud review. It is NEVER presented as proof.
+A high score routes to a human fraud review. It is never presented as proof.
 """
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
     python -m src.evaluate            # writes results/metrics.json + results/evaluation-report.md
 
 Splits
-  dev           data/synthetic-dataset (4 cases) - visible labels, USED to design the rules
+  dev           data/synthetic-dataset (4 cases) - visible labels, used to design the rules
   test          data/eval-split (15 cases)       - held out, labels written before the first run
   perturbation  16 degradations of dev cases     - robustness / error handling
 """

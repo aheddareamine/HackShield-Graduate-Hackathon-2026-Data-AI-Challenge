@@ -1,11 +1,11 @@
 """Deterministic orchestrator.
 
 Plain Python decides the control flow: which steps run, in which order, with
-which retries and which error states. No LLM is ever asked "what to do next".
+which retries and which error states. There is no LLM in the loop.
 
   intake -> validate/classify -> [form+policy | image | pdf | transcript] (parallel)
          -> completeness (C-03) -> fraud aggregator -> contract reasoner (RAG)
-         -> coherence auditor -> schema check -> BLIND ARBITER (EvidenceStore only)
+         -> coherence auditor -> schema check -> blind arbiter (EvidenceStore only)
          -> citation validator (reject / retry / safe fallback) -> letter
 """
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Citation validator: deterministic gate between the arbiter and the output.
 
-A decision is rejected (never silently fixed) when:
+A decision is rejected, and left as it is, when:
   * it cites an evidence_id that is not in the EvidenceStore (invented citation);
   * it cites a clause that does not exist in the contract data, or that was not
     retrieved into the EvidenceStore;
