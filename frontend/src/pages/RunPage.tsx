@@ -1,4 +1,4 @@
-import { AlertOctagon, ArrowLeft, CheckCircle2, CircleHelp, Clock, Loader2, ShieldAlert, UserRound, XCircle } from 'lucide-react'
+import { AlertOctagon, ArrowLeft, CheckCircle2, CircleHelp, Loader2, ShieldAlert, UserRound, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { EvidenceProvider } from '../components/evidence'
@@ -16,13 +16,13 @@ import Tools from './run/Tools'
 import TraceTab from './run/TraceTab'
 
 type Tab = 'dossier' | 'analysis' | 'decision' | 'evidence' | 'letter' | 'trace'
-const TABS: { id: Tab; label: string; n: number }[] = [
-  { id: 'dossier', label: 'Dossier entrant', n: 1 },
-  { id: 'analysis', label: 'Analyse croisée', n: 2 },
-  { id: 'decision', label: 'Décision', n: 3 },
-  { id: 'evidence', label: 'Preuves', n: 4 },
-  { id: 'letter', label: 'Lettre', n: 5 },
-  { id: 'trace', label: 'Traitement', n: 6 },
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'dossier', label: 'Dossier entrant' },
+  { id: 'analysis', label: 'Analyse croisée' },
+  { id: 'decision', label: 'Décision' },
+  { id: 'evidence', label: 'Preuves' },
+  { id: 'letter', label: 'Lettre' },
+  { id: 'trace', label: 'Traitement' },
 ]
 
 export const caseIdOf = (source: string) => (source.startsWith('case:') ? source.slice(5).split(' ')[0] : null)
@@ -50,9 +50,7 @@ export default function RunPage({ runId }: { runId: string }) {
 
         <header>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-            <span className="font-mono">{run.claim_id}</span><span>·</span>
-            <span>{run.source.replace('case:', 'cas ')}</span><span>·</span>
-            <span className="flex items-center gap-1"><Clock size={12} /> analysé en {run.latency_ms.toFixed(0)} ms</span>
+            <span>Dossier <span className="font-mono">{run.claim_id}</span>, analysé en {run.latency_ms.toFixed(0)} ms</span>
           </div>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">{TITLES[run.claim_id] ?? run.claim_id}</h1>
           {degraded && (
@@ -70,8 +68,6 @@ export default function RunPage({ runId }: { runId: string }) {
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition ${
                 tab === t.id ? 'border-brand font-medium text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
-                tab === t.id ? 'bg-brand text-white' : 'bg-slate-100 text-slate-500'}`}>{t.n}</span>
               {t.label}
             </button>
           ))}
@@ -100,15 +96,15 @@ function Verdict({ run }: { run: RunDetail }) {
   const d = run.result.decision
   const style = {
     automatic: d.decision === 'covered'
-      ? { box: 'border-emerald-200 bg-emerald-50/60', icon: <CheckCircle2 className="text-emerald-600" size={28} /> }
-      : { box: 'border-slate-300 bg-slate-50', icon: <XCircle className="text-slate-600" size={28} /> },
-    human_review: { box: 'border-amber-200 bg-amber-50/60', icon: <UserRound className="text-amber-600" size={28} /> },
-    fraud_review: { box: 'border-rose-200 bg-rose-50/60', icon: <ShieldAlert className="text-rose-600" size={28} /> },
+      ? { box: 'border-line border-l-4 border-l-emerald-500 bg-white', icon: <CheckCircle2 className="text-emerald-600" size={28} /> }
+      : { box: 'border-line border-l-4 border-l-slate-400 bg-white', icon: <XCircle className="text-slate-600" size={28} /> },
+    human_review: { box: 'border-line border-l-4 border-l-amber-400 bg-white', icon: <UserRound className="text-amber-600" size={28} /> },
+    fraud_review: { box: 'border-red-200 border-l-4 border-l-redpen bg-white', icon: <ShieldAlert className="text-redpen" size={28} /> },
   }[d.route]
   const threshold = run.result.fraud_report?.review_threshold ?? 0.5
   const states = run.error_states.filter((s) => s !== 'needs_human_review')
   return (
-    <section className={`grid gap-6 rounded-2xl border p-6 lg:grid-cols-[1fr_auto] ${style.box}`}>
+    <section className={`grid gap-6 rounded-lg border p-6 lg:grid-cols-[1fr_auto] ${style.box}`}>
       <div className="flex gap-4">
         <div className="mt-0.5 shrink-0">{style.icon}</div>
         <div className="min-w-0">
@@ -135,7 +131,7 @@ function Verdict({ run }: { run: RunDetail }) {
           <dd className="mt-1 text-xl font-semibold tabular">{Math.round(d.confidence * 100)} %</dd>
         </div>
         <div>
-          <dt className="text-xs font-medium text-muted">Risque de fraude · {RISK_LABEL[d.fraud_risk]}</dt>
+          <dt className="text-xs font-medium text-muted">Risque de fraude {RISK_LABEL[d.fraud_risk]}</dt>
           <dd className="mt-1 text-xl font-semibold tabular">{d.fraud_score.toFixed(2)}</dd>
           <ScoreBar value={d.fraud_score} threshold={threshold} className="mt-1.5" />
         </div>

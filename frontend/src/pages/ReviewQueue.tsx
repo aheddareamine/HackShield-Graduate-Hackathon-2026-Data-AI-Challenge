@@ -47,18 +47,18 @@ export default function ReviewQueue() {
       <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 w-fit">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setFilter(t.id)}
-            className={`rounded-md px-3 py-1.5 text-sm transition ${filter === t.id ? 'bg-white font-medium shadow-sm' : 'text-muted hover:text-ink'}`}>
+            className={`rounded-md px-3 py-1.5 text-sm transition ${filter === t.id ? 'bg-white font-medium' : 'text-muted hover:text-ink'}`}>
             {t.label} <span className="ml-1 tabular text-xs text-muted">{t.n}</span>
           </button>
         ))}
       </div>
       {runs === null ? <div className="flex items-center gap-2 text-sm text-muted"><Loader2 size={16} className="animate-spin" /> Chargement…</div>
         : shown.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line py-14 text-center text-sm text-muted">
+          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-line py-14 text-center text-sm text-muted">
             <Inbox size={24} className="text-slate-300" /> Rien ici. Analysez un dossier depuis la page Dossiers.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+          <div className="overflow-hidden rounded-lg border border-line bg-white">
             <table className="w-full text-sm">
               <thead><tr className="border-b border-line bg-slate-50/70 text-left text-xs text-muted">
                 <th className="px-5 py-2.5 font-medium">Dossier</th><th className="px-3 py-2.5 font-medium">Orientation</th>
@@ -70,7 +70,7 @@ export default function ReviewQueue() {
                   <tr key={r.run_id} onClick={() => navigate({ name: 'run', runId: r.run_id })} className="cursor-pointer align-top transition hover:bg-slate-50">
                     <td className="px-5 py-3">
                       <div className="font-medium">{TITLES[r.claim_id] ?? r.claim_id}</div>
-                      <div className="font-mono text-[11px] text-muted">{r.claim_id}{r.source.includes(' + ') ? ` · ${r.source.split(' + ')[1]}` : ''}</div>
+                      <div className="font-mono text-[11px] text-muted">{r.claim_id}{r.source.includes(' + ') ? `, ${r.source.split(' + ')[1]}` : ''}</div>
                     </td>
                     <td className="px-3 py-3"><Badge t={routeTone(r.route)}>{ROUTE_SHORT[r.route]}</Badge></td>
                     <td className="max-w-md px-3 py-3 text-slate-600"><span className="line-clamp-2">{r.main_reason ?? '—'}</span></td>

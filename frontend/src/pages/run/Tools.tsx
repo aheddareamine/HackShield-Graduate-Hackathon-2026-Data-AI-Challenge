@@ -41,7 +41,7 @@ function Degrade({ caseId }: { caseId: string }) {
       <p className="text-sm text-muted">Une copie du dossier {caseId} est abîmée puis analysée. Les fichiers d'origine ne changent pas.
         Le résultat attendu est indiqué : vérifiez que VeriClaim ne prend jamais de décision automatique sur un dossier abîmé.</p>
       {error && <ErrorBox message={error} />}
-      <ul className="divide-y divide-line rounded-xl border border-line">
+      <ul className="divide-y divide-line rounded-lg border border-line">
         {list.map((d) => (
           <li key={d.key}>
             <button onClick={() => go(d.key)} disabled={busy !== null}
@@ -76,7 +76,7 @@ function Tamper({ run }: { run: RunDetail }) {
       {TAMPERS.map((t) => {
         const r = res[t.mode]
         return (
-          <div key={t.mode} className="rounded-xl border border-line p-4">
+          <div key={t.mode} className="rounded-lg border border-line p-4">
             <div className="flex items-center justify-between gap-3">
               <div><div className="text-sm font-medium">{t.label}</div><div className="text-xs text-muted">{t.hint}</div></div>
               <Button variant="secondary" onClick={() => go(t.mode)} disabled={busy !== null}>

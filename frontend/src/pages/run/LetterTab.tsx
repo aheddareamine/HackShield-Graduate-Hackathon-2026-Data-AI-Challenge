@@ -12,7 +12,7 @@ export default function LetterTab({ run }: { run: RunDetail }) {
         <Button variant="secondary" onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />} Copier</Button>
         <Button variant="secondary" onClick={() => window.print()}><Printer size={15} /> Imprimer</Button>
       </div>}>
-      <article className="mx-auto max-w-2xl whitespace-pre-wrap rounded-lg border border-line bg-white px-10 py-8 font-serif text-[15px] leading-7 shadow-inner">
+      <article className="mx-auto max-w-2xl whitespace-pre-wrap rounded-lg border border-line bg-white px-10 py-8 font-serif text-[15px] leading-7-inner">
         {run.result.letter}
       </article>
     </Card>

@@ -4,7 +4,7 @@ import { Badge, Card, Empty, ScoreBar } from '../../components/ui'
 import { SIGNAL_INFO } from '../../lib/labels'
 import type { RunDetail } from '../../types'
 
-// "[material] plate_mismatch: text (poids=…, preuves=[…])" -> "Contradiction majeure — <titre> : text"
+// "[material] plate_mismatch: text (poids=…, preuves=[…])" -> "<titre> (contradiction majeure) : text"
 function readable(r: string) {
   const m = r.match(/^\[(material|minor|weak)\]\s*(\w+)\s*:\s*(.*?)\s*\(poids=.*$/)
   if (!m) return r.replace(/^score de fraude ([\d.]+) \/ cohérence « (\w+) »$/, 'Score de fraude $1, cohérence des pièces : $2')
@@ -79,7 +79,7 @@ export default function DecisionTab({ run }: { run: RunDetail }) {
                       </div>
                       <div className="mt-1 flex items-center gap-2">
                         <div className="h-1.5 flex-1 rounded-full bg-slate-100">
-                          <div className={`h-1.5 rounded-full ${s.material ? 'bg-rose-500' : 'bg-amber-400'}`} style={{ width: `${s.weight * s.confidence / 0.4 * 100}%` }} />
+                          <div className={`h-1.5 rounded-full ${s.material ? 'bg-redpen' : 'bg-amber-400'}`} style={{ width: `${s.weight * s.confidence / 0.4 * 100}%` }} />
                         </div>
                         {s.material && <Badge t="red">majeur</Badge>}
                       </div>

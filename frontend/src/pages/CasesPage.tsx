@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, FileImage, FileText, Loader2, Mic, Play, ScanLine, Upload } from 'lucide-react'
+import { ChevronDown, FileImage, FileText, Loader2, Mic, Play, ScanLine, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { api } from '../api'
 import { Badge, Button, Card, ErrorBox, routeTone } from '../components/ui'
@@ -63,25 +63,24 @@ export default function CasesPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Dossiers de sinistre</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            VeriClaim lit chaque pièce, croise les informations, calcule un risque de fraude explicable et propose une
-            décision dont chaque phrase cite ses preuves. Les cas douteux vont toujours à un gestionnaire.
+            Choisissez un dossier pour voir comment VeriClaim le traite. Chaque phrase de la décision cite les pièces
+            qui la fondent, et un dossier douteux part toujours chez un gestionnaire.
           </p>
         </div>
-        <Steps />
       </header>
       {error && <ErrorBox message={error} />}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-8">
           <section>
-            <SectionTitle title="Démonstration" hint="dossiers réalistes : photos réelles, devis PDF, déclaration orale, constat" />
+            <SectionTitle title="Dossiers de démonstration" hint="vraies photos, devis PDF, déclaration orale, constat et carte grise" />
             <div className="grid gap-4 md:grid-cols-2">
               {group('kit').map((c) => <KitCard key={c.case_id} c={c} busy={busy} onRun={run} />)}
             </div>
           </section>
 
           <section>
-            <SectionTitle title="Cas obligatoires du sujet" hint="les 4 dossiers synthétiques de référence" />
+            <SectionTitle title="Cas imposés par le sujet" hint="les 4 dossiers synthétiques fournis" />
             <div className="grid gap-3 sm:grid-cols-2">
               {group('dev').map((c) => <CaseRow key={c.case_id} c={c} busy={busy} onRun={run} />)}
             </div>
@@ -90,7 +89,7 @@ export default function CasesPage() {
           <section>
             <button onClick={() => setShowTest(!showTest)} className="flex w-full items-center justify-between text-left">
               <SectionTitle title={`Jeu de test séparé (${group('test').length} dossiers)`}
-                hint="jamais utilisé pour régler les règles ; sert à mesurer" />
+                hint="réservé à la mesure, jamais utilisé pour régler les règles" />
               <ChevronDown size={18} className={`mb-3 text-muted transition ${showTest ? 'rotate-180' : ''}`} />
             </button>
             {showTest && (
@@ -111,7 +110,10 @@ export default function CasesPage() {
                     <a href={`#/dossier/${r.run_id}`} className="flex items-center justify-between gap-2 py-2 hover:opacity-80">
                       <span className="min-w-0">
                         <span className="block font-mono text-xs">{r.claim_id}</span>
-                        <span className="block truncate text-[11px] text-muted">{r.source.replace('case:', '')}</span>
+                        <span className="block truncate text-[11px] text-muted">
+                          {new Date(r.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                          {r.source.includes(' + ') ? `, ${r.source.split(' + ')[1]}` : ''}
+                        </span>
                       </span>
                       <Badge t={routeTone(r.route)}>{ROUTE_SHORT[r.route]}</Badge>
                     </a>
@@ -123,20 +125,6 @@ export default function CasesPage() {
         </aside>
       </div>
     </div>
-  )
-}
-
-function Steps() {
-  const steps = ['Pièces lues', 'Informations croisées', 'Décision citée', 'Humain si doute']
-  return (
-    <ol className="hidden items-center gap-2 text-xs text-muted xl:flex">
-      {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-2">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-soft text-[11px] font-semibold text-brand">{i + 1}</span>
-          {s}{i < steps.length - 1 && <ArrowRight size={12} className="text-slate-300" />}
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -153,9 +141,8 @@ function KitCard({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: 
   const d = KIT_DETAIL[c.case_id]
   const fake = c.expected_route === 'fraud_review'
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm">
-      <div className={`h-1 ${fake ? 'bg-rose-400' : 'bg-emerald-400'}`} />
-      <div className="flex flex-1 flex-col p-5">
+    <div className={`flex flex-col rounded-lg border border-line border-t-4 bg-white ${fake ? 'border-t-redpen' : 'border-t-emerald-500'}`}>
+            <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="font-mono text-xs text-muted">{c.case_id}</div>
@@ -166,7 +153,7 @@ function KitCard({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: 
         <p className="mt-2 text-sm leading-relaxed text-slate-600">{d?.pitch}</p>
         {d?.traps && (
           <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-slate-600">
-            {d.traps.map((t) => <li key={t} className="flex gap-1.5"><span className="text-rose-500">•</span>{t}</li>)}
+            {d.traps.map((t) => <li key={t} className="flex gap-1.5"><span className="text-redpen">•</span>{t}</li>)}
           </ul>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-muted">
@@ -186,7 +173,7 @@ function KitCard({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: 
 function CaseRow({ c, busy, onRun }: { c: CaseInfo; busy: string | null; onRun: (id: string) => void }) {
   return (
     <button onClick={() => onRun(c.case_id)} disabled={busy !== null}
-      className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3 text-left shadow-sm transition hover:border-blue-300 hover:shadow disabled:opacity-60">
+      className="group flex items-center justify-between gap-3 rounded-lg border border-line bg-white px-4 py-3 text-left transition hover:border-blue-300 disabled:opacity-60">
       <span className="min-w-0">
         <span className="block font-mono text-[11px] text-muted">{c.case_id}</span>
         <span className="block truncate text-sm font-medium">{TITLES[c.case_id] ?? c.title}</span>
@@ -210,7 +197,7 @@ function Dropzone({ busy, disabled, onFiles }: { busy: boolean; disabled: boolea
         onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = '' }} />
       <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}
         onClick={() => !disabled && input.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
+        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition ${
           over ? 'border-brand bg-brand-soft' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}>
         {busy ? <Loader2 size={22} className="animate-spin text-brand" /> : <Upload size={22} className="text-slate-400" />}
         <span className="text-sm font-medium">{busy ? 'Analyse en cours…' : 'Glisser les fichiers ici'}</span>

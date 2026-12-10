@@ -50,7 +50,7 @@ export default function MetricsPage() {
                 <td className="py-1 tabular">{k}{k === '0.50' && ' (retenu)'}</td><td className="py-1 tabular">{pct(v.precision)}</td><td className="py-1 tabular">{pct(v.recall)}</td>
               </tr>))}</tbody>
           </table>
-          <p className="mt-3 text-xs text-muted">Avec la règle « contradiction majeure → revue fraude », le rappel est de {pct(f.recall)} au seuil 0,50.</p>
+          <p className="mt-3 text-xs text-muted">Comme toute contradiction majeure envoie le dossier en revue fraude, le rappel réel est de {pct(f.recall)} au seuil 0,50.</p>
         </Card>
       </div>
 

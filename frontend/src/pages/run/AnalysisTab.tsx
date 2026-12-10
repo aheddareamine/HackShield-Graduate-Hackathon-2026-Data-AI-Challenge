@@ -18,7 +18,7 @@ export default function AnalysisTab({ run }: { run: RunDetail }) {
 }
 
 // ----------------------------------------------------------------------------- comparison matrix
-type Cell = { text: ReactNode; ids: string[] } | null
+type Cell = { text: ReactNode; sub?: ReactNode; ids: string[] } | null
 const COLS = ['Déclaration écrite', 'Déclaration orale', 'Devis', 'Photos', 'Contrat'] as const
 
 function Comparison({ run }: { run: RunDetail }) {
@@ -55,17 +55,17 @@ function Comparison({ run }: { run: RunDetail }) {
     { label: 'Zone endommagée', cells: [
       (area || desc) ? { text: regions(declaredRegions), ids: [area, desc].filter(Boolean).map((e) => e!.evidence_id) } : null,
       cell(trZone, regions(trZone?.attributes.regions)),
-      cell(docZone, docZone && <>{regions(docZone.attributes.regions)}<span className="block text-xs text-muted">{docZone.attributes.zone_text}</span></>),
+      docZone ? { text: regions(docZone.attributes.regions), sub: docZone.attributes.zone_text, ids: [docZone.evidence_id] } : null,
       photoCell, null] },
     { label: 'Montant', cells: [
-      est || req ? { text: <>{est && <>déclaré {eur(est.attributes.amount_eur)}</>}{req && <span className="block text-xs text-muted">demande {eur(req.attributes.amount_eur)}</span>}</>,
+      est || req ? { text: est ? <>déclaré {eur(est.attributes.amount_eur)}</> : null, sub: req && <>remboursement demandé {eur(req.attributes.amount_eur)}</>,
         ids: [est, req].filter(Boolean).map((e) => e!.evidence_id) } : null,
       null,
-      amt ? { text: <>{eur(amt.attributes.amount_eur)} TTC{lines && <span className="block text-xs text-muted">lignes {eur(lines.attributes.lines_sum_eur)} / HT {eur(lines.attributes.total_ht_eur)}</span>}</>,
+      amt ? { text: <>{eur(amt.attributes.amount_eur)} TTC</>, sub: lines && <>somme des lignes {eur(lines.attributes.lines_sum_eur)}, total HT {eur(lines.attributes.total_ht_eur)}</>,
         ids: [amt, lines].filter(Boolean).map((e) => e!.evidence_id) } : null,
       null, cell(ded, ded && <>franchise {eur(ded.attributes.deductible_eur)}</>)] },
     { label: 'Véhicule', cells: [
-      cell(veh, veh && [veh.attributes.model, veh.attributes.plate].filter(Boolean).join(' · ')), null,
+      cell(veh, veh && [veh.attributes.model, veh.attributes.plate].filter(Boolean).join(', ')), null,
       cell(plate, plate?.attributes.plate), null, null] },
   ]
 
@@ -78,14 +78,14 @@ function Comparison({ run }: { run: RunDetail }) {
 
   const shown = rows.filter((r) => r.cells.some(Boolean))
   return (
-    <Card title="Comparaison des sources" subtitle="chaque information, telle que chaque pièce la donne ; en rouge, ce qui se contredit" pad={false}>
+    <Card title="Comparaison des sources" subtitle="Ce que dit chaque pièce. Souligné en rouge : les pièces se contredisent. Surligné : à vérifier." pad={false}>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[900px] table-fixed text-sm">
           <thead>
-            <tr className="border-b border-line bg-slate-50/70 text-left text-xs font-medium text-muted">
-              <th className="w-44 px-5 py-2.5 font-medium"></th>
+            <tr className="border-y border-line text-left text-xs font-semibold text-brand">
+              <th className="w-32 px-5 py-2.5"></th>
               {COLS.map((c) => <th key={c} className="px-3 py-2.5 font-medium">{c}</th>)}
-              <th className="w-36 px-5 py-2.5 font-medium">Verdict</th>
+              <th className="w-36 px-4 py-2.5">Verdict</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -99,19 +99,21 @@ function Comparison({ run }: { run: RunDetail }) {
                   {r.cells.map((c, i) => (
                     <td key={i} className="px-3 py-3">
                       {c ? (
-                        <div className={`rounded-lg px-2.5 py-1.5 ${lv[i] === 'material' ? 'bg-rose-50 text-rose-900 ring-1 ring-rose-200'
-                          : lv[i] === 'weak' ? 'bg-amber-50 ring-1 ring-amber-200' : ''}`}>
-                          <div className="leading-snug">{c.text ?? '—'}</div>
+                        <div>
+                          <div className="leading-snug">
+                            <span className={lv[i] === 'material' ? 'mark-red' : lv[i] === 'weak' ? 'mark-yellow' : ''}>{c.text ?? '—'}</span>
+                          </div>
+                          {c.sub && <div className="mt-0.5 text-xs leading-snug text-muted">{c.sub}</div>}
                           <div className="mt-1 flex flex-wrap gap-1">{c.ids.filter((id) => byId.has(id)).slice(0, 2).map((id) => <Chip key={id} id={id} />)}</div>
                         </div>
                       ) : <Minus size={14} className="mt-1.5 text-slate-300" />}
                     </td>
                   ))}
-                  <td className="px-5 py-3">
-                    {verdict === 'bad' && <Badge t="red"><XCircle size={12} /> Contradiction</Badge>}
-                    {verdict === 'warn' && <Badge t="amber"><AlertTriangle size={12} /> À vérifier</Badge>}
-                    {verdict === 'ok' && <Badge t="green"><CheckCircle2 size={12} /> Concordant</Badge>}
-                    {verdict === 'partial' && <Badge><Minus size={12} /> Une seule source</Badge>}
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {verdict === 'bad' && <span className="flex items-center gap-1 text-sm font-semibold text-redpen"><XCircle size={14} /> Contradiction</span>}
+                    {verdict === 'warn' && <span className="flex items-center gap-1 text-sm font-medium text-amber-700"><AlertTriangle size={14} /> À vérifier</span>}
+                    {verdict === 'ok' && <span className="flex items-center gap-1 text-sm text-emerald-700"><CheckCircle2 size={14} /> Concordant</span>}
+                    {verdict === 'partial' && <span className="text-sm text-muted">Une seule source</span>}
                   </td>
                 </tr>
               )
@@ -126,8 +128,8 @@ function Comparison({ run }: { run: RunDetail }) {
 // ----------------------------------------------------------------------------- problems
 type Problem = { level: 'critical' | 'warn' | 'gap' | 'info'; title: string; text: string; action: string; ids: string[] }
 const LEVEL = {
-  critical: { label: 'Contradiction majeure', bar: 'bg-rose-500', tone: 'red' as const, icon: <OctagonAlert size={16} className="text-rose-600" /> },
-  warn: { label: 'À vérifier', bar: 'bg-amber-400', tone: 'amber' as const, icon: <AlertTriangle size={16} className="text-amber-600" /> },
+  critical: { label: 'Contradiction majeure', bar: 'bg-redpen', tone: 'red' as const, icon: <OctagonAlert size={16} className="text-redpen" /> },
+  warn: { label: 'À vérifier', bar: 'bg-marker', tone: 'amber' as const, icon: <AlertTriangle size={16} className="text-amber-600" /> },
   gap: { label: 'Pièce', bar: 'bg-amber-400', tone: 'amber' as const, icon: <CircleSlash size={16} className="text-amber-600" /> },
   info: { label: 'Information', bar: 'bg-slate-300', tone: 'neutral' as const, icon: <Info size={16} className="text-slate-500" /> },
 }
@@ -158,7 +160,7 @@ function Problems({ run }: { run: RunDetail }) {
 
   return (
     <Card title="Problèmes détectés" pad={false}
-      subtitle={list.length ? `${counts.critical} contradiction(s) majeure(s) · ${counts.warn} point(s) à vérifier · ${counts.gap} pièce(s) · ${counts.info} info`
+      subtitle={list.length ? `${counts.critical} contradiction(s) majeure(s), ${counts.warn} point(s) à vérifier, ${counts.gap} pièce(s) manquante(s), ${counts.info} remarque(s)`
         : undefined}>
       {list.length === 0 ? (
         <div className="flex items-center gap-2 p-5 text-sm text-emerald-700"><CheckCircle2 size={16} /> Aucun problème : les pièces concordent.</div>
@@ -174,7 +176,7 @@ function Problems({ run }: { run: RunDetail }) {
                   <Badge t={LEVEL[p.level].tone}>{LEVEL[p.level].label}</Badge>
                 </div>
                 <p className="mt-0.5 text-sm text-slate-600">{p.text}</p>
-                <p className="mt-1 text-sm text-brand">→ {p.action}</p>
+                <p className="mt-1 text-sm"><span className="font-semibold text-brand">À faire :</span> {p.action}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1">{p.ids.map((id) => <Chip key={id} id={id} />)}</div>
               </div>
             </li>
@@ -208,10 +210,10 @@ function Specialists({ run }: { run: RunDetail }) {
                   <span className="flex items-center gap-2 text-sm font-medium">
                     {t.status === 'ok' ? <CheckCircle2 size={15} className="text-emerald-600" />
                       : t.status === 'degraded' ? <AlertTriangle size={15} className="text-amber-600" />
-                      : <XCircle size={15} className="text-rose-600" />}
+                      : <XCircle size={15} className="text-redpen" />}
                     {STEP_LABEL[t.step] ?? t.step}
                   </span>
-                  <span className="text-xs tabular text-muted">{ids.length} preuve(s) · {t.duration_ms.toFixed(1)} ms</span>
+                  <span className="text-xs tabular text-muted">{ids.length} preuve(s), {t.duration_ms.toFixed(1)} ms</span>
                 </div>
                 {ids.length > 0 && (
                   <ul className="mt-1.5 space-y-1 pl-6">
@@ -223,7 +225,7 @@ function Specialists({ run }: { run: RunDetail }) {
                     {ids.length > 3 && <li className="text-xs text-muted">+ {ids.length - 3} autre(s)</li>}
                   </ul>
                 )}
-                {t.errors.map((e, k) => <p key={k} className="mt-1 pl-6 text-xs text-rose-700">{e}</p>)}
+                {t.errors.map((e, k) => <p key={k} className="mt-1 pl-6 text-xs text-redpen">{e}</p>)}
               </li>
             )
           })}

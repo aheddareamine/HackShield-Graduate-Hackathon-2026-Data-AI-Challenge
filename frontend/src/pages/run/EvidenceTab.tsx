@@ -17,7 +17,7 @@ export default function EvidenceTab({ run }: { run: RunDetail }) {
     (!q || `${e.evidence_id} ${e.claim}`.toLowerCase().includes(q.toLowerCase()))), [store, src, citedOnly, q])
   return (
     <div className="space-y-6">
-      <Card pad={false} title={`EvidenceStore · ${store.evidences.length} preuves`}
+      <Card pad={false} title={`${store.evidences.length} preuves dans l'EvidenceStore`}
         subtitle="la seule chose que l'arbitre voit ; cliquer un identifiant pour le détail"
         aside={
           <div className="flex flex-wrap items-center gap-2">

@@ -1,23 +1,38 @@
 @import "tailwindcss";
 
+/* Palette taken from the paper side of a claim: the blue and yellow of the
+   constat amiable, ballpoint ink, a highlighter and the reviewer's red pen. */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
-  --color-canvas: #f8fafc;
-  --color-brand: #1e3a8a;
-  --color-brand-soft: #eff4ff;
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --color-ink: #1b2333;
+  --color-muted: #5b6577;
+  --color-line: #dde2e8;
+  --color-canvas: #f3f5f7;
+  --color-brand: #2b59c3;
+  --color-brand-soft: #e8eefb;
+  --color-marker: #fbe38e;
+  --color-redpen: #c0262d;
 }
 
 html, body, #root { min-height: 100%; }
-body { @apply bg-canvas text-ink antialiased; font-feature-settings: "cv11", "ss01"; }
+body { @apply bg-canvas text-ink antialiased; font-size: 15px; }
+h1, h2, h3 { letter-spacing: -0.01em; }
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* Comparison table marks: red pen for a contradiction, highlighter for a doubt. */
+.mark-red { color: var(--color-redpen); text-decoration: underline 2px var(--color-redpen); text-underline-offset: 4px; }
+.mark-yellow { background: linear-gradient(transparent 35%, var(--color-marker) 35%, var(--color-marker) 90%, transparent 90%); padding: 0 2px; }
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 4px; }
+
 @keyframes slide-in { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 .animate-slide-in { animation: slide-in .18s ease-out; }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .animate-fade-in { animation: fade-in .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 @media print {
   .no-print { display: none !important; }
   body { background: white; }

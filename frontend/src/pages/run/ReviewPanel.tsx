@@ -22,10 +22,10 @@ export default function ReviewPanel({ run, onDone }: { run: RunDetail; onDone: (
 
   if (last) {
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-5 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-5 py-3 text-sm">
         <CheckCircle2 size={16} className="text-emerald-600" />
         <span>Revu par <b>{last.reviewer}</b> le {new Date(last.at).toLocaleString('fr-FR')} :
-          {' '}{ACTIONS.find((a) => a.id === last.action)?.label.toLowerCase()} · décision finale <b>{DECISION_LABEL[last.final_decision]}</b></span>
+          {' '}{ACTIONS.find((a) => a.id === last.action)?.label.toLowerCase()}, décision finale <b>{DECISION_LABEL[last.final_decision]}</b></span>
         {last.comment && <span className="text-muted">« {last.comment} »</span>}
       </div>
     )
@@ -39,13 +39,13 @@ export default function ReviewPanel({ run, onDone }: { run: RunDetail; onDone: (
     setBusy(false)
   }
   return (
-    <section className="no-print rounded-xl border border-line bg-white p-5 shadow-sm">
+    <section className="no-print rounded-lg border border-line bg-white p-5">
       <div className="flex items-center gap-2 text-sm font-semibold"><UserRound size={16} className="text-amber-600" /> Décision du gestionnaire</div>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <div className="flex rounded-lg bg-slate-100 p-0.5">
           {ACTIONS.map((a) => (
             <button key={a.id} onClick={() => setAction(a.id)}
-              className={`rounded-md px-3 py-1.5 text-sm transition ${action === a.id ? 'bg-white font-medium shadow-sm' : 'text-muted hover:text-ink'}`}>{a.label}</button>
+              className={`rounded-md px-3 py-1.5 text-sm transition ${action === a.id ? 'bg-white font-medium' : 'text-muted hover:text-ink'}`}>{a.label}</button>
           ))}
         </div>
         {action === 'override' && (
