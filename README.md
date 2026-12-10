@@ -1,19 +1,33 @@
 # VeriClaim Hackathon
 
-> ## Team OBORO: run our prototype (branch `BRANCH_OBORO`)
+> ## Équipe OBORO : lancer notre prototype (branche `BRANCH_OBORO`)
+>
+> Python 3.11+ suffit. Chaîne hors ligne et déterministe : aucune clé d'API, aucun modèle à télécharger, coût par dossier 0 €.
 >
 > ```bash
-> python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+> python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
 > pip install -r requirements.txt
-> python -m src.main synthetic all                    # the 4 mandatory cases
-> python -m src.main folder data/eval-split/tst-007 --letter   # a degraded case (corrupted photo)
-> python -m pytest                                    # 70 tests: 4 cases, perturbations, blind arbiter, validator
-> python -m src.evaluate                              # metrics -> results/metrics.json + results/evaluation-report.md
+> uvicorn src.api.main:app                            # interface : http://127.0.0.1:8000  · API : /docs
 > ```
 >
-> Fully offline and deterministic: no API key, no model download.
-> Docs: [architecture & technical choices](docs/architecture.md) - [evaluation protocol, results, limits](docs/evaluation.md).
-> Outputs: [`results/example-decision.json`](results/example-decision.json), [`results/example-evidence-store.json`](results/example-evidence-store.json).
+> L'interface (React, déjà compilée dans `frontend/dist`, Node inutile) propose 4 écrans :
+> **Dossiers** (lancer un cas fourni ou déposer un dossier) · **Détail du dossier** (décision, justification avec citations
+> cliquables vers l'EvidenceStore, signaux de fraude, étapes du traitement, projet de lettre) · **Revue** (file des dossiers
+> orientés vers un humain, action du gestionnaire enregistrée à côté de la décision automatique) · **Mesures**.
+>
+> En ligne de commande :
+>
+> ```bash
+> python -m src.main synthetic all                             # les 4 cas obligatoires
+> python -m src.main folder data/eval-split/tst-007 --letter   # un dossier dégradé (photo corrompue)
+> python -m pytest                                             # 76 tests : cas, perturbations, arbitre aveugle, validateur, API
+> python -m src.evaluate                                       # mesures -> results/metrics.json + results/evaluation-report.md
+> ```
+>
+> Pour modifier l'interface : `cd frontend && npm install && npm run dev` (proxy vers l'API sur :8000), puis `npm run build`.
+>
+> Documentation : [architecture et choix techniques](docs/architecture.md) · [protocole d'évaluation, résultats, limites](docs/evaluation.md).
+> Exemples de sorties : [`results/example-decision.json`](results/example-decision.json), [`results/example-evidence-store.json`](results/example-evidence-store.json).
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 

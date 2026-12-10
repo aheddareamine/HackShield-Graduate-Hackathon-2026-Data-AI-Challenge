@@ -154,3 +154,29 @@ mentions fraud.
 A signal on "vague wording" in the description (e.g. *alleged*, *overnight*) was
 tried and **removed**: it penalised honest claimants whose parked car was damaged
 without a witness, and its trigger words happened to match a dev case.
+
+## API and user interface
+
+`src/api/main.py` (FastAPI) is a thin layer over the orchestrator: it never decides anything itself.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/cases` | the 4 mandatory cases and the 15 held-out cases |
+| `POST /api/claims/run/{case_id}` | process a provided case |
+| `POST /api/claims/upload` | process an uploaded folder (`claim.json` + attachments); max 10 files of 15 MB, names sanitised, raw files deleted after processing; a broken `claim.json` gives an `invalid_input` result, not an HTTP error |
+| `GET /api/claims?needs_review=true` | review queue |
+| `GET /api/claims/{run_id}` · `/decision` · `/evidence` | full result, decision, EvidenceStore |
+| `POST /api/claims/{run_id}/review` | reviewer action: `approve`, `override` (comment required) or `request_documents` |
+| `GET /api/metrics` | `results/metrics.json` |
+
+Reviewer actions are stored next to the automated decision (in memory and appended to
+`results/reviews.jsonl`), never in place of it, so the audit trail keeps both. Errors are JSON
+(`{"error": {"code", "message"}}`) and never expose a stack trace.
+
+The React UI (`frontend/`, Vite + TypeScript + Tailwind) is in French for claim handlers. It is
+built into `frontend/dist`, which FastAPI serves at `/`, so running it needs only Python. Every
+citation in a decision is clickable and opens the cited EvidenceStore item.
+
+All user-facing text (evidence claims, signal descriptions, explanations, letters) is in French;
+machine values (decision, route, evidence kinds, signal names, error states) stay in English so
+they match the schema and the expected results. Contract clause text is quoted as provided.
