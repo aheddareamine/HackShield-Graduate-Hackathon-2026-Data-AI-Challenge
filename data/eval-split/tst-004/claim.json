@@ -1,0 +1,29 @@
+{
+  "claim_id": "TST-004",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-10-20",
+    "type": "collision",
+    "description": "Side collision at a roundabout, left door dented.",
+    "estimated_amount_eur": 7500
+  },
+  "policy": {
+    "policy_id": "POL-TST-004",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

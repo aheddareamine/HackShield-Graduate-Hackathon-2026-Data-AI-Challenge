@@ -1,0 +1,1591 @@
+{
+  "dev": {
+    "n_cases": 4,
+    "crashes": [],
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "joint_accuracy": 1.0,
+    "human_review_rate": 0.5,
+    "routing": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "human_or_fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ambiguous_cases_sent_to_human": "2/2"
+    },
+    "citations": {
+      "decisions_without_valid_citation_rate": 0.0,
+      "citations_existing_rate": 1.0,
+      "decisions_passing_support_rules_rate": 1.0,
+      "required_clause_recall": 1.0
+    },
+    "eligible_amount_exact_match": null,
+    "expected_error_state_detected": null,
+    "decisions_with_explanation_rate": 1.0,
+    "fraud": {
+      "review_threshold": 0.5,
+      "confusion_matrix": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 2
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "score_distribution": {
+        "min": 0.0,
+        "median": 0.10750000000000001,
+        "max": 0.5617,
+        "histogram": {
+          "0.0": 2,
+          "0.1": 1,
+          "0.5": 1
+        }
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "score_only_threshold_sweep": {
+        "0.10": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "0.20": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "0.30": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "0.40": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "0.50": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "operations": {
+      "latency_ms_mean": 4.8149999999999995,
+      "latency_ms_p95": 8.36,
+      "step_latency_ms_mean": {
+        "intake_validation": 0.9,
+        "form_agent": 0.26,
+        "policy_agent": 0.06,
+        "image_agent": 0.38,
+        "pdf_agent": 0.28,
+        "completeness_check": 0.02,
+        "fraud_aggregator": 0.0,
+        "contract_reasoner": 0.33,
+        "coherence_auditor": 0.15,
+        "schema_validation": 0.0,
+        "arbiter": 0.24
+      },
+      "step_status_counts": {
+        "intake_validation": {
+          "ok": 4
+        },
+        "form_agent": {
+          "ok": 4
+        },
+        "policy_agent": {
+          "ok": 4
+        },
+        "image_agent": {
+          "ok": 4
+        },
+        "pdf_agent": {
+          "ok": 4
+        },
+        "completeness_check": {
+          "ok": 4
+        },
+        "fraud_aggregator": {
+          "ok": 4
+        },
+        "contract_reasoner": {
+          "ok": 4
+        },
+        "coherence_auditor": {
+          "ok": 4
+        },
+        "schema_validation": {
+          "ok": 4
+        },
+        "arbiter": {
+          "ok": 4
+        }
+      },
+      "schema_errors": 0,
+      "rejected_outputs": 0,
+      "safe_fallbacks": 0
+    },
+    "cases": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "scenario": null,
+        "expected": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": 1550.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-period",
+          "ev-policy-coverage",
+          "ev-contract-c-01",
+          "C-01",
+          "ev-image-damage-left-side",
+          "ev-form-description",
+          "ev-pdf-repair-estimate-amount",
+          "ev-policy-deductible",
+          "ev-contract-c-05",
+          "C-05"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 8.36,
+        "review_reasons": []
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "scenario": null,
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.17,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-repair-estimate",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.04,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "scenario": null,
+        "expected": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "correct": true,
+        "fraud_score": 0.5617,
+        "fraud_risk": "high",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-form-estimated-amount",
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-amount",
+          "ev-pdf-repair-estimate-date",
+          "C-04",
+          "ev-contract-c-01",
+          "ev-form-description",
+          "C-01",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.42,
+        "review_reasons": [
+          "fraud score 0.56 / consistency 'inconsistent'",
+          "[material] amount_mismatch: declared amount 9800 EUR vs repair estimate 1850 EUR (x5.3) (weight=0.35, confidence=0.97, evidence=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])",
+          "[material] document_predates_incident: repair estimate dated 2026-11-18 is 7 day(s) before the declared incident (2026-11-25) (weight=0.30, confidence=0.95, evidence=[ev-form-incident-date, ev-pdf-repair-estimate-date])"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "scenario": null,
+        "expected": {
+          "decision": "not_covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "not_covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.045,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-description",
+          "ev-contract-c-02",
+          "ev-policy-coverage",
+          "C-02"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 4.44,
+        "review_reasons": []
+      }
+    ]
+  },
+  "test": {
+    "n_cases": 15,
+    "crashes": [],
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "joint_accuracy": 1.0,
+    "human_review_rate": 0.7333333333333333,
+    "routing": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "human_or_fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ambiguous_cases_sent_to_human": "11/11"
+    },
+    "citations": {
+      "decisions_without_valid_citation_rate": 0.0,
+      "citations_existing_rate": 1.0,
+      "decisions_passing_support_rules_rate": 1.0,
+      "required_clause_recall": 1.0
+    },
+    "eligible_amount_exact_match": 1.0,
+    "expected_error_state_detected": null,
+    "decisions_with_explanation_rate": 1.0,
+    "fraud": {
+      "review_threshold": 0.5,
+      "confusion_matrix": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 7
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "score_distribution": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.3395,
+        "histogram": {
+          "0.0": 12,
+          "0.3": 1,
+          "0.2": 2
+        }
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "score_only_threshold_sweep": {
+        "0.10": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "0.20": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "0.30": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "0.40": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": null
+        },
+        "0.50": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": null
+        }
+      }
+    },
+    "operations": {
+      "latency_ms_mean": 8.211333333333334,
+      "latency_ms_p95": 25.52,
+      "step_latency_ms_mean": {
+        "intake_validation": 0.38,
+        "form_agent": 0.08,
+        "policy_agent": 0.05,
+        "image_agent": 1.95,
+        "pdf_agent": 3.35,
+        "completeness_check": 0.02,
+        "fraud_aggregator": 0.0,
+        "contract_reasoner": 0.2,
+        "coherence_auditor": 0.13,
+        "schema_validation": 0.0,
+        "arbiter": 0.23
+      },
+      "step_status_counts": {
+        "intake_validation": {
+          "ok": 14,
+          "degraded": 1
+        },
+        "form_agent": {
+          "ok": 15
+        },
+        "policy_agent": {
+          "ok": 15
+        },
+        "image_agent": {
+          "ok": 14,
+          "degraded": 1
+        },
+        "pdf_agent": {
+          "ok": 15
+        },
+        "completeness_check": {
+          "ok": 15
+        },
+        "fraud_aggregator": {
+          "ok": 15
+        },
+        "contract_reasoner": {
+          "ok": 15
+        },
+        "coherence_auditor": {
+          "ok": 15
+        },
+        "schema_validation": {
+          "ok": 15
+        },
+        "arbiter": {
+          "ok": 15
+        }
+      },
+      "schema_errors": 0,
+      "rejected_outputs": 0,
+      "safe_fallbacks": 0
+    },
+    "cases": [
+      {
+        "claim_id": "TST-001",
+        "scenario": "clean rear collision, PDF estimate",
+        "expected": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": 2000.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-period",
+          "ev-policy-coverage",
+          "ev-contract-c-01",
+          "C-01",
+          "ev-image-rear",
+          "ev-form-description",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible",
+          "ev-contract-c-05",
+          "C-05"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 51.31,
+        "review_reasons": []
+      },
+      {
+        "claim_id": "TST-002",
+        "scenario": "glass claim: contract has no glass clause -> no invented coverage",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-contract-c-05",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "C-04",
+          "C-05"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 4.14,
+        "review_reasons": [
+          "no retrieved clause establishes coverage for this incident type"
+        ]
+      },
+      {
+        "claim_id": "TST-003",
+        "scenario": "no damage photo",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-damage-image",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.87,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a usable photo of the damage."
+        ]
+      },
+      {
+        "claim_id": "TST-004",
+        "scenario": "declared amount 3.6x the estimate",
+        "expected": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "correct": true,
+        "fraud_score": 0.3395,
+        "fraud_risk": "medium",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-form-estimated-amount",
+          "ev-pdf-estimate-amount",
+          "C-04",
+          "ev-contract-c-01",
+          "ev-form-description",
+          "C-01",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 4.79,
+        "review_reasons": [
+          "fraud score 0.34 / consistency 'inconsistent'",
+          "[material] amount_mismatch: declared amount 7500 EUR vs repair estimate 2100 EUR (x3.6) (weight=0.35, confidence=0.97, evidence=[ev-form-estimated-amount, ev-pdf-estimate-amount])"
+        ]
+      },
+      {
+        "claim_id": "TST-005",
+        "scenario": "mechanical failure, type not declared (must be inferred)",
+        "expected": {
+          "decision": "not_covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "not_covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-description",
+          "ev-contract-c-02",
+          "ev-policy-coverage",
+          "C-02"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 3.51,
+        "review_reasons": []
+      },
+      {
+        "claim_id": "TST-006",
+        "scenario": "incident before policy start",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-01",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "C-01"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.54,
+        "review_reasons": [
+          "C-01 conditions not met: {\"incident_is_collision\": true, \"policy_covers_collision\": true, \"incident_within_policy_period\": false, \"damage_consistent_with_event\": \"evaluated by the coherence auditor (see consistency section)\"}"
+        ]
+      },
+      {
+        "claim_id": "TST-007",
+        "scenario": "corrupted JPEG",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-damage-image",
+          "ev-image-photo-unreadable",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "low_quality",
+          "needs_human_review"
+        ],
+        "latency_ms": 25.52,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a usable photo of the damage (the supplied image is unreadable).",
+          "The image 'photo.jpg' is unusable: image cannot be decoded: cannot identify image file '/home/ouimaison/HackShield/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/eval-split/tst-007/photo.jpg'"
+        ]
+      },
+      {
+        "claim_id": "TST-008",
+        "scenario": "raster photo, offline mode cannot assess damage",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-damage-image",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 5.34,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a usable photo of the damage (images were supplied but none could be assessed)."
+        ]
+      },
+      {
+        "claim_id": "TST-009",
+        "scenario": "French wording, dd/mm/yyyy date, sub-total + total",
+        "expected": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": 1280.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-period",
+          "ev-policy-coverage",
+          "ev-contract-c-01",
+          "C-01",
+          "ev-image-cote-droit",
+          "ev-form-description",
+          "ev-pdf-devis-amount",
+          "ev-policy-deductible",
+          "ev-contract-c-05",
+          "C-05"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 3.82,
+        "review_reasons": []
+      },
+      {
+        "claim_id": "TST-010",
+        "scenario": "theft: no theft clause in the contract",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-contract-c-05",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "C-04",
+          "C-05"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.36,
+        "review_reasons": [
+          "no retrieved clause establishes coverage for this incident type"
+        ]
+      },
+      {
+        "claim_id": "TST-011",
+        "scenario": "estimate dated 5 days before the incident",
+        "expected": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "correct": true,
+        "fraud_score": 0.285,
+        "fraud_risk": "medium",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-date",
+          "C-04",
+          "ev-contract-c-01",
+          "ev-form-description",
+          "C-01",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.88,
+        "review_reasons": [
+          "fraud score 0.28 / consistency 'inconsistent'",
+          "[material] document_predates_incident: repair estimate dated 2026-09-20 is 5 day(s) before the declared incident (2026-09-25) (weight=0.30, confidence=0.95, evidence=[ev-form-incident-date, ev-pdf-estimate-date])"
+        ]
+      },
+      {
+        "claim_id": "TST-012",
+        "scenario": "declared front damage, photo and estimate show rear",
+        "expected": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "correct": true,
+        "fraud_score": 0.225,
+        "fraud_risk": "medium",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-form-description",
+          "ev-image-rear",
+          "C-04",
+          "ev-contract-c-01",
+          "C-01",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.78,
+        "review_reasons": [
+          "fraud score 0.23 / consistency 'inconsistent'",
+          "[material] damage_location_contradiction: claimant declares damage at ['front'] but photos show damage at ['rear'] (weight=0.25, confidence=0.90, evidence=[ev-form-description, ev-image-rear])"
+        ]
+      },
+      {
+        "claim_id": "TST-013",
+        "scenario": "unsupported .docx attachment",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-intake-unsupported-statement",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 3.15,
+        "review_reasons": [
+          "The attachment 'statement.docx' could not be processed (unsupported file type '.docx')."
+        ]
+      },
+      {
+        "claim_id": "TST-014",
+        "scenario": "incident date missing in the form",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date-missing",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 3.06,
+        "review_reasons": [
+          "The incident date is missing or unreadable in the claim form."
+        ]
+      },
+      {
+        "claim_id": "TST-015",
+        "scenario": "clean front collision",
+        "expected": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": 2620.0,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-incident-type",
+          "ev-policy-period",
+          "ev-policy-coverage",
+          "ev-contract-c-01",
+          "C-01",
+          "ev-image-front",
+          "ev-form-description",
+          "ev-pdf-estimate-amount",
+          "ev-policy-deductible",
+          "ev-contract-c-05",
+          "C-05"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 3.1,
+        "review_reasons": []
+      }
+    ]
+  },
+  "perturbation": {
+    "n_cases": 16,
+    "crashes": [],
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "joint_accuracy": 1.0,
+    "human_review_rate": 0.9375,
+    "routing": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "human_or_fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ambiguous_cases_sent_to_human": "15/15"
+    },
+    "citations": {
+      "decisions_without_valid_citation_rate": 0.0,
+      "citations_existing_rate": 1.0,
+      "decisions_passing_support_rules_rate": 1.0,
+      "required_clause_recall": null
+    },
+    "eligible_amount_exact_match": null,
+    "expected_error_state_detected": "9/9",
+    "decisions_with_explanation_rate": 1.0,
+    "fraud": {
+      "review_threshold": 0.5,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0
+      },
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "score_distribution": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.3395,
+        "histogram": {
+          "0.0": 14,
+          "0.2": 1,
+          "0.3": 1
+        }
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "score_only_threshold_sweep": {
+        "0.10": {
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "0.20": {
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "0.30": {
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "0.40": {
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "0.50": {
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      }
+    },
+    "operations": {
+      "latency_ms_mean": 2.729375,
+      "latency_ms_p95": 3.53,
+      "step_latency_ms_mean": {
+        "intake_validation": 0.23,
+        "form_agent": 0.06,
+        "policy_agent": 0.04,
+        "image_agent": 0.25,
+        "pdf_agent": 0.13,
+        "completeness_check": 0.03,
+        "fraud_aggregator": 0.0,
+        "contract_reasoner": 0.17,
+        "coherence_auditor": 0.1,
+        "schema_validation": 0.0,
+        "arbiter": 0.17,
+        "specialists": 0.0
+      },
+      "step_status_counts": {
+        "intake_validation": {
+          "ok": 12,
+          "degraded": 4
+        },
+        "form_agent": {
+          "ok": 14
+        },
+        "policy_agent": {
+          "ok": 14
+        },
+        "image_agent": {
+          "ok": 13,
+          "degraded": 1
+        },
+        "pdf_agent": {
+          "ok": 12,
+          "degraded": 2
+        },
+        "completeness_check": {
+          "ok": 14
+        },
+        "fraud_aggregator": {
+          "ok": 16
+        },
+        "contract_reasoner": {
+          "ok": 16
+        },
+        "coherence_auditor": {
+          "ok": 16
+        },
+        "schema_validation": {
+          "ok": 16
+        },
+        "arbiter": {
+          "ok": 16
+        },
+        "specialists": {
+          "skipped": 2
+        }
+      },
+      "schema_errors": 0,
+      "rejected_outputs": 0,
+      "safe_fallbacks": 0
+    },
+    "cases": [
+      {
+        "claim_id": "CLM-SYN-001+remove_repair_estimate",
+        "scenario": "repair estimate removed from the file",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-repair-estimate",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.7,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+remove_damage_photo",
+        "scenario": "damage photo removed",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-damage-image",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.89,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a usable photo of the damage."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+declared_file_missing",
+        "scenario": "estimate listed in the form but absent on disk",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-intake-missing-file-repair-estimate",
+          "ev-completeness-missing-repair-estimate",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 2.64,
+        "review_reasons": [
+          "The attachment 'repair-estimate.txt' is listed in the claim but the file is absent.",
+          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+corrupted_image",
+        "scenario": "SVG bytes corrupted",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-damage-image",
+          "ev-image-damage-left-side-unreadable",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "low_quality",
+          "needs_human_review"
+        ],
+        "latency_ms": 3.06,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a usable photo of the damage (the supplied image is unreadable).",
+          "The image 'damage-left-side.svg' is unusable: SVG is not well-formed XML: not well-formed (invalid token): line 1, column 0"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+empty_image",
+        "scenario": "0-byte image",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-damage-image",
+          "ev-intake-unsupported-damage-left-side",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 2.86,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a usable photo of the damage.",
+          "The attachment 'damage-left-side.svg' could not be processed (empty file)."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+unreadable_document",
+        "scenario": "estimate replaced by binary data",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-repair-estimate",
+          "ev-pdf-repair-estimate-unreadable",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "low_quality",
+          "needs_human_review"
+        ],
+        "latency_ms": 3.19,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount (a document was supplied but could not be used).",
+          "The document 'repair-estimate.txt' is unusable: document is empty or binary/garbled"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+estimate_without_total",
+        "scenario": "total amount removed",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-repair-estimate",
+          "ev-pdf-repair-estimate-amount-missing",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "extraction_failed",
+          "needs_human_review"
+        ],
+        "latency_ms": 2.89,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a readable repair estimate with a total amount (a document was supplied but could not be used).",
+          "No total amount could be extracted from 'repair-estimate.txt'."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+unsupported_attachment",
+        "scenario": "unsupported .exe attached",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-intake-unsupported-notes",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 3.53,
+        "review_reasons": [
+          "The attachment 'notes.exe' could not be processed (unsupported file type '.exe')."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+date_before_policy",
+        "scenario": "incident date moved before the policy start date",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-01",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "C-01"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.18,
+        "review_reasons": [
+          "C-01 conditions not met: {\"incident_is_collision\": true, \"policy_covers_collision\": true, \"incident_within_policy_period\": false, \"damage_consistent_with_event\": \"evaluated by the coherence auditor (see consistency section)\"}"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+date_after_estimate",
+        "scenario": "incident date moved after the estimate date",
+        "expected": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "correct": true,
+        "fraud_score": 0.285,
+        "fraud_risk": "medium",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-form-incident-date",
+          "ev-pdf-repair-estimate-date",
+          "C-04",
+          "ev-contract-c-01",
+          "ev-form-description",
+          "C-01",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.01,
+        "review_reasons": [
+          "fraud score 0.28 / consistency 'inconsistent'",
+          "[material] document_predates_incident: repair estimate dated 2026-11-18 is 10 day(s) before the declared incident (2026-11-28) (weight=0.30, confidence=0.95, evidence=[ev-form-incident-date, ev-pdf-repair-estimate-date])"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+unparseable_date",
+        "scenario": "date in free text",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-date-missing",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 3.08,
+        "review_reasons": [
+          "The incident date is missing or unreadable in the claim form."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+inflated_amount",
+        "scenario": "declared amount x3.2 vs estimate",
+        "expected": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "fraud_review"
+        },
+        "correct": true,
+        "fraud_score": 0.3395,
+        "fraud_risk": "medium",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-contract-c-04",
+          "ev-form-estimated-amount",
+          "ev-pdf-repair-estimate-amount",
+          "C-04",
+          "ev-contract-c-01",
+          "ev-form-description",
+          "C-01",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.17,
+        "review_reasons": [
+          "fraud score 0.34 / consistency 'inconsistent'",
+          "[material] amount_mismatch: declared amount 6000 EUR vs repair estimate 1850 EUR (x3.2) (weight=0.35, confidence=0.97, evidence=[ev-form-estimated-amount, ev-pdf-repair-estimate-amount])"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+missing_claim_json",
+        "scenario": "claim.json deleted",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-intake-claim-form-invalid",
+          "C-03"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 0.66,
+        "review_reasons": [
+          "claim form unusable"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-001+invalid_json",
+        "scenario": "claim.json not parseable",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-intake-claim-form-invalid",
+          "C-03"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "invalid_input",
+          "needs_human_review"
+        ],
+        "latency_ms": 0.59,
+        "review_reasons": [
+          "claim form unusable"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-004+exclusion_without_estimate",
+        "scenario": "exclusion still decidable when the (irrelevant) estimate is removed",
+        "expected": {
+          "decision": "not_covered",
+          "route": "automatic"
+        },
+        "predicted": {
+          "decision": "not_covered",
+          "route": "automatic"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "low",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-form-incident-type",
+          "ev-form-description",
+          "ev-contract-c-02",
+          "ev-policy-coverage",
+          "C-02"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [],
+        "latency_ms": 2.42,
+        "review_reasons": []
+      },
+      {
+        "claim_id": "CLM-SYN-001+missing_description",
+        "scenario": "incident description emptied",
+        "expected": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "predicted": {
+          "decision": "undetermined",
+          "route": "human_review"
+        },
+        "correct": true,
+        "fraud_score": 0.0,
+        "fraud_risk": "unknown",
+        "eligible_amount_eur": null,
+        "citations": [
+          "ev-completeness-missing-description",
+          "C-03",
+          "ev-contract-c-03",
+          "ev-form-incident-type"
+        ],
+        "required_citations_present": true,
+        "citation_valid": true,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.8,
+        "review_reasons": [
+          "Required evidence missing for a 'collision' claim: a description of the incident."
+        ]
+      }
+    ]
+  },
+  "extraction_test": {
+    "field_exact_match": {
+      "doc_amount_eur": "14/14",
+      "doc_date": "15/15",
+      "incident_type": "15/15",
+      "image_region": "10/10"
+    },
+    "overall": 1.0,
+    "misses": []
+  },
+  "cost": {
+    "mode": "offline, no model API",
+    "cost_eur_per_claim": 0.0
+  }
+}

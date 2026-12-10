@@ -1,0 +1,29 @@
+{
+  "claim_id": "TST-011",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-09-25",
+    "type": "collision",
+    "description": "Door hit by another car in a car park, left door dented.",
+    "estimated_amount_eur": 1300
+  },
+  "policy": {
+    "policy_id": "POL-TST-011",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

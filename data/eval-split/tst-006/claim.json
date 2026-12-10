@@ -1,0 +1,29 @@
+{
+  "claim_id": "TST-006",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-08-20",
+    "type": "collision",
+    "description": "Rear collision in a traffic jam.",
+    "estimated_amount_eur": 1700
+  },
+  "policy": {
+    "policy_id": "POL-TST-006",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-09-01",
+    "effective_to": "2027-08-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "rear.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

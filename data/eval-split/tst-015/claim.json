@@ -1,0 +1,31 @@
+{
+  "claim_id": "TST-015",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-06-18",
+    "type": "collision",
+    "description": "Low-speed front collision in traffic, front bumper and headlight damaged.",
+    "estimated_amount_eur": 3120
+  },
+  "policy": {
+    "policy_id": "POL-TST-015",
+    "coverage": [
+      "collision_damage",
+      "glass"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ],
+  "declared_at": "2026-06-18T19:00:00Z"
+}

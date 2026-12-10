@@ -1,0 +1,28 @@
+{
+  "claim_id": "TST-014",
+  "domain": "auto",
+  "incident": {
+    "type": "collision",
+    "description": "Front collision, bumper damaged.",
+    "estimated_amount_eur": 1000
+  },
+  "policy": {
+    "policy_id": "POL-TST-014",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "front.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

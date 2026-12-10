@@ -1,0 +1,30 @@
+{
+  "claim_id": "TST-002",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-09-14",
+    "type": "glass",
+    "description": "Stone chip cracked the windshield on the motorway.",
+    "estimated_amount_eur": 650
+  },
+  "policy": {
+    "policy_id": "POL-TST-002",
+    "coverage": [
+      "collision_damage",
+      "glass"
+    ],
+    "deductible_eur": 0,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "windshield.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "quote.txt"
+    }
+  ]
+}

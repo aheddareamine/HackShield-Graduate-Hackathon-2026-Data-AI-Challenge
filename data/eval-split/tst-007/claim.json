@@ -1,0 +1,29 @@
+{
+  "claim_id": "TST-007",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-10-11",
+    "type": "collision",
+    "description": "Hit a bollard while reversing, rear bumper cracked.",
+    "estimated_amount_eur": 1200
+  },
+  "policy": {
+    "policy_id": "POL-TST-007",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo.jpg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

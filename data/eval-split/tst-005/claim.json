@@ -1,0 +1,24 @@
+{
+  "claim_id": "TST-005",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-08-30",
+    "description": "Gearbox failure on the highway, no accident.",
+    "estimated_amount_eur": 2950
+  },
+  "policy": {
+    "policy_id": "POL-TST-005",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 250,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "pdf",
+      "path": "devis.txt"
+    }
+  ]
+}

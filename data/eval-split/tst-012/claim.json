@@ -1,0 +1,29 @@
+{
+  "claim_id": "TST-012",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-10-28",
+    "type": "collision",
+    "description": "Front collision with a low wall, front bumper damaged.",
+    "estimated_amount_eur": 1900
+  },
+  "policy": {
+    "policy_id": "POL-TST-012",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "rear.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

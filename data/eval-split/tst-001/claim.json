@@ -1,0 +1,30 @@
+{
+  "claim_id": "TST-001",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-10-05",
+    "type": "collision",
+    "description": "Rear-ended at a red light, rear bumper pushed in.",
+    "estimated_amount_eur": 2400
+  },
+  "policy": {
+    "policy_id": "POL-TST-001",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 400,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "rear.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.pdf"
+    }
+  ],
+  "declared_at": "2026-10-06T08:00:00Z"
+}

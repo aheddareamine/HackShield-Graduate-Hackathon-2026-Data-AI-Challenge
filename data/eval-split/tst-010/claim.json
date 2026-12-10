@@ -1,0 +1,26 @@
+{
+  "claim_id": "TST-010",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-10-12",
+    "type": "theft",
+    "description": "Vehicle stolen from the street overnight.",
+    "estimated_amount_eur": 14000
+  },
+  "policy": {
+    "policy_id": "POL-TST-010",
+    "coverage": [
+      "collision_damage",
+      "theft"
+    ],
+    "deductible_eur": 500,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "pdf",
+      "path": "pv.txt"
+    }
+  ]
+}

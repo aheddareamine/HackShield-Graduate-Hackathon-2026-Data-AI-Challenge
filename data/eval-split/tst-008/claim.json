@@ -1,0 +1,29 @@
+{
+  "claim_id": "TST-008",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-07-03",
+    "type": "collision",
+    "description": "Minor collision in a car park, right side scratched.",
+    "estimated_amount_eur": 800
+  },
+  "policy": {
+    "policy_id": "POL-TST-008",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "photo.png"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    }
+  ]
+}

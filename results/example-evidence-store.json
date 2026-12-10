@@ -1,0 +1,282 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001#/incident/description",
+      "claim": "The claimant describes the incident as: \"Lateral impact while parking.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "description",
+        "text": "Lateral impact while parking.",
+        "regions": [
+          "side"
+        ],
+        "declared_severity": null
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001#/estimated_amount_eur",
+      "claim": "The claimant estimates the loss at 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "estimated_amount",
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001#/incident/date",
+      "claim": "The declared incident date is 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "incident_date",
+        "incident_date": "2026-11-17"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-001#/incident/type",
+      "claim": "The incident type is 'collision' (declared).",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "incident_type",
+        "incident_type": "collision",
+        "inferred": false,
+        "required_coverage": "collision_damage"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#svg-structure",
+      "claim": "Image 'damage-left-side.svg' shows moderate damage (side).",
+      "confidence": 0.9,
+      "attributes": {
+        "kind": "damage_assessment",
+        "file": "damage-left-side.svg",
+        "method": "svg-structure",
+        "regions": [
+          "side"
+        ],
+        "severity": "moderate",
+        "damage_visible": true,
+        "damage_area_ratio": 0.0964,
+        "labels": [
+          "Illustration synthetique d'un dommage lateral",
+          "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+          "DONNEE SYNTHETIQUE - DOMMAGE LATERAL",
+          "Zone a analyser : portiere avant gauche"
+        ],
+        "assessed": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-repair-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#total",
+      "claim": "Document 'repair-estimate.txt' states a total of 1850.00 EUR.",
+      "confidence": 0.97,
+      "attributes": {
+        "kind": "document_amount",
+        "file": "repair-estimate.txt",
+        "doc_type": "repair_estimate",
+        "amount_eur": 1850.0,
+        "candidates": [
+          1850.0
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-repair-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#date",
+      "claim": "Document 'repair-estimate.txt' is dated 2026-11-18.",
+      "confidence": 0.95,
+      "attributes": {
+        "kind": "document_date",
+        "file": "repair-estimate.txt",
+        "doc_type": "repair_estimate",
+        "date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-repair-estimate-doctype",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#plain-text",
+      "claim": "Document 'repair-estimate.txt' is a repair estimate (ref. DEV-001).",
+      "confidence": 0.9,
+      "attributes": {
+        "kind": "document_type",
+        "file": "repair-estimate.txt",
+        "doc_type": "repair_estimate",
+        "reference": "DEV-001",
+        "regions": [
+          "side"
+        ],
+        "zone_text": "aile avant gauche et portiere avant gauche",
+        "extraction_method": "plain-text"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-repair-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#zone",
+      "claim": "Document 'repair-estimate.txt' concerns: aile avant gauche et portiere avant gauche.",
+      "confidence": 0.9,
+      "attributes": {
+        "kind": "document_zone",
+        "file": "repair-estimate.txt",
+        "doc_type": "repair_estimate",
+        "regions": [
+          "side"
+        ],
+        "zone_text": "aile avant gauche et portiere avant gauche"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#coverage",
+      "claim": "Policy POL-SYN-AUTO-001 covers collision_damage, theft, glass; the declared incident needs 'collision_damage': covered.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "policy_coverage",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "required_coverage": "collision_damage",
+        "incident_type_covered": true,
+        "product": "auto-premium"
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#deductible",
+      "claim": "The policy deductible is 300 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "policy_deductible",
+        "deductible_eur": 300.0
+      }
+    },
+    {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policy:POL-SYN-AUTO-001#effective_dates",
+      "claim": "Policy POL-SYN-AUTO-001 is effective from 2026-01-01 to 2026-12-31; incident within period: yes.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "policy_period",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "incident_in_period": true,
+        "days_since_policy_start": 320
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage): Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "retrieval_score": 1.23,
+        "retrieved_by": [
+          "bm25",
+          "trigger"
+        ],
+        "applies": true,
+        "exclusion": false,
+        "conditions": {
+          "incident_is_collision": true,
+          "policy_covers_collision": true,
+          "incident_within_policy_period": true,
+          "damage_consistent_with_event": "evaluated by the coherence auditor (see consistency section)"
+        },
+        "supporting_evidence_ids": [
+          "ev-form-incident-type",
+          "ev-policy-coverage",
+          "ev-policy-period",
+          "ev-form-incident-date"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure): Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-02",
+        "title": "Mechanical failure",
+        "text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "retrieval_score": 2.673,
+        "retrieved_by": [
+          "bm25"
+        ],
+        "applies": false,
+        "exclusion": true,
+        "conditions": {
+          "incident_is_mechanical_failure": false,
+          "no_insured_collision": false
+        },
+        "supporting_evidence_ids": [
+          "ev-form-incident-type",
+          "ev-form-description",
+          "ev-policy-coverage"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible): When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "contract_clause",
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "retrieval_score": 4.756,
+        "retrieved_by": [
+          "bm25",
+          "trigger"
+        ],
+        "applies": true,
+        "exclusion": false,
+        "conditions": {
+          "deductible_eur": 300.0,
+          "only_if_claim_accepted": true
+        },
+        "supporting_evidence_ids": [
+          "ev-policy-deductible"
+        ]
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}

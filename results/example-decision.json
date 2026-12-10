@@ -1,0 +1,67 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "needs_human_review": false,
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "deductible_eur": 300.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-policy-period",
+    "ev-policy-coverage",
+    "ev-contract-c-01",
+    "C-01",
+    "ev-image-damage-left-side",
+    "ev-form-description",
+    "ev-pdf-repair-estimate-amount",
+    "ev-policy-deductible",
+    "ev-contract-c-05",
+    "C-05"
+  ],
+  "statements": [
+    {
+      "text": "The incident (collision, 2026-11-17) falls within the policy period and the collision cover is active.",
+      "evidence_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "text": "The photos show damage consistent with the declaration: Image 'damage-left-side.svg' shows moderate damage (side).",
+      "evidence_ids": [
+        "ev-image-damage-left-side",
+        "ev-form-description"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "text": "Eligible amount = repair estimate 1850.00 EUR - deductible 300.00 EUR = 1550.00 EUR.",
+      "evidence_ids": [
+        "ev-pdf-repair-estimate-amount",
+        "ev-policy-deductible",
+        "ev-contract-c-05"
+      ],
+      "clause_ids": [
+        "C-05"
+      ]
+    }
+  ],
+  "confidence": 0.9,
+  "review_reasons": [],
+  "error_states": [],
+  "explanation": "Covered collision (C-01). Eligible amount 1550.00 EUR after the 300 EUR deductible (C-05).",
+  "arbiter": "rules-v1",
+  "disclaimer": null
+}

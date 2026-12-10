@@ -1,0 +1,25 @@
+{
+  "claim_id": "TST-003",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-11-02",
+    "type": "collision",
+    "description": "Scraped the left door against a pillar.",
+    "estimated_amount_eur": 900
+  },
+  "policy": {
+    "policy_id": "POL-TST-003",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "pdf",
+      "path": "devis.txt"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "claim_id": "TST-013",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-10-02",
+    "type": "collision",
+    "description": "Side collision at low speed, left door dented.",
+    "estimated_amount_eur": 1100
+  },
+  "policy": {
+    "policy_id": "POL-TST-013",
+    "coverage": [
+      "collision_damage"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "side.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "estimate.txt"
+    },
+    {
+      "type": "document",
+      "path": "statement.docx"
+    }
+  ]
+}

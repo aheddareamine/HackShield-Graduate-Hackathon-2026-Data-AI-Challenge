@@ -1,0 +1,30 @@
+{
+  "claim_id": "TST-009",
+  "domain": "auto",
+  "incident": {
+    "date": "2026-11-08",
+    "location": "Parking d'un supermarche",
+    "description": "Accrochage avec un poteau en sortant du parking, portiere arriere droite enfoncee.",
+    "estimated_amount_eur": 1500
+  },
+  "policy": {
+    "policy_id": "POL-TST-009",
+    "coverage": [
+      "dommages collision"
+    ],
+    "deductible_eur": 300,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31"
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "cote-droit.svg"
+    },
+    {
+      "type": "pdf",
+      "path": "devis.txt"
+    }
+  ],
+  "declared_at": "2026-11-09T10:00:00Z"
+}
