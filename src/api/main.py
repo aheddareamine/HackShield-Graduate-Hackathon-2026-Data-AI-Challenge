@@ -9,8 +9,10 @@ never instead of it, so the audit trail keeps both.
 from __future__ import annotations
 
 import json
+import mimetypes
 import re
 import shutil
+import tempfile
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -19,18 +21,29 @@ from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from configs.config import RESULTS_DIR, ROOT, SYNTHETIC_DIR
-from src.agents.validator import load_claim_folder, load_synthetic_case
-from src.models.decision import PipelineResult
+from configs.config import DEFAULT_CONTRACT
+from src.agents.contract_reasoner import parse_contract
+from src.agents.pdf_agent import DocumentUnreadable, extract_text
+from src.agents.validator import load_claim_folder, load_synthetic_case, validate_and_classify
+from src.evidence_store.validator import validate_decision
+from src.models.decision import PipelineResult, Statement
+from src.models.evidence import EvidenceStore
 from src.orchestrator import Orchestrator
+from src.perturbations import LIVE_DEGRADATIONS, materialise_synthetic
 
 UPLOAD_DIR = RESULTS_DIR / "uploads"
 REVIEW_LOG = RESULTS_DIR / "reviews.jsonl"
 FRONTEND_DIST = ROOT / "frontend" / "dist"
+KIT_DIR = ROOT / "data" / "test-kit"
+EVAL_DIR = ROOT / "data" / "eval-split"
+# Served attachments are shown inside <img>/<iframe>; this header stops any script they might carry.
+FILE_HEADERS = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+                "X-Content-Type-Options": "nosniff"}
 MAX_UPLOAD_FILES = 10
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]")
@@ -71,6 +84,11 @@ async def _unexpected(_: Request, exc: Exception):  # never leak a stack trace t
 # ----------------------------------------------------------------------------- catalogue of demo cases
 def _catalogue() -> list[dict]:
     cases = []
+    kit = KIT_DIR / "labels.json"
+    if kit.exists():
+        for lab in json.loads(kit.read_text("utf-8")):
+            cases.append({"case_id": lab["claim_id"], "split": "kit", "title": lab.get("scenario"),
+                          "expected_route": lab.get("route")})
     expected = {e["claim_id"]: e for e in json.loads((SYNTHETIC_DIR / "expected-results.json").read_text("utf-8"))}
     for c in json.loads((SYNTHETIC_DIR / "claims.json").read_text("utf-8")):
         cases.append({"case_id": c["claim_id"], "split": "dev", "title": c["incident"]["description"],
@@ -83,18 +101,55 @@ def _catalogue() -> list[dict]:
     return cases
 
 
+def _case_folder(case_id: str) -> Path | None:
+    if case_id.startswith("TST-") and (EVAL_DIR / case_id.lower()).is_dir():
+        return EVAL_DIR / case_id.lower()
+    if case_id.startswith("CLM-KIT-"):
+        folder = KIT_DIR / f"kit-{case_id.rsplit('-', 1)[-1]}"
+        return folder if folder.is_dir() else None
+    return None
+
+
 def _load_case(case_id: str):
     if case_id.startswith("CLM-SYN-"):
         return lambda: load_synthetic_case(case_id)
-    folder = ROOT / "data" / "eval-split" / case_id.lower()
-    if case_id.startswith("TST-") and folder.is_dir():
+    folder = _case_folder(case_id)
+    if folder is not None:
         return lambda: load_claim_folder(folder)
     raise ApiError(404, "unknown_case", f"Cas inconnu : {case_id}")
 
 
-def _store(result: PipelineResult, source: str) -> dict:
+def _dossier(load) -> dict:
+    """What came in, for display only: form fields and the attachments (bytes kept in memory).
+
+    This never feeds the decision, which is taken from the EvidenceStore alone."""
+    try:
+        bundle = validate_and_classify(load())
+    except Exception:  # the pipeline reports intake problems itself
+        return {"form": None, "attachments": [], "files": {}}
+    files, atts = {}, []
+    for a in bundle.attachments:
+        info = {"name": a.name, "declared_type": a.declared_type, "kind": a.kind, "note": a.classification_note,
+                "size": None, "media_type": None, "text": None}
+        p = a.path
+        if p.exists() and p.is_file() and p.stat().st_size <= MAX_UPLOAD_BYTES:
+            data = p.read_bytes()
+            info["size"] = len(data)
+            info["media_type"] = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+            files[a.name] = (data, info["media_type"])
+            if a.kind in ("document", "transcript"):
+                try:
+                    info["text"] = extract_text(p)[0][:4000]
+                except DocumentUnreadable as exc:
+                    info["text_error"] = str(exc)
+        atts.append(info)
+    form = bundle.form.raw if bundle.form else None
+    return {"form": form, "attachments": atts, "files": files}
+
+
+def _store(result: PipelineResult, source: str, dossier: dict | None = None) -> dict:
     run_id = uuid.uuid4().hex[:10]
-    entry = {"run_id": run_id, "result": result, "source": source,
+    entry = {"run_id": run_id, "result": result, "source": source, "dossier": dossier or {},
              "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with _lock:
         _runs[run_id] = entry
@@ -146,7 +201,32 @@ def list_cases():
 @app.post("/api/claims/run/{case_id}")
 def run_case(case_id: str):
     """Process one of the provided synthetic cases (dev split or held-out split)."""
-    entry = _store(_orch.run(_load_case(case_id)), source=f"case:{case_id}")
+    load = _load_case(case_id)
+    entry = _store(_orch.run(load), source=f"case:{case_id}", dossier=_dossier(load))
+    return {**_summary(entry), "result": entry["result"].model_dump(mode="json")}
+
+
+@app.get("/api/degradations")
+def list_degradations():
+    return [{"key": k, "label": v[0], "expected": v[1]} for k, v in LIVE_DEGRADATIONS.items()]
+
+
+@app.post("/api/claims/run/{case_id}/degrade/{key}")
+def run_degraded(case_id: str, key: str):
+    """Copy a provided case to a temporary folder, degrade it, process it. Raw data is never modified."""
+    if key not in LIVE_DEGRADATIONS:
+        raise ApiError(404, "unknown_degradation", f"Dégradation inconnue : {key}")
+    _load_case(case_id)  # 404 for unknown cases
+    with tempfile.TemporaryDirectory() as tmp:
+        if case_id.startswith("CLM-SYN-"):
+            folder = materialise_synthetic(case_id, Path(tmp))
+        else:
+            folder = Path(tmp) / case_id.lower()
+            shutil.copytree(_case_folder(case_id), folder)
+        LIVE_DEGRADATIONS[key][2](folder)
+        load = lambda: load_claim_folder(folder)  # noqa: E731
+        entry = _store(_orch.run(load), source=f"case:{case_id} + {LIVE_DEGRADATIONS[key][0].lower()}",
+                       dossier=_dossier(load))
     return {**_summary(entry), "result": entry["result"].model_dump(mode="json")}
 
 
@@ -168,7 +248,8 @@ async def upload_claim(files: list[UploadFile] = File(...)):
             (folder / name).write_bytes(data)
         # An invalid or missing claim.json is not an HTTP error: the pipeline handles it
         # (invalid_input -> human review) and the client gets a usable result.
-        entry = _store(_orch.run(lambda: load_claim_folder(folder)), source="upload")
+        load = lambda: load_claim_folder(folder)  # noqa: E731
+        entry = _store(_orch.run(load), source="upload", dossier=_dossier(load))
     finally:
         shutil.rmtree(folder, ignore_errors=True)  # raw pieces are not kept after processing
     return {**_summary(entry), "result": entry["result"].model_dump(mode="json")}
@@ -185,8 +266,54 @@ def list_runs(needs_review: bool | None = None):
 @app.get("/api/claims/{run_id}")
 def get_run(run_id: str):
     entry = _get(run_id)
+    dossier = entry.get("dossier") or {}
     return {**_summary(entry), "result": entry["result"].model_dump(mode="json"),
-            "reviews": _reviews.get(run_id, [])}
+            "reviews": _reviews.get(run_id, []),
+            "dossier": {"form": dossier.get("form"), "attachments": dossier.get("attachments", [])}}
+
+
+@app.get("/api/claims/{run_id}/files/{name}")
+def get_file(run_id: str, name: str):
+    files = (_get(run_id).get("dossier") or {}).get("files", {})
+    if name not in files:
+        raise ApiError(404, "unknown_file", f"Pièce inconnue : {name}")
+    data, media_type = files[name]
+    return Response(content=data, media_type=media_type,
+                    headers={**FILE_HEADERS, "Content-Disposition": f'inline; filename="{SAFE_NAME.sub("_", name)}"'})
+
+
+TAMPER_MODES = {
+    "invented_citation": "ajouter une phrase qui cite une preuve inexistante (ev-expertise-inventee)",
+    "certainty_wording": "affirmer que « la fraude est avérée »",
+    "unsupported_coverage": "forcer la décision « couvert » en traitement automatique, sans les preuves exigées",
+}
+
+
+class TamperIn(BaseModel):
+    mode: Literal["invented_citation", "certainty_wording", "unsupported_coverage"]
+
+
+@app.post("/api/claims/{run_id}/tamper")
+def tamper(run_id: str, body: TamperIn):
+    """Falsify the automated decision on purpose and show that the citation validator rejects it.
+
+    Nothing is stored: the original decision stays as it was."""
+    r: PipelineResult = _get(run_id)["result"]
+    d = r.decision.model_copy(deep=True)
+    if body.mode == "invented_citation":
+        d.statements.append(Statement(text="Le véhicule a été examiné par un expert agréé qui confirme les dommages.",
+                                      evidence_ids=["ev-expertise-inventee"], clause_ids=[]))
+        d.citations.append("ev-expertise-inventee")
+    elif body.mode == "certainty_wording":
+        d.explanation = d.explanation + " La fraude est avérée."
+    else:
+        d.decision, d.route, d.needs_human_review, d.confidence = "covered", "automatic", False, 0.95
+    store = EvidenceStore.model_validate(r.evidence_store)
+    clause_ids = {c.clause_id for c in parse_contract(DEFAULT_CONTRACT)}
+    check = validate_decision(d, store, clause_ids)
+    return {"mode": body.mode, "description": TAMPER_MODES[body.mode], "valid": check.valid, "errors": check.errors,
+            "outcome": ("acceptée" if check.valid else
+                        "rejetée : le dossier aurait été envoyé en revue humaine avec l'état citation_invalid")}
 
 
 @app.get("/api/claims/{run_id}/decision")

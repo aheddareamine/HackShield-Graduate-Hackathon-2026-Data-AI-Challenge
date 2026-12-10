@@ -1,4 +1,5 @@
 """HTTP API: processing, evidence access, uploads (incl. broken ones) and human review."""
+import pytest
 import json
 from pathlib import Path
 
@@ -58,3 +59,38 @@ def test_review_flow(tmp_path, monkeypatch):
     assert ok["automated_decision"] == "undetermined" and ok["final_decision"] == "covered"
     assert json.loads((tmp_path / "reviews.jsonl").read_text().splitlines()[0])["reviewer"] == "hajar"
     assert client.get(f"/api/claims/{run['run_id']}").json()["review_status"] == "override"
+
+
+def test_dossier_view_and_file_serving():
+    run = client.post("/api/claims/run/CLM-KIT-002").json()
+    detail = client.get(f"/api/claims/{run['run_id']}").json()
+    names = {a["name"]: a for a in detail["dossier"]["attachments"]}
+    assert names["devis.pdf"]["text"] and "98765-B-2" in names["devis.pdf"]["text"]
+    assert names["constat.png"]["kind"] == "scan" and detail["dossier"]["form"]["vehicle"]["plate"] == "12345-A-6"
+    f = client.get(f"/api/claims/{run['run_id']}/files/photo_avant.jpg")
+    assert f.status_code == 200 and f.headers["content-type"] == "image/jpeg"
+    assert "default-src 'none'" in f.headers["content-security-policy"]
+    assert client.get(f"/api/claims/{run['run_id']}/files/..%2Fclaim.json").status_code == 404
+
+
+def test_live_degradation_changes_the_route_without_touching_raw_data():
+    keys = {d["key"] for d in client.get("/api/degradations").json()}
+    assert "retirer_devis" in keys
+    r = client.post("/api/claims/run/CLM-SYN-001/degrade/retirer_devis").json()
+    assert r["route"] == "human_review" and "retirer le devis" in r["source"]
+    assert client.post("/api/claims/run/CLM-SYN-001").json()["route"] == "automatic"  # original untouched
+    assert client.post("/api/claims/run/CLM-SYN-001/degrade/gonfler_montant").json()["route"] == "fraud_review"
+    assert client.post("/api/claims/run/CLM-SYN-001/degrade/nope").json()["error"]["code"] == "unknown_degradation"
+
+
+@pytest.mark.parametrize("mode,expected_error", [
+    ("invented_citation", "ev-expertise-inventee"),
+    ("certainty_wording", "certainty"),
+    ("unsupported_coverage", "covered"),
+])
+def test_tampered_decision_is_rejected(mode, expected_error):
+    run = client.post("/api/claims/run/CLM-SYN-003").json()
+    out = client.post(f"/api/claims/{run['run_id']}/tamper", json={"mode": mode}).json()
+    assert out["valid"] is False and any(expected_error in e for e in out["errors"])
+    # the stored decision is unchanged
+    assert client.get(f"/api/claims/{run['run_id']}/decision").json()["route"] == "fraud_review"

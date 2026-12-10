@@ -113,3 +113,65 @@ PERTURBATIONS: list[Perturbation] = [
                  lambda f: _edit_claim(f, lambda d: d["incident"].update(description="")),
                  "human_review", description="incident description emptied"),
 ]
+
+
+# ----------------------------------------------------------------------------- live degradations (UI)
+# Generic versions that work on any claim folder with a claim.json; used by the API so a
+# reviewer can degrade a case on screen and watch the pipeline react.
+def _attachments_of(folder: Path, types: tuple[str, ...]) -> list[dict]:
+    data = json.loads((folder / "claim.json").read_text(encoding="utf-8"))
+    return [a for a in data.get("attachments", []) if (a.get("type") or "").lower() in types]
+
+
+def _drop_types(folder: Path, types: tuple[str, ...]) -> None:
+    for a in _attachments_of(folder, types):
+        (folder / a["path"]).unlink(missing_ok=True)
+    _edit_claim(folder, lambda d: d.update(attachments=[a for a in d.get("attachments", [])
+                                                        if (a.get("type") or "").lower() not in types]))
+
+
+def _corrupt_first_image(folder: Path) -> None:
+    imgs = _attachments_of(folder, ("image",))
+    if imgs:
+        (folder / imgs[0]["path"]).write_bytes(b"\x00\x13garbage, not an image")
+
+
+def _shift_incident_date(folder: Path, days: int) -> None:
+    from datetime import date, timedelta
+
+    def fn(d):
+        inc = d.setdefault("incident", {})
+        try:
+            inc["date"] = (date.fromisoformat(inc["date"]) + timedelta(days=days)).isoformat()
+        except (KeyError, ValueError):
+            inc["date"] = "2026-12-01"
+    _edit_claim(folder, fn)
+
+
+def _inflate_amount(folder: Path) -> None:
+    def fn(d):
+        inc = d.setdefault("incident", {})
+        base = inc.get("estimated_amount_eur") or d.get("estimated_amount_eur") or 1000
+        inc["estimated_amount_eur"] = round(float(base) * 3)
+    _edit_claim(folder, fn)
+
+
+def _add_unsupported(folder: Path) -> None:
+    (folder / "notes.exe").write_bytes(b"MZ\x90\x00")
+    _edit_claim(folder, lambda d: d.setdefault("attachments", []).append({"type": "other", "path": "notes.exe"}))
+
+
+LIVE_DEGRADATIONS: dict[str, tuple[str, str, Callable[[Path], None]]] = {
+    # key: (label, what the pipeline is expected to do, function)
+    "retirer_devis": ("Retirer le devis", "pièce manquante → revue humaine (C-03)",
+                      lambda f: _drop_types(f, ("pdf", "document"))),
+    "retirer_photos": ("Retirer les photos", "pièce manquante → revue humaine (C-03)",
+                       lambda f: _drop_types(f, ("image",))),
+    "corrompre_photo": ("Corrompre une photo", "fichier illisible (low_quality) → revue humaine", _corrupt_first_image),
+    "gonfler_montant": ("Tripler le montant déclaré", "contradiction de montant → revue fraude (C-04)", _inflate_amount),
+    "date_apres_devis": ("Déplacer l'accident 20 jours plus tard", "devis antérieur au sinistre → revue fraude (C-04)",
+                         lambda f: _shift_incident_date(f, 20)),
+    "piece_non_supportee": ("Joindre un fichier .exe", "type non pris en charge (invalid_input) signalé", _add_unsupported),
+    "declaration_cassee": ("Casser claim.json", "déclaration illisible (invalid_input) → revue humaine",
+                           lambda f: (f / "claim.json").write_text("{ pas du json", encoding="utf-8")),
+}
