@@ -44,7 +44,7 @@
 <body>
 
 <section class="cover">
-  <div class="kicker">AXA HackShield Graduate Hackathon 2026 · Data &amp; AI</div>
+  <div class="kicker">HackShield Graduate Hackathon 2026 · Data &amp; AI</div>
   <h1>VeriClaim</h1>
   <p class="sub">Tri et arbitrage traçable de sinistres automobiles : une chaîne complète, déterministe et mesurée,
     du dossier entrant à une décision citée et vérifiée.</p>
@@ -64,7 +64,7 @@ expliqué par des signaux nommés, une justification dont chaque phrase cite des
 de lettre en français.</p>
 <p>Nous avons suivi la consigne « une chaîne complète et mesurée plutôt qu'une couverture superficielle » :
 chaque étape est déterministe, testée et rejouable. Aucune décision n'est prise par un modèle de langage ;
-le système fonctionne entièrement hors ligne, sans clé d'API, pour un coût de 0 € par dossier.</p>
+le système fonctionne hors ligne, sans clé d'API, pour un coût nul par dossier. Seules les vraies photos passent par des modèles de vision, facultatifs, qui produisent des preuves comme les autres agents.</p>
 <div class="kpis">
   <div class="kpi"><div class="v">4 / 4</div><div class="l">cas obligatoires CLM-SYN conformes aux résultats attendus</div></div>
   <div class="kpi"><div class="v">15 / 15</div><div class="l">dossiers du jeu de test séparé, jamais utilisé pour régler les règles</div></div>
@@ -82,7 +82,7 @@ ces chiffres démontrent et ce qu'ils ne démontrent pas.</div>
   <tr><td>Contrat (police + clauses)</td><td>période, garanties, franchise ; recherche BM25 et conditions explicites par clause</td><td class="ok">complet</td></tr>
   <tr><td>Document (PDF, texte)</td><td>extraction du montant total, de la date, de la zone et de la référence (formats FR et EN)</td><td class="ok">complet</td></tr>
   <tr><td>Image SVG</td><td>zone et gravité des dommages à partir de la géométrie et des annotations</td><td class="ok">complet</td></tr>
-  <tr><td>Photo (JPG, PNG)</td><td>contrôle qualité seulement (décodable, non vide, taille minimale) ; dommages non évalués → revue humaine</td><td>partiel</td></tr>
+  <tr><td>Photo (JPG, PNG)</td><td>contrôle qualité, puis détection des dommages (deux détecteurs YOLO11, le second sert de confirmation) et repérage de la pièce touchée (segmentation des pièces) ; sans les modèles, photo non évaluée et revue humaine</td><td>partiel : non mesuré sur nos données</td></tr>
   <tr><td>Audio, PDF scanné</td><td>détectés et signalés, envoyés en revue humaine</td><td>hors périmètre</td></tr>
 </table>
 
@@ -150,7 +150,7 @@ Le champ <code>attributes.kind</code> indique la nature de la preuve (<code>inci
 <code>document_amount</code>, <code>damage_assessment</code>, <code>contract_clause</code>, <code>missing_evidence</code>…).</p>
 <pre>{ "evidence_id": "ev-pdf-repair-estimate-amount", "source_type": "pdf",
   "source_ref": "repair-estimate.pdf#total",
-  "claim": "Le document « repair-estimate.pdf » indique un total de 1850.00 EUR.",
+  "claim": "Le document « repair-estimate.pdf » indique un total de 1 850 DH.",
   "confidence": 0.97,
   "attributes": { "kind": "document_amount", "amount_eur": 1850.0, "doc_type": "repair_estimate" } }</pre>
 <p>Les clauses retenues sont elles aussi écrites dans l'EvidenceStore (<code>ev-contract-c-01</code>…), avec leur texte,
@@ -233,19 +233,21 @@ avec l'état <code>citation_invalid</code>. Des tests injectent volontairement d
 </table>
 <h3>Interface et API</h3>
 <p>Une API FastAPI (<code>src/api/main.py</code>) expose le traitement d'un cas ou d'un dossier téléversé, la décision,
-l'EvidenceStore, la file de revue et les mesures. Elle ne décide rien elle-même. L'interface React, en français,
-propose quatre écrans : dépôt d'un dossier, détail du dossier, file de revue et mesures. L'action du gestionnaire
+l'EvidenceStore, la file de revue et les mesures. Elle ne décide rien elle-même. L'interface React, en français et en dirhams,
+propose un tableau de bord sur 60 dossiers fictifs, la liste des dossiers, le détail d'un dossier avec une visionneuse de pièces
+(zoom, dommages encadrés, notes par pièce), l'export et l'import d'un dossier, un rapport imprimable par dossier, la page Fiabilité
+et ce rapport. L'action du gestionnaire
 (valider, modifier avec commentaire obligatoire, demander des pièces) est enregistrée <b>à côté</b> de la décision
 automatique, jamais à sa place, ce qui conserve la piste d'audit.</p>
 <figure>
   <img src="img/decision.png" alt="Écran de décision pour CLM-SYN-003">
-  <figcaption>Figure 2 — CLM-SYN-003 : orientation vers la revue fraude. Chaque phrase de la justification cite des
-  clauses (bleu) et des preuves (gris) cliquables ; les signaux montrent leur poids et leur confiance.</figcaption>
+  <figcaption>Figure 2 — CLM-SYN-003 : orientation vers la revue fraude. Chaque phrase de la justification renvoie
+  à ses clauses et à ses pièces, cliquables ; les contradictions sont listées en premier.</figcaption>
 </figure>
 <figure>
   <img src="img/evidence.png" alt="Vue EvidenceStore">
-  <figcaption>Figure 3 — Un clic sur une citation ouvre la preuve correspondante dans l'EvidenceStore, avec sa source
-  et ses attributs.</figcaption>
+  <figcaption>Figure 3 — Un clic sur une source ouvre la preuve de l'EvidenceStore : affirmation, fiabilité, aperçu de la pièce,
+  identifiant <code>evidence_id</code> et emplacement.</figcaption>
 </figure>
 
 <h2>8. Évaluation</h2>
@@ -262,7 +264,7 @@ automatique, jamais à sa place, ce qui conserve la piste d'audit.</p>
 <h3>Les quatre cas obligatoires</h3>
 <table>
   <tr><th>Dossier</th><th>Attendu</th><th>Obtenu</th><th class="n">Score</th><th>Clauses citées</th><th>Montant</th></tr>
-  <tr><td>CLM-SYN-001</td><td>covered · automatic</td><td class="ok">covered · automatic</td><td class="n">0,00</td><td>C-01, C-05</td><td>1 550 € (1 850 − 300)</td></tr>
+  <tr><td>CLM-SYN-001</td><td>covered · automatic</td><td class="ok">covered · automatic</td><td class="n">0,00</td><td>C-01, C-05</td><td>1 550 DH (1 850 − 300)</td></tr>
   <tr><td>CLM-SYN-002</td><td>undetermined · human_review</td><td class="ok">undetermined · human_review</td><td class="n">0,17</td><td>C-03</td><td>—</td></tr>
   <tr><td>CLM-SYN-003</td><td>undetermined · fraud_review</td><td class="ok">undetermined · fraud_review</td><td class="n">0,56</td><td>C-01, C-04</td><td>—</td></tr>
   <tr><td>CLM-SYN-004</td><td>not_covered · automatic</td><td class="ok">not_covered · automatic</td><td class="n">0,04</td><td>C-02</td><td>—</td></tr>
@@ -282,11 +284,11 @@ automatique, jamais à sa place, ce qui conserve la piste d'audit.</p>
   <tr><td>rappel du score seul au seuil 0,50</td><td class="n">1/1</td><td class="n"><b>0/3</b></td><td class="n">n.a.</td></tr>
   <tr><td>extraction de champs (exact match)</td><td class="n">n.a.</td><td class="n">54/54</td><td class="n">n.a.</td></tr>
   <tr><td>plantages / erreurs de schéma / sorties rejetées</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
-  <tr><td>latence moyenne / p95 par dossier</td><td class="n">4 / 7 ms</td><td class="n">8 / 22 ms</td><td class="n">3 / 4 ms</td></tr>
+  <tr><td>latence moyenne / p95 par dossier</td><td class="n">6 / 10 ms</td><td class="n">207 / 50 ms*</td><td class="n">4 / 6 ms</td></tr>
 </table>
 <p class="small">Matrice de confusion fraude sur le jeu de test : 3 vrais positifs, 0 faux positif, 0 faux négatif,
 7 vrais négatifs. Reproduire : <code>python -m src.evaluate</code> → <code>results/metrics.json</code>,
-<code>results/evaluation-report.md</code>. 76 tests automatisés : <code>python -m pytest</code>.</p>
+<code>results/evaluation-report.md</code>. 94 tests automatisés : <code>python -m pytest</code>. * La moyenne du jeu de test inclut le chargement des modèles de vision sur le premier dossier avec une vraie photo ; le p95 reste à 50 ms.</p>
 <h3>Comment lire ces chiffres</h3>
 <ol>
   <li><b>Le 100 % sur le jeu de test reflète surtout une écriture commune.</b> Les cas de test suivent les mêmes
@@ -302,8 +304,8 @@ automatique, jamais à sa place, ce qui conserve la piste d'audit.</p>
 <h2>9. Limites, coût, latence et risques</h2>
 <table>
   <tr><th>Sujet</th><th>Situation</th><th>Suite envisagée</th></tr>
-  <tr><td>Photos réelles</td><td>aucun modèle de dommages n'est livré : une photo lisible est « non évaluée » et part en revue humaine</td>
-    <td>modèle de détection entraîné sur VehiDE, branché dans <code>analyse_raster</code>, avec son propre jeu de test</td></tr>
+  <tr><td>Photos réelles</td><td>modèles publics pré-entraînés (téléchargés par <code>scripts/download_models.py</code>, empreintes vérifiées), non mesurés sur nos données ; leur repérage est affiché au gestionnaire, à confirmer à l'œil</td>
+    <td>jeu de photos réelles étiquetées (VehiDE) pour mesurer et réentraîner ; licence AGPL-3.0 d'Ultralytics à revoir pour un usage commercial</td></tr>
   <tr><td>PDF scannés</td><td>pas d'OCR : détectés comme <code>low_quality</code></td><td>OCR avec seuil de confiance</td></tr>
   <tr><td>Contrat</td><td>évaluateurs de conditions écrits pour les 5 clauses synthétiques</td><td>évaluateurs génériques par type de clause</td></tr>
   <tr><td>Calibration fraude</td><td>poids fixés à la main, 4 positifs étiquetés</td><td>données étiquetées (ex. jeu Kaggle <i>Vehicle Insurance Claim Fraud Detection</i>)</td></tr>
@@ -311,35 +313,36 @@ automatique, jamais à sa place, ce qui conserve la piste d'audit.</p>
   <tr><td>Évaluation</td><td>jeu de test écrit par l'équipe</td><td>jeu adverse écrit par une personne qui n'a pas lu les règles</td></tr>
 </table>
 <ul>
-  <li><b>Coût</b> : 0 € par dossier, aucune API externe ; quelques millisecondes de CPU.</li>
-  <li><b>Latence</b> : 3 à 8 ms en moyenne, 22 ms au p95 sur le jeu de test (varie selon la machine).</li>
+  <li><b>Coût</b> : 0 DH par dossier, aucune API externe ; quelques millisecondes de processeur, 1 à 2 s par vraie photo.</li>
+  <li><b>Latence</b> : 4 à 6 ms en moyenne sans vraie photo, 50 ms au p95 sur le jeu de test ; quelques secondes pour charger les modèles de vision au premier usage (varie selon la machine).</li>
   <li><b>Risques</b> : faux positifs de fraude sur des dossiers honnêtes (atténués par une revue humaine systématique et
     l'interdiction de toute accusation), dérive si les formats de pièces changent (détectée par les états
     <code>extraction_failed</code> et <code>low_quality</code>), surcharge des gestionnaires due au taux de revue élevé.</li>
   <li><b>Données</b> : uniquement des données synthétiques, aucune donnée personnelle ni secret dans le dépôt ; les
-    pièces téléversées sont supprimées après traitement.</li>
+    pièces téléversées restent sur la machine locale, dans un dossier exclu du dépôt.</li>
 </ul>
 
 <h2>10. Réponses aux questions de soutenance</h2>
 <table>
   <tr><th style="width:34%">Question</th><th>Réponse courte</th></tr>
-  <tr><td style="white-space:normal">Quelle partie est déterministe, laquelle est probabiliste ?</td><td>Tout est déterministe : orchestrateur, agents, score, arbitre, validateur. Les seules grandeurs « probabilistes » sont les confiances attachées aux preuves, qui sont fixées par règle.</td></tr>
+  <tr><td style="white-space:normal">Quelle partie est déterministe, laquelle est probabiliste ?</td><td>Déterministes : orchestrateur, agents déclaration, contrat et document, score de fraude, arbitre, validateur. Probabiliste : la détection des dommages sur les vraies photos (réseaux de neurones). Elle ne décide rien : elle produit des preuves avec une confiance, que l'arbitre traite comme les autres.</td></tr>
   <tr><td style="white-space:normal">Comment empêchez-vous l'arbitre d'utiliser une pièce brute ?</td><td>Il n'accepte qu'un EvidenceStore, n'importe aucun module de fichiers, et un test supprime le dossier brut et bloque <code>open</code> avant de l'exécuter.</td></tr>
   <tr><td style="white-space:normal">Comment détectez-vous une citation inventée ?</td><td>Le validateur vérifie l'existence de chaque identifiant et clause, l'ancrage de chaque phrase et les règles de soutien ; une sortie rejetée part en revue humaine (<code>citation_invalid</code>).</td></tr>
   <tr><td style="white-space:normal">Quels cas vont obligatoirement à un humain ?</td><td>Déclaration inexploitable, pièce manquante ou illisible, contradiction ou score ≥ 0,50, garantie non établie, ambiguïté ou confiance &lt; 0,70.</td></tr>
-  <tr><td style="white-space:normal">Qu'avez-vous mesuré, que reste-t-il à mesurer ?</td><td>Décision, orientation, citations, fraude, extraction, robustesse et latence sur trois jeux. Non mesuré : photos réelles, PDF scannés, calibration du score sur des données réelles.</td></tr>
+  <tr><td style="white-space:normal">Qu'avez-vous mesuré, que reste-t-il à mesurer ?</td><td>Décision, orientation, citations, fraude, extraction, robustesse et latence sur trois jeux. Non mesuré : précision des modèles de vision sur de vraies photos, PDF scannés, calibration du score sur des données réelles.</td></tr>
 </table>
 
 <h2>11. Reproduire et répartition du travail</h2>
 <pre>python -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/download_models.py   # facultatif : modèles photo (voir README)
 uvicorn src.api.main:app          # interface et API : http://127.0.0.1:8000
-python -m pytest                  # 76 tests
+python -m pytest                  # 94 tests
 python -m src.evaluate            # mesures et résultats des 4 dossiers synthétiques</pre>
 <table>
   <tr><th>Membre</th><th>Contribution</th></tr>
-  <tr><td>Amine</td><td>modèles de données, EvidenceStore et validateur de citations, agents (réception, déclaration, image, document), score de fraude, raisonneur contractuel, arbitre, tests, jeu de test séparé et évaluation, documentation technique</td></tr>
-  <tr><td>Hajar</td><td>textes en français (preuves, explications, lettres), API FastAPI, interface React à quatre écrans, résultats des dossiers synthétiques, README et rapport</td></tr>
+  <tr><td>Amine</td><td>modèles de données, EvidenceStore et validateur de citations, agents (réception, déclaration, image, document), score de fraude, raisonneur contractuel, arbitre, analyse des photos (modèles de vision), dossiers de démonstration, tests, jeu de test séparé et évaluation, documentation technique</td></tr>
+  <tr><td>Hajar</td><td>textes en français (preuves, explications, lettres), API FastAPI, interface React (tableau de bord, dossiers, visionneuse, rapports, boutons et styles), résultats des dossiers synthétiques, README et rapport</td></tr>
 </table>
 <p class="small">Documentation détaillée : <code>docs/architecture.md</code>, <code>docs/evaluation.md</code>.
 Prototype de démonstration sur données synthétiques ; ne prend aucune décision d'assurance réelle.</p>
