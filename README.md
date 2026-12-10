@@ -1,48 +1,57 @@
 # VeriClaim Hackathon
 
-> ## Équipe OBORO : lancer notre prototype (branche `BRANCH_OBORO`)
+> ## Équipe OBORO (branche `BRANCH_OBORO`)
 >
-> Il faut Python 3.11 ou plus récent. La chaîne tourne hors ligne et donne toujours le même résultat pour le même dossier : pas de clé d'API, aucun appel à un service externe, coût nul par dossier. Les montants sont en dirhams (DH).
+> VeriClaim lit un dossier de sinistre auto (déclaration, photos, devis, déclaration orale), compare les pièces entre elles et propose une décision dont chaque phrase renvoie à une pièce ou à une clause du contrat. Un dossier douteux part toujours chez un gestionnaire. Tout tourne en local, sans clé d'API.
+>
+> ### Lancer
+>
+> Python 3.11 ou plus récent :
 >
 > ```bash
 > python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
 > pip install -r requirements.txt
-> uvicorn src.api.main:app                            # interface : http://127.0.0.1:8000, API : /docs
+> uvicorn src.api.main:app                            # http://127.0.0.1:8000
 > ```
 >
-> Analyse des vraies photos (facultatif, le processeur suffit) :
+> L'interface est déjà compilée : Node n'est pas nécessaire. Elle s'ouvre sur un tableau de bord rempli par 60 dossiers fictifs.
+>
+> Pour analyser les vraies photos (facultatif, sur processeur) :
 >
 > ```bash
 > pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 > pip install -r requirements-vision.txt
-> python scripts/download_models.py                   # 3 modèles YOLO11 (environ 87 Mo) dans models/, non versionnés
+> python scripts/download_models.py
 > ```
 >
-> Sans ces modèles tout fonctionne, mais une vraie photo n'est pas évaluée et le dossier part chez un gestionnaire. Avec eux, chaque photo passe par un détecteur de dommages (bosse, rayure, fissure, vitre brisée, optique cassée, pneu crevé), un second détecteur qui confirme ou non, et un modèle qui découpe les éléments de carrosserie : on sait ainsi sur quelle pièce est le dommage (pare-chocs avant, capot…) et la zone qui en découle. Les détections impossibles (une bosse sur une vitre) sont écartées. Les dommages sont dessinés sur la photo dans l'interface. Ces modèles n'ont pas été mesurés sur nos données ; la gravité est estimée d'après la surface touchée, ce n'est pas un chiffrage. Licences : Ultralytics est sous AGPL-3.0, le détecteur d'origine sous MIT, les deux autres poids n'indiquent pas de licence (voir `docs/architecture.md`).
+> Sans ces modèles, une vraie photo n'est pas évaluée et le dossier va en revue humaine.
 >
-> L'interface est déjà compilée dans `frontend/dist`, Node n'est donc pas nécessaire. Au démarrage, 60 dossiers fictifs (`data/portfolio/`, assurés, villes et garages marocains inventés) sont chargés pour donner de l'activité au tableau de bord et à la liste des dossiers ; `VERICLAIM_PORTFOLIO=off` les désactive. Pages :
->
-> * Tableau de bord : dossiers reçus, réglés automatiquement, à traiter, alertes fraude, montants, répartition par jour et par ville, incohérences les plus fréquentes.
-> * Dossiers : liste avec recherche et filtres (à traiter, alertes fraude, traités, réglés), import d'un dossier exporté.
-> * Fiche dossier : synthèse avec l'action à mener pour chaque problème, décision du gestionnaire et notes ; pièces avec visionneuse (zoom, rotation, dommages dessinés, notes par pièce) ; tableau de comparaison des pièces ; justification de la décision avec ses sources ; lettre ; historique. Le dossier s'exporte en un fichier (décision, notes, actions et pièces) qui se réimporte tel quel, et un rapport imprimable reprend la proposition, les points relevés et le suivi du gestionnaire.
-> * Nouveau dossier : dépôt de pièces, deux dossiers d'exemple réalistes (un correct, un falsifié), les 4 cas du sujet et les dossiers de contrôle. Deux essais abîment le dossier ou falsifient la décision pour vérifier qu'elle est refusée.
-> * Fiabilité : résultats sur les dossiers de contrôle, en langage courant.
->
-> En ligne de commande :
+> ### Tester
 >
 > ```bash
-> python -m src.main synthetic all                             # les 4 cas obligatoires
-> python -m src.main folder data/test-kit/kit-002 --letter     # le dossier falsifié du kit de démonstration
-> python -m src.main folder data/eval-split/tst-007 --letter   # un dossier dégradé (photo corrompue)
-> python -m pytest                                             # 94 tests, avec ou sans les modèles de vision
-> python -m src.evaluate                                       # mesures dans results/metrics.json et results/evaluation-report.md
-> python scripts/build_portfolio.py                            # régénère les 60 dossiers fictifs (graine fixe)
+> python -m pytest                                          # 94 tests
+> python -m src.evaluate                                    # mesures dans results/
+> python -m src.main synthetic all                          # les 4 cas du sujet
+> python -m src.main folder data/test-kit/kit-002 --letter  # un dossier falsifié
 > ```
 >
-> Pour modifier l'interface : `cd frontend && npm install && npm run dev` (l'API doit tourner sur le port 8000), puis `npm run build`.
+> ### Résultats
 >
-> Le rapport est dans [`docs/rapport-vericlaim-oboro.pdf`](docs/rapport-vericlaim-oboro.pdf). L'[architecture et les choix techniques](docs/architecture.md) et le [protocole d'évaluation, les résultats et les limites](docs/evaluation.md) sont détaillés dans `docs/`.
-> Les résultats des 4 dossiers synthétiques (décision, EvidenceStore, trace et lettre) sont dans [`results/synthetic-claims/`](results/synthetic-claims/README.md), avec des exemples de sorties dans [`results/example-decision.json`](results/example-decision.json) et [`results/example-evidence-store.json`](results/example-evidence-store.json).
+> | Jeu | Dossiers | Bien orientés | Citations invalides |
+> |---|---|---|---|
+> | Cas du sujet | 4 | 4 | 0 |
+> | Jeu de test séparé, jamais utilisé pour régler les règles | 15 | 15 | 0 |
+> | Dossiers abîmés (pièce manquante, fichier corrompu…) | 16 | 16 | 0 |
+>
+> Coût nul par dossier. Moins de 50 ms par dossier hors photos réelles, 1 à 2 s par vraie photo. Les sorties des 4 cas sont dans [`results/synthetic-claims/`](results/synthetic-claims/README.md).
+>
+> Limites principales : les modèles de vision n'ont pas été mesurés sur nos données, le constat et la carte grise scannés ne sont pas lus automatiquement, et les effectifs du jeu de test sont petits.
+>
+> ### Pour aller plus loin
+>
+> * [Architecture et choix techniques](docs/architecture.md), y compris les licences des modèles (Ultralytics est sous AGPL-3.0)
+> * [Protocole d'évaluation, résultats et limites](docs/evaluation.md)
+> * [Rapport](docs/rapport-vericlaim-oboro.pdf)
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 
