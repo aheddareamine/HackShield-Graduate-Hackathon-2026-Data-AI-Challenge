@@ -637,7 +637,7 @@ function PieceView({ run, piece, onRequest }: { run: RunDetail; piece: Piece; on
         <a href={url} target="_blank" rel="noreferrer" className="press hov-o inline-flex h-8 items-center rounded-md bg-white px-3 text-[13px] font-bold text-navy shadow-[inset_0_0_0_1px_var(--color-line-strong)]">Ouvrir</a>
       </div>
       <div className="stage p-4">
-        {a.media_type === 'application/pdf' ? <iframe title={a.name} src={url} className="h-[calc(100vh-340px)] min-h-96 w-full rounded-md bg-white shadow-[0_0_0_1px_rgba(20,27,45,.06),0_8px_24px_-8px_rgba(7,35,88,.25)]" />
+        {a.media_type === 'application/pdf' ? <iframe title={a.name} src={`${url}#view=FitH&navpanes=0`} className="h-[calc(100vh-340px)] min-h-96 w-full rounded-md bg-white shadow-[0_0_0_1px_rgba(20,27,45,.06),0_8px_24px_-8px_rgba(7,35,88,.25)]" />
           : a.text ? <pre className="rounded-md bg-white p-5 font-sans text-sm leading-relaxed whitespace-pre-wrap shadow-[0_0_0_1px_rgba(20,27,45,.06)]">{a.text}</pre> : <p className="py-10 text-center text-muted">Aperçu indisponible.</p>}
       </div>
       {evs.length > 0 && (

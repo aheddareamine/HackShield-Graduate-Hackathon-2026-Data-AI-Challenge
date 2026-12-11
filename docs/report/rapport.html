@@ -45,7 +45,7 @@
   .cover h1 { font-size: 40pt; margin: 3mm 0 3mm; letter-spacing: -0.5px; }
   .cover .sub { font-family: "P052", serif; font-size: 14pt; line-height: 1.4; color: var(--ink); max-width: 135mm; }
   .cover .promise { margin-top: 12mm; max-width: 140mm; border-left: 3px solid #b42318; padding: 1mm 0 1mm 5mm; color: var(--muted); font-size: 10pt; }
-  .cover .meta { margin-top: auto; font-size: 9pt; border-top: 1px solid var(--line); padding-top: 4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 6mm; }
+  .cover .meta { margin-top: auto; font-size: 9pt; border-top: 1px solid var(--line); padding-top: 4mm; display: grid; grid-template-columns: 1.7fr 1fr 0.9fr 1.2fr; gap: 2mm 6mm; }
   .cover .meta b { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; margin-bottom: 0.5mm; }
 
   /* contents */
@@ -87,7 +87,7 @@
   <p class="promise">Un dossier douteux part toujours chez un gestionnaire. Aucune décision n'est prise par un modèle
     de langage ; tout tourne en local, sans clé d'API, et la même entrée donne toujours la même sortie.</p>
   <div class="meta">
-    <div><b>Équipe</b>OBORO : Amine, Hajar</div>
+    <div><b>Équipe OBORO</b>Amine · amine4studies@gmail.com<br>Hajar · Hajares818@gmail.com</div>
     <div><b>Branche</b><code>BRANCH_OBORO</code></div>
     <div><b>Date</b>11 décembre 2026</div>
     <div><b>Lancement</b><code>uvicorn src.api.main:app</code></div>
@@ -585,9 +585,9 @@ uvicorn src.api.main:app            # interface et API : http://127.0.0.1:8000
 python -m pytest                    # 107 tests
 python -m src.evaluate              # mesures et résultats des 4 dossiers synthétiques</pre>
   <table>
-    <tr><th>Membre</th><th>Contribution</th></tr>
-    <tr><td class="k">Amine</td><td>modèles de données, EvidenceStore et validateur de citations, agents (réception, déclaration, image, document), score de fraude, raisonneur contractuel, arbitre, analyse des photos, sécurité de l'API, dossiers de démonstration, tests, jeu de test séparé et évaluation, documentation technique</td></tr>
-    <tr><td class="k">Hajar</td><td>textes en français (preuves, explications, lettres), API FastAPI, interface React (tableau de bord, dossiers, visionneuse, rapports), résultats des dossiers synthétiques, README et rapport</td></tr>
+    <tr><th>Membre</th><th>Contact</th><th>Contribution</th></tr>
+    <tr><td class="k">Amine</td><td><a href="mailto:amine4studies@gmail.com">amine4studies@gmail.com</a></td><td>modèles de données, EvidenceStore et validateur de citations, agents (réception, déclaration, image, document), score de fraude, raisonneur contractuel, arbitre, analyse des photos, sécurité de l'API, dossiers de démonstration, tests, jeu de test séparé et évaluation, documentation technique</td></tr>
+    <tr><td class="k">Hajar</td><td><a href="mailto:Hajares818@gmail.com">Hajares818@gmail.com</a></td><td>textes en français (preuves, explications, lettres), API FastAPI, interface React (tableau de bord, dossiers, visionneuse, rapports), résultats des dossiers synthétiques, README et rapport</td></tr>
   </table>
   <p class="small">Documentation détaillée : <code>docs/architecture.md</code>, <code>docs/evaluation.md</code>.
   Prototype de démonstration sur données fictives ; il ne prend aucune décision d'assurance réelle.</p>
