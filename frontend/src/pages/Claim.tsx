@@ -9,7 +9,7 @@ import { api } from '../api'
 import { findingsFor } from '../components/viewer'
 import { PhotoStage } from '../ui/PhotoStage'
 import {
-  GROUP_LABEL, clauseLabel, completeness, deriveSteps, groupOf, pieceForEvidence, piecesOf, workQueue, type Group, type Piece, type Step,
+  GROUP_LABEL, clauseLabel, deriveSteps, groupOf, pieceForEvidence, piecesOf, workQueue, type Group, type Piece, type Step,
 } from '../lib/claims'
 import { dayFr, dh, plural, receivedAgo } from '../lib/format'
 import { DECISION_LABEL, GAP_INFO, INCIDENT_LABEL, SIGNAL_INFO } from '../lib/labels'
@@ -334,35 +334,7 @@ function DecisionCard({ run, group, choice, setChoice, queue, reload }: {
       </section>
     )
   }
-  if (!needs) {
-    const comp = completeness(run)
-    const sigs = (run.result.fraud_report?.signals ?? []).filter((x) => x.material || x.weight > 0).length
-    const trig: string[] = run.result.trace.find((t) => t.step === 'contract_reasoner')?.data?.triggered ?? []
-    const conf = run.result.decision.confidence
-    const checks = [
-      { ok: comp.every((c) => c.ok), label: comp.every((c) => c.ok) ? 'Pièces complètes' : 'Pièces incomplètes' },
-      { ok: sigs === 0, label: sigs === 0 ? 'Aucune contradiction' : plural(sigs, 'contradiction', 'contradictions') },
-      { ok: conf >= 0.7, label: `Fiabilité ${Math.round(conf * 100)} % ≥ 70 %` },
-      ...(trig.length ? [{ ok: true, label: `Garantie ${trig.map(clauseLabel).join(', ')}` }] : []),
-    ]
-    return (
-      <section className="card mt-4 flex items-center gap-4 px-5 py-4" aria-labelledby="h-auto">
-        <div className="min-w-0 flex-1">
-          <h2 id="h-auto" className="text-[17px] font-bold">Réglé sans intervention</h2>
-          <p className="text-[13px] text-muted">le {dayFr(run.created_at)} · aucune action demandée</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {checks.map((c) => (
-              <li key={c.label} className={`inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-1 text-[14px] ${c.ok ? 'bg-selected text-navy' : 'bg-warn-bg text-warn-ink'}`}>
-                <span className={`grid h-6 w-6 place-items-center rounded-full text-white ${c.ok ? 'bg-navy' : 'bg-warn'}`}>
-                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{c.ok ? <path d="M5 10.5l3.5 3.5L15 6.5" /> : <path d="M10 5v6M10 15v.01" />}</svg>
-                </span>{c.label}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
+  if (!needs) return null
   return (
     <section aria-labelledby="h-dec" className="card mt-4 overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F0DDB0] bg-[#FFF9EC] px-5 py-3.5">
@@ -433,7 +405,7 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
       </div>
       <p className="mt-2 hidden text-sm font-bold text-navy @max-[600px]:block">{cur ? `Étape ${cur.n} sur 6 · ${cur.title}` : 'Pourquoi · vue d’ensemble'}</p>
       <div className="mt-5 rounded-md p-5 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        {cur ? <StepDetail s={cur} openPiece={openPiece} /> : <Why run={run} />}
+        {cur ? <StepDetail s={cur} openPiece={openPiece} /> : <Why run={run} openPiece={openPiece} />}
         <div className="mt-4 flex flex-wrap gap-2">
           <Secondary onClick={() => goStep(all[Math.max(0, i - 1)].key)} disabled={i === 0}>Étape précédente</Secondary>
           <Secondary onClick={() => goStep(all[Math.min(all.length - 1, i + 1)].key)} disabled={i === all.length - 1}>Étape suivante</Secondary>
@@ -463,27 +435,99 @@ function StepDetail({ s, openPiece }: { s: Step; openPiece: (k: string) => void 
   )
 }
 
-function Why({ run }: { run: RunDetail }) {
+const SRC: [RegExp, string, string][] = [[/^ev-form/, 'Déclaration', 'decl'], [/^ev-image/, 'Photo', ''], [/^ev-pdf/, 'Devis', ''], [/^ev-policy/, 'Contrat', 'contrat']]
+const KIND_ICON: Record<string, ReactNode> = {
+  money: <path d="M3 6h14v9H3zM7 10.5h.01M13 10.5h.01M10 8.5a2 2 0 100 4 2 2 0 000-4z" />,
+  photo: <><rect x="3" y="5" width="14" height="11" rx="1.5" /><circle cx="7.5" cy="9" r="1.3" /><path d="M17 13l-4-4-6 7" /></>,
+  contract: <><path d="M5 2.5h7l3 3v12H5z" /><path d="M8 9h4M8 12h4" /></>,
+  check: <path d="M5 10.5l3.5 3.5L15 6.5" />,
+}
+
+function Why({ run, openPiece }: { run: RunDetail; openPiece: (k: string) => void }) {
   const r = run.result
   const desc = r.evidence_store.evidences.find((e) => e.attributes.kind === 'description')?.claim.match(/« (.+) »/)?.[1]
   const declAt = r.evidence_store.evidences.find((e) => e.attributes.kind === 'declared_at')?.claim.match(/(\d{4}-\d{2}-\d{2})/)?.[1]
   const issues = issuesOf(run)
+  const todo = [...new Set(issues.map((i) => i.todo))]
+  const who = run.policyholder ?? 'L’assuré'
+  const initials = who.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+  const how = run.channel ? (run.channel === "centre d'appels" ? 'au centre d’appels' : run.channel === 'agence' ? 'en agence' : `par ${run.channel}`) : ''
+
+  const sources = (ids: string[], clauses: string[]) => {
+    const out: { label: string; piece: string }[] = []
+    for (const id of ids) {
+      const m = SRC.find(([re]) => re.test(id))
+      if (!m) continue
+      const piece = m[2] || pieceForEvidence(run, id)
+      if (!out.some((o) => o.label === m[1])) out.push({ label: m[1], piece })
+    }
+    for (const c of clauses) if (!out.some((o) => o.label === c)) out.push({ label: c, piece: 'contrat' })
+    return out
+  }
+  const kindOf = (ids: string[], text: string) => /montant|DH/i.test(text) && ids.some((i) => /amount|deductible/.test(i)) ? 'money'
+    : ids.some((i) => i.startsWith('ev-image')) ? 'photo' : ids.some((i) => i.startsWith('ev-policy') || i.startsWith('ev-contract')) ? 'contract' : 'check'
+  const formula = (t: string) => t.match(/devis ([\d\s  ]+DH) - franchise ([\d\s  ]+DH) = ([\d\s  ]+DH)/)
+
   return (
-    <div>
+    <div className="space-y-6">
       {desc && (
-        <figure className="mb-5 border-b border-line pb-4">
-          <blockquote className="text-[17px] italic">« {desc} »</blockquote>
-          <figcaption className="mt-1.5 text-sm text-muted">{run.policyholder ?? 'L’assuré'}{run.channel ? `, ${run.channel === "centre d'appels" ? 'au centre d’appels' : run.channel === 'agence' ? 'en agence' : `par ${run.channel}`}` : ''}{declAt ? `, le ${dayFr(declAt)}` : ''}</figcaption>
+        <figure className="relative rounded-lg bg-paper px-5 pt-4 pb-3.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true" className="mb-1.5"><path d="M0 22V12C0 5 4 1 11 0l1 3.5C8 5 6.5 7.5 6.5 11H11v11zm16 0V12c0-7 4-11 11-12l1 3.5C24 5 22.5 7.5 22.5 11H27v11z" fill="#C9D2EC" /></svg>
+          <blockquote className="text-[17px] leading-relaxed text-ink">{desc}</blockquote>
+          <figcaption className="mt-3 flex items-center gap-2.5 text-[13px] text-muted">
+            <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-navy text-[11px] font-bold text-white">{initials}</span>
+            <span><b className="text-ink-2">{who}</b>{how ? ` · ${how}` : ''}{declAt ? ` · ${dayFr(declAt)}` : ''}</span>
+          </figcaption>
         </figure>
       )}
-      <h3 className="mb-1 flex items-center gap-2 text-[15px] font-bold text-navy">Ce que VeriClaim a établi</h3>
-      <ul className="mb-5 list-disc space-y-1.5 pl-6 text-[15px]">
-        {r.decision.statements.map((s, k) => <li key={k}>{fixText(s.text)}<Tech>{[...s.evidence_ids, ...s.clause_ids].join(' · ')}</Tech></li>)}
-      </ul>
-      {issues.length > 0 && <>
-        <h3 className="mb-1 text-[15px] font-bold text-navy">Ce qu’il reste à obtenir</h3>
-        <ul className="list-disc space-y-1 pl-6 text-[15px]">{[...new Set(issues.map((i) => i.todo))].map((t) => <li key={t}>{t}</li>)}</ul>
-      </>}
+
+      <section>
+        <h3 className="mb-2 text-[15px] font-bold text-navy">Ce que VeriClaim a établi</h3>
+        <ol className="overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_var(--color-line)]">
+          {r.decision.statements.map((st, k) => {
+            const f = formula(st.text)
+            const kind = kindOf(st.evidence_ids, st.text)
+            const text = fixText(st.text).replace(/ : L'image « [^»]+ » montre/, ' : la photo montre')
+            return (
+              <li key={k} className="flex gap-3.5 border-t border-line px-4 py-3.5 first:border-t-0">
+                <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-selected text-navy">
+                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{KIND_ICON[kind]}</svg>
+                </span>
+                <div className="min-w-0 flex-1">
+                  {f ? (
+                    <div className="num flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
+                      <span className="text-muted">Indemnité</span>
+                      <span className="rounded bg-paper px-2 py-0.5 ring-1 ring-line">devis <b>{f[1].trim()}</b></span>
+                      <span className="text-muted">−</span>
+                      <span className="rounded bg-paper px-2 py-0.5 ring-1 ring-line">franchise <b>{f[2].trim()}</b></span>
+                      <span className="text-muted">=</span>
+                      <span className="rounded bg-navy px-2 py-0.5 font-bold text-white">{f[3].trim()}</span>
+                    </div>
+                  ) : <p className="text-[15px] leading-relaxed">{text}</p>}
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] text-muted">Sources</span>
+                    {sources(st.evidence_ids, st.clause_ids).map((c) => (
+                      <button key={c.label} type="button" onClick={() => openPiece(c.piece)} title={[...st.evidence_ids, ...st.clause_ids].join(' · ')}
+                        className="press hov-o h-6 rounded-full bg-white px-2 text-[12px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line-strong)]">{c.label}</button>
+                    ))}
+                  </div>
+                  <Tech>{[...st.evidence_ids, ...st.clause_ids].join(' · ')}</Tech>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      {todo.length > 0 && (
+        <section>
+          <h3 className="mb-2 text-[15px] font-bold text-navy">Ce qu’il reste à obtenir</h3>
+          <ul className="space-y-2">{todo.map((t) => (
+            <li key={t} className="flex items-center gap-3 text-[15px]">
+              <span aria-hidden="true" className="h-4 w-4 flex-none rounded-[4px] shadow-[inset_0_0_0_1.5px_var(--color-warn-ring)]" />{t}
+            </li>))}</ul>
+        </section>
+      )}
     </div>
   )
 }
