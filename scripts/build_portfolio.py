@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from build_eval_split import svg_vehicle, write_pdf  # noqa: E402
 
 OUT = ROOT / "data" / "portfolio"
+# Real damage photos (MIT, see data/photos-real/SOURCES.md), handed out by zone, each used once.
+PHOTOS = ROOT / "data" / "photos-real"
 N = 60
 TODAY = date(2026, 12, 10)
 
@@ -78,8 +80,24 @@ def quote_pdf(path: Path, garage: str, city: str, number: str, qdate: date, mode
     write_pdf(path, rows)
 
 
+def photo_pools() -> dict[str, list[str]]:
+    """zone -> photo files, in a fixed order. A separate generator keeps the claims themselves
+    (people, amounts, scenarios) identical to the drawings-only version."""
+    manifest = PHOTOS / "manifest.json"
+    if not manifest.exists():
+        return {}
+    pools: dict[str, list[str]] = {}
+    for name, info in sorted(json.loads(manifest.read_text("utf-8")).items()):
+        pools.setdefault(info["zone"], []).append(name)
+    prnd = random.Random(7)
+    for names in pools.values():
+        prnd.shuffle(names)
+    return pools
+
+
 def build() -> list[dict]:
     rnd = random.Random(2026)
+    pools = photo_pools()
     plan = [s for s, n in SCENARIOS for _ in range(n)]
     assert len(plan) == N, len(plan)
     rnd.shuffle(plan)
@@ -137,7 +155,10 @@ def build() -> list[dict]:
             if scenario == "corrupted_photo":
                 photo = folder / "photo_avant.jpg"
                 photo.write_bytes(b"\xff\xd8\xff\xe0" + bytes(rnd.randrange(256) for _ in range(900)))
-            else:
+            elif scenario != "glass" and pools.get(photo_zone):
+                photo = folder / f"photo_{'avant' if photo_zone == 'front' else 'arriere'}.jpg"
+                shutil.copyfile(PHOTOS / pools[photo_zone].pop(0), photo)
+            else:  # no real photo for this zone (side, glass) or none left: a drawing
                 title = f"Synthetic vehicle photo - {label} damage"
                 photo.write_text(svg_vehicle(view, title, f"Damage zone: {label}", overlay), "utf-8")
             attachments.append({"type": "image", "path": photo.name})
@@ -180,7 +201,9 @@ def build() -> list[dict]:
         "# Portefeuille de démonstration (60 dossiers fictifs)\n\n"
         "Généré par `python scripts/build_portfolio.py` (graine fixe). Sert à remplir la file de revue et le tableau "
         "de bord. Ces dossiers ne font partie d'aucun jeu d'évaluation et n'ont servi à régler aucune règle. Personnes, "
-        "immatriculations, garages et montants (en DH) sont fictifs ; les photos sont des schémas.\n", "utf-8")
+        "immatriculations, garages et montants (en DH) sont fictifs. Les photos de choc avant ou arrière sont de "
+        "vraies photos de véhicules endommagés (plaques floutées, licence MIT, voir `data/photos-real/SOURCES.md`) ; "
+        "les chocs latéraux et les bris de glace gardent un schéma, faute de photo réelle de ce type.\n", "utf-8")
     return index
 
 

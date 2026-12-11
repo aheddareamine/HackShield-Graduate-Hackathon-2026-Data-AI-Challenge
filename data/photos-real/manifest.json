@@ -1,0 +1,232 @@
+{
+ "fb_1.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_1.jpg",
+  "sha256": "d5e14f962d2543a8f8f3f719996822a93113314105bebf8b86c13dc4f7d0104c"
+ },
+ "fb_13.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_13.jpg",
+  "sha256": "afc0c288183c8171296abc2bf7da699f44173d6df4719cf623d19a04037ca96d"
+ },
+ "fb_14.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_14.jpg",
+  "sha256": "5535db6c9a8427c8547694dee218533ccd83852a950b80fc687eed3c2a230d12"
+ },
+ "fb_15.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_15.jpg",
+  "sha256": "7ac50da994cb55a1d6947fa2942cc10d050176e72afa210e9d82fd1954f846a1"
+ },
+ "fb_18.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_18.jpg",
+  "sha256": "0b9162737c6a75d33c4abdcc4cdb46a5de01e6af32789fb2316a5f6ac547a060"
+ },
+ "fb_23.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_23.jpg",
+  "sha256": "06d65f67bc89d89ae465e3fa102f22ea8f821db31ed37f9e8adc2342b5220215"
+ },
+ "fb_24.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_24.jpg",
+  "sha256": "9cfb35bd695a4a7d2a28f828d82b93819ed8080d3fbe0c42fdd2724802ba5e2e"
+ },
+ "fb_39.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_39.jpg",
+  "sha256": "2fe3d99e307dce6653c83506b04f6b99ab76204069b324cda08fd4ee32d149bf"
+ },
+ "fb_41.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_41.jpg",
+  "sha256": "3fb215a1da09785a4bac1e7d07eee27943ce4ef00750d1c40a6cb641cb32e294"
+ },
+ "fb_45.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_45.jpg",
+  "sha256": "b6a1f547f4ea2ad2380e544e82fab722168372da93abedd7ae3a291620996bc3"
+ },
+ "fb_46.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_46.jpg",
+  "sha256": "6212d15d5132cb0f8b9970fd4626d314059b462ebeea8199db89e3ca02d20189"
+ },
+ "fb_48.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_48.jpg",
+  "sha256": "e810696d2fe87a25bc08b8238bc19606b1f35fe96f38378887488f71b752bdc7"
+ },
+ "fb_5.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_5.jpg",
+  "sha256": "bcec8aea55bed4ee9eed90f3ae5f3a9e97fe7bf8680a494dc50175e0df20c0d9"
+ },
+ "fb_53.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_53.jpg",
+  "sha256": "015b8972e3604114cc64136c498011a9c806451158c3cd79a8a6525eafdd3cf3"
+ },
+ "fb_58.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_58.jpg",
+  "sha256": "dd6dbc4d143e0f9ddbd8bf1d8a626c4d14bdedff728eb8727f5f102ccb8bb481"
+ },
+ "fb_8.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_8.jpg",
+  "sha256": "76e0c1cddb60bd2624fdd272204276a46fbb39efda8b8fa332868b0525ebf62a"
+ },
+ "fc_12.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_12.jpg",
+  "sha256": "acf6eec7365059183118295e15a7ee7e8ff8e008ce80a91cf63b271856222936"
+ },
+ "fc_14.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_14.jpg",
+  "sha256": "3cc7349d5340a0ce4170cd721b18fac64488512218b27f04ad5f1c8d79a68e44"
+ },
+ "fc_19.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_19.jpg",
+  "sha256": "10ed8f3594a0a9ec45923621993a8f9652049068574827314fd1441a99c3d334"
+ },
+ "fc_2.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_2.jpg",
+  "sha256": "6e0a434f1f9ddae292ab2124cf3e6320785269ba9080528824e533d60be73833"
+ },
+ "fc_22.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_22.jpg",
+  "sha256": "5482e2e5a0d9bbcd6a7134ee93f329a774a3d92f17c0c44d210225f46c31c8f6"
+ },
+ "fc_25.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_25.jpg",
+  "sha256": "f610ed4bde69e3a3c01b44332e6c9047cb8f6cce1fc9828c3be136b38a67d977"
+ },
+ "fc_36.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_36.jpg",
+  "sha256": "d39a3257e12c76d60f84cc31d70af8abe5294d9c9ed81f52c70fb07555952055"
+ },
+ "fc_48.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_48.jpg",
+  "sha256": "77b99fd044f85b89f962beff21fe31e4f6778fef0c862c2041a8852ef58ad8b5"
+ },
+ "fc_49.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_49.jpg",
+  "sha256": "9b907ec9f5afec3785a68d6a47bb5661e156b180e48e406ca6772b94d9c309b2"
+ },
+ "fc_50.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_50.jpg",
+  "sha256": "a1c35b9916ba205c59e6ba50781bab8204acc4b59ac06725db161c1c79119a9e"
+ },
+ "fc_53.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_53.jpg",
+  "sha256": "d980391dd6e312191885f4fd576a69cb6f0f68a8cf7a2d7f35fed9c62a74587e"
+ },
+ "fc_59.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Crushed/FC_59.jpg",
+  "sha256": "1b91bc6693498055fe0cc2d3b3022a9c70970b703599b7ca069c930d53246bc2"
+ },
+ "fb_11.jpg": {
+  "zone": "front",
+  "source": "DrBimmer/comprehensive-car-damage/F_Breakage/FB_11.jpg",
+  "sha256": "e1a3195f5a1d28b98b71d522df55e2608c05a31203023fba6fcffafa4efe372e"
+ },
+ "rb_12.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_12.jpg",
+  "sha256": "ce6842768e53c8533967ba3d4093143e77399df79d06f33cd24d9bfddaa26e7a"
+ },
+ "rb_16.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_16.jpg",
+  "sha256": "e2bc76f35af0f27d672a4150c54d831b0c6c95d4ea9ac3e3f8c728d5684128ab"
+ },
+ "rb_17.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_17.jpg",
+  "sha256": "ed8a5d380be58528e794693e7e35d4f02c318b4453239d1bb66d68d280e432cf"
+ },
+ "rb_20.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_20.jpg",
+  "sha256": "1ba199e9079e8203b5661527585b3572a4a8b208eb7962ab1958e4e54abc201d"
+ },
+ "rb_23.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_23.jpg",
+  "sha256": "4bebfac1170ba513ced361b8624906a2f9545f82b7828fc9bc8756ef2c78cfd4"
+ },
+ "rb_27.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_27.jpg",
+  "sha256": "4245313a9d4068b285bec736b1f0f8c9654af28a54b3cd64da9c6179102eb126"
+ },
+ "rb_28.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_28.jpg",
+  "sha256": "0b44edb9cac3beb9fff2f1dca1f10bf17caaf36e030aee590a784a39bd08a905"
+ },
+ "rb_29.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_29.jpg",
+  "sha256": "39059c0d639e43fb9d917e4b2b48e85e858667791366abd7d67baa59d0197f34"
+ },
+ "rb_30.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_30.jpg",
+  "sha256": "2c7cb05c3e5877a595de6c33d74c2b71a92af90caac0b36ba780a8aa323ff266"
+ },
+ "rb_35.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_35.jpg",
+  "sha256": "d3f3921202b5837cdc0932f4a1311b3fb7c667c32bfc2896c85c7d48df822365"
+ },
+ "rb_44.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_44.jpg",
+  "sha256": "40b6fa27d097e89eb7b2cfdd335c6c5d515bcf68654ef79014f18b81f3094734"
+ },
+ "rb_46.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_46.jpg",
+  "sha256": "dd06f6c89b4f0b197575feda4d8411aa124ee7bcc0e32b51fa39892111e460cc"
+ },
+ "rb_47.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_47.jpg",
+  "sha256": "1609597832570e1f4e139bc56ae9bd5a3b91ae5478db2f6d8cdb300970321e6e"
+ },
+ "rb_54.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_54.jpg",
+  "sha256": "e2faa6f2891f57c06a86ac53e2f0684b5f761d27e1d2f3606f3b85461897e7a0"
+ },
+ "rb_55.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_55.jpg",
+  "sha256": "3790ebbf04a82f1c4f1834a2ac651507204e731583d5895f996fd0bb3a6434a1"
+ },
+ "rb_56.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Breakage/RB_56.jpg",
+  "sha256": "5f9ee287a41ec74e1034d5334a5f8dc233a3459de5c01d0449a2970bf90fab0f"
+ },
+ "rc_12.jpg": {
+  "zone": "rear",
+  "source": "DrBimmer/comprehensive-car-damage/R_Crushed/RC_12.jpg",
+  "sha256": "bff1199e9890e0f4fccee630c7ff40dc02fe231c08cfd1fa43d743887b333c21"
+ }
+}
