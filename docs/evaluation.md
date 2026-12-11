@@ -31,7 +31,7 @@ cases (`data/test-kit/`) are a third, demo-only set and are not counted here.
 | extraction field exact match | n/a | 54/54 | n/a |
 | crashes / schema errors / rejected outputs | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
 | latency mean / p95 per claim | ~4 / ~7 ms | ~7 / ~22 ms | ~3 / ~3 ms |
-| cost per claim | 0 EUR | 0 EUR | 0 EUR |
+| cost per claim | 0 DH | 0 DH | 0 DH |
 
 Latency varies between machines and runs. `results/metrics.json` holds the exact
 values for the committed run.
@@ -65,12 +65,38 @@ values for the committed run.
    incident). Expected false negatives: inflation below the 1.5× ratio, or
    contradictions that need the claimant's history, which we do not have.
 
+## Photo models on real photos
+
+Reproduce with `python scripts/measure_vision.py` (downloads the photos, writes `results/vision-metrics.json`).
+338 real photos from the HuggingFace set `DrBimmer/comprehensive-car-damage` (MIT, plates blurred): the first 60 of
+each damaged category (front broken, front crushed, rear broken, rear crushed; 2 files of the source are not JPEG and
+are skipped) and the first 50 of each undamaged category. The source gives only a category per photo, no boxes and
+no severity, so this measures whether damage is found and whether its zone is right, not box precision.
+
+| Photos | n | damage found | right zone | right zone, confidence ≥ 0.70 |
+|---|---|---|---|---|
+| front damaged | 120 | 73 (61%) | 54 (45%) | 35 (29%) |
+| rear damaged | 118 | 75 (64%) | 66 (56%) | 41 (35%) |
+| all damaged | 238 | 148 (62%) | 120 (50%) | 76 (32%) |
+| undamaged (false alarm) | 100 | 24 (24%) | n/a | 14 (14%) |
+
+When damage is found, its zone is right 81% of the time (120/148). But the models see nothing on 38% of damaged
+photos and raise an alarm on 24% of undamaged cars (14% with confidence ≥ 0.70), against the 4% false-alarm rate on
+the detector's model card. Only one damaged photo in three gets the right zone with enough confidence for an
+automatic decision. A miss gives "no visible damage" at confidence 0.6, which blocks the automatic route and sends
+the claim to a human.
+
+One rule was changed after looking at this, on demo data only (the portfolio, never an evaluation split): a photo
+result below 0.70 can no longer make a severity gap *material* on its own. Before, a model miss could send an honest
+claim to fraud review (SIN-2026-04157). The dev, test and perturbation results are identical before and after.
+
+These photos are not part of any evaluation split. 44 of them, plus 2 the models miss, illustrate the demo portfolio
+(`data/photos-real/SOURCES.md`).
+
 ## What is not measured (limits)
 
-* Real photos. With the optional YOLO11 models installed, real photos are analysed
-  (see `docs/architecture.md`, photo analysis). The models were checked on the two real
-  photos of the demonstration kit only; their accuracy on this project's data is not
-  measured, and the held-out split has no real car photo. Without the models, raster
+* Real photos. Detection and zone are measured above on 338 real photos; box precision
+  and severity are not (the source has no boxes), and the held-out split has no real car photo. Without the models, raster
   photos are only quality-checked and go to a human. The test suite passes in both modes.
 * Scanned documents. There is no OCR: a scanned PDF is detected as `low_quality`
   and sent to a human, and a scanned image declared as an accident report or
@@ -80,5 +106,5 @@ values for the committed run.
   it can never support an automatic decision.
 * Audio. There is no speech recognition. A transcript provided as a text file is
   read; an audio file is classified and sent to a human.
-* Cost and latency. No model API is used: 0 EUR per claim and a few
+* Cost and latency. No model API is used: 0 DH per claim and a few
   milliseconds of CPU.

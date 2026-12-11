@@ -4,348 +4,594 @@
 <meta charset="utf-8">
 <title>VeriClaim — Rapport technique — Équipe OBORO</title>
 <style>
-  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
-  :root { --ink:#1c2b3a; --muted:#5f6b78; --line:#dcd8cf; --accent:#1f4e79; --soft:#f4f2ec; }
+  @page {
+    size: A4; margin: 20mm 18mm 20mm 18mm;
+    @bottom-left { content: "VeriClaim · Équipe OBORO"; font: 7.5pt "Lato", sans-serif; color: #7a8592; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "Lato", sans-serif; color: #7a8592; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  :root { --ink:#18222e; --muted:#5d6876; --line:#dfe3e8; --navy:#0d2b4e; --soft:#f3f5f8; --warm:#faf6ee; --amber:#9a5b00; --green:#1e6b45; }
   * { box-sizing: border-box; }
-  body { font-family: "Inter", "DejaVu Sans", "Segoe UI", sans-serif; color: var(--ink); font-size: 10pt; line-height: 1.5; margin: 0; }
-  h1 { font-size: 26pt; margin: 0 0 4mm; letter-spacing: -0.5px; }
-  h2 { font-size: 14pt; margin: 8mm 0 2.5mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
-  h3 { font-size: 11pt; margin: 5mm 0 1.5mm; break-after: avoid; }
-  p { margin: 0 0 2.5mm; }
-  ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
-  li { margin-bottom: 0.8mm; }
-  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
-  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; background: var(--soft); padding: 3mm; border-radius: 1.5mm; line-height: 1.4; white-space: pre-wrap; margin: 0 0 3mm; break-inside: avoid; }
-  table { width: 100%; border-collapse: collapse; margin: 1mm 0 3.5mm; font-size: 8.8pt; break-inside: avoid; }
-  th { text-align: left; font-weight: 600; border-bottom: 1.2px solid var(--ink); padding: 1.2mm 1.5mm; }
-  td { border-bottom: 0.6px solid var(--line); padding: 1.2mm 1.5mm; vertical-align: top; }
-  td:first-child { white-space: nowrap; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .cover { height: 255mm; display: flex; flex-direction: column; break-after: page; }
-  .cover .kicker { font-size: 9pt; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-top: 40mm; }
-  .cover .sub { font-size: 13pt; color: var(--muted); max-width: 140mm; }
-  .cover .meta { margin-top: auto; font-size: 9.5pt; border-top: 1px solid var(--line); padding-top: 4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 10mm; }
-  .cover .meta b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4mm; break-inside: avoid; }
-  .kpi { border: 1px solid var(--line); border-radius: 1.5mm; padding: 2.5mm 3mm; }
-  .kpi .v { font-size: 17pt; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .kpi .l { font-size: 8pt; color: var(--muted); line-height: 1.3; }
-  .note { border-left: 3px solid var(--accent); background: var(--soft); padding: 2.5mm 3.5mm; margin: 2mm 0 3.5mm; font-size: 9.2pt; break-inside: avoid; }
-  .warn { border-left-color: #b45309; }
-  figure { margin: 2mm 0 4mm; break-inside: avoid; }
-  figure img { display: block; margin: 0 auto; max-width: 100%; max-height: 98mm; border: 1px solid var(--line); border-radius: 1.5mm; }
-  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+  body { font-family: "Lato", "DejaVu Sans", sans-serif; color: var(--ink); font-size: 9.8pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3, .serif { font-family: "P052", "DejaVu Serif", Georgia, serif; font-weight: 700; color: var(--navy); }
+  h2 { font-size: 16pt; margin: 0 0 1mm; line-height: 1.2; break-after: avoid; }
+  .chapter { break-before: page; }
+  .chapter-head { margin: 0 0 5mm; padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+  .chapter-head .num { font: 600 8pt "Lato", sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #b42318; }
+  .chapter-head .lead { color: var(--muted); font-size: 10pt; margin: 1.5mm 0 0; max-width: 150mm; }
+  h3 { font-size: 11.5pt; margin: 6mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  b { font-weight: 700; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; background: var(--soft); padding: 0.2mm 1mm; border-radius: 1mm; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.9pt; background: var(--soft); padding: 3mm 3.5mm; border-radius: 1.5mm; line-height: 1.45; white-space: pre-wrap; margin: 0 0 3.5mm; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; font-size: 8.6pt; break-inside: avoid; }
+  th { text-align: left; font-weight: 700; color: var(--navy); border-bottom: 1.4px solid var(--navy); padding: 1.4mm 1.8mm; }
+  td { border-bottom: 0.6px solid var(--line); padding: 1.4mm 1.8mm; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.k { font-weight: 600; min-width: 26mm; }
+  table.compact td, table.compact th { padding: 0.9mm 1.6mm; }
+  table.compact { font-size: 8.2pt; }
+  figure.mid img { max-height: 72mm; }
+  figure.sm img { max-height: 56mm; }
+  .ok { color: var(--green); font-weight: 700; }
+  .small { font-size: 8.3pt; color: var(--muted); }
+
+  /* cover */
+  .cover { height: 257mm; display: flex; flex-direction: column; }
+  .cover .band { height: 3mm; width: 40mm; background: var(--navy); margin-top: 38mm; }
+  .cover .kicker { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1.8px; color: var(--muted); margin-top: 6mm; }
+  .cover h1 { font-size: 40pt; margin: 3mm 0 3mm; letter-spacing: -0.5px; }
+  .cover .sub { font-family: "P052", serif; font-size: 14pt; line-height: 1.4; color: var(--ink); max-width: 135mm; }
+  .cover .promise { margin-top: 12mm; max-width: 140mm; border-left: 3px solid #b42318; padding: 1mm 0 1mm 5mm; color: var(--muted); font-size: 10pt; }
+  .cover .meta { margin-top: auto; font-size: 9pt; border-top: 1px solid var(--line); padding-top: 4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 6mm; }
+  .cover .meta b { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; margin-bottom: 0.5mm; }
+
+  /* contents */
+  .toc { margin-top: 2mm; }
+  .toc a { display: grid; grid-template-columns: 9mm 1fr; padding: 2.4mm 0; border-bottom: 0.6px solid var(--line); color: var(--ink); text-decoration: none; }
+  .toc .t { font-family: "P052", serif; font-size: 11pt; font-weight: 700; color: var(--navy); }
+  .toc .d { grid-column: 2; font-size: 8.6pt; color: var(--muted); }
+  .toc .no { font: 700 9pt "Lato", sans-serif; color: #b42318; padding-top: 0.6mm; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0 4mm; break-inside: avoid; }
+  .kpi { border-top: 2px solid var(--navy); background: var(--soft); padding: 3mm 3mm 2.5mm; }
+  .kpi .v { font-family: "P052", serif; font-size: 19pt; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi .l { font-size: 7.9pt; color: var(--muted); line-height: 1.35; margin-top: 1mm; }
+  .note { border-left: 3px solid var(--navy); background: var(--soft); padding: 2.8mm 4mm; margin: 2mm 0 4mm; font-size: 9pt; break-inside: avoid; }
+  .note.warn { border-left-color: var(--amber); background: var(--warm); }
+  .note .h { font-weight: 700; display: block; margin-bottom: 0.8mm; color: var(--navy); }
+  .note.warn .h { color: var(--amber); }
+  figure { margin: 3mm 0 5mm; break-inside: avoid; }
+  figure img { display: block; margin: 0 auto; max-width: 100%; max-height: 95mm; border: 1px solid var(--line); border-radius: 1.5mm; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1.8mm; }
+  figcaption b { color: var(--ink); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-  .ok { color: #047857; font-weight: 600; }
-  .page-break { break-before: page; }
-  .small { font-size: 8.6pt; color: var(--muted); }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 2mm 0 4mm; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 2.6mm 10mm; margin: 0; break-inside: avoid; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0.2mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--navy); color: #fff; font: 700 8.5pt "Lato", sans-serif; display: flex; align-items: center; justify-content: center; }
+  .steps li b { color: var(--navy); }
+  .qa td:first-child { width: 36%; font-weight: 600; color: var(--navy); }
 </style>
 </head>
 <body>
 
+<!-- ======================================================= cover -->
 <section class="cover">
+  <div class="band"></div>
   <div class="kicker">HackShield Graduate Hackathon 2026 · Data &amp; AI</div>
   <h1>VeriClaim</h1>
-  <p class="sub">Tri et arbitrage traçable de sinistres automobiles : une chaîne complète, déterministe et mesurée,
-    du dossier entrant à une décision citée et vérifiée.</p>
+  <p class="sub">Tri et arbitrage traçable des sinistres automobiles : du dossier reçu à une décision dont chaque
+    phrase renvoie à une pièce ou à une clause du contrat.</p>
+  <p class="promise">Un dossier douteux part toujours chez un gestionnaire. Aucune décision n'est prise par un modèle
+    de langage ; tout tourne en local, sans clé d'API, et la même entrée donne toujours la même sortie.</p>
   <div class="meta">
-    <div><b>Équipe</b>OBORO — Amine, Hajar</div>
+    <div><b>Équipe</b>OBORO : Amine, Hajar</div>
     <div><b>Branche</b><code>BRANCH_OBORO</code></div>
     <div><b>Date</b>11 décembre 2026</div>
     <div><b>Lancement</b><code>uvicorn src.api.main:app</code></div>
   </div>
 </section>
 
-<h2>1. Résumé</h2>
-<p>VeriClaim reçoit un dossier de sinistre automobile (déclaration JSON, photos, devis PDF ou texte) et produit
-une décision <code>covered</code> / <code>not_covered</code> / <code>undetermined</code>, une orientation
-(<code>automatic</code>, <code>human_review</code>, <code>fraud_review</code>), un score de risque de fraude
-expliqué par des signaux nommés, une justification dont chaque phrase cite des preuves et des clauses, et un projet
-de lettre en français.</p>
-<p>Nous avons suivi la consigne « une chaîne complète et mesurée plutôt qu'une couverture superficielle » :
-chaque étape est déterministe, testée et rejouable. Aucune décision n'est prise par un modèle de langage ;
-le système fonctionne hors ligne, sans clé d'API, pour un coût nul par dossier. Seules les vraies photos passent par des modèles de vision, facultatifs, qui produisent des preuves comme les autres agents.</p>
-<div class="kpis">
-  <div class="kpi"><div class="v">4 / 4</div><div class="l">cas obligatoires CLM-SYN conformes aux résultats attendus</div></div>
-  <div class="kpi"><div class="v">15 / 15</div><div class="l">dossiers du jeu de test séparé, jamais utilisé pour régler les règles</div></div>
-  <div class="kpi"><div class="v">0 %</div><div class="l">décisions sans citation valide (dev, test, perturbations)</div></div>
-  <div class="kpi"><div class="v">16 / 16</div><div class="l">perturbations (pièces manquantes, corrompues, contradictoires) bien orientées</div></div>
-</div>
-<div class="note warn">Ces scores parfaits doivent être lus avec prudence : les mêmes personnes ont écrit les règles
-et les cas de test, et les images de démonstration sont des dessins SVG annotés. Le chapitre 8 détaille ce que
-ces chiffres démontrent et ce qu'ils ne démontrent pas.</div>
+<!-- ======================================================= contents -->
+<section class="chapter">
+  <div class="chapter-head"><div class="num">Sommaire</div><h2>Ce que contient ce rapport</h2>
+    <p class="lead">Les chapitres 1 et 2 suffisent pour comprendre le projet. Les suivants détaillent chaque brique,
+    puis la façon dont nous l'avons mesurée.</p></div>
+  <nav class="toc">
+    <a href="#c1"><span class="no">1</span><span class="t">En bref</span><span class="d">Ce que fait VeriClaim, les chiffres clés et comment les lire</span></a>
+    <a href="#c2"><span class="no">2</span><span class="t">Comment VeriClaim décide</span><span class="d">Des pièces aux faits, des faits à la décision ; pourquoi sans modèle de langage</span></a>
+    <a href="#c3"><span class="no">3</span><span class="t">Pièces traitées et architecture</span><span class="d">Les modalités, la chaîne de traitement, le vocabulaire commun</span></a>
+    <a href="#c4"><span class="no">4</span><span class="t">L'EvidenceStore</span><span class="d">Le seul dossier que voit l'arbitre</span></a>
+    <a href="#c5"><span class="no">5</span><span class="t">Analyse des photos</span><span class="d">Les modèles de vision, ce qu'ils produisent, ce que nous en avons mesuré</span></a>
+    <a href="#c6"><span class="no">6</span><span class="t">Score de fraude</span><span class="d">16 signaux nommés, leurs faux positifs, la règle de la contradiction majeure</span></a>
+    <a href="#c7"><span class="no">7</span><span class="t">Contrat, arbitre aveugle et validateur</span><span class="d">Clauses, table de décision, rejet des citations inventées</span></a>
+    <a href="#c8"><span class="no">8</span><span class="t">Revue humaine, erreurs et interface</span><span class="d">Qui passe chez un gestionnaire, et ce qu'il voit</span></a>
+    <a href="#c9"><span class="no">9</span><span class="t">Sécurité</span><span class="d">Protections en place, vérifiées en direct, et limites</span></a>
+    <a href="#c10"><span class="no">10</span><span class="t">Évaluation</span><span class="d">Trois jeux séparés, résultats, et ce qu'ils ne prouvent pas</span></a>
+    <a href="#c11"><span class="no">11</span><span class="t">Limites, coût, latence et risques</span><span class="d">Ce qui manque avant un usage réel</span></a>
+    <a href="#c12"><span class="no">12</span><span class="t">Questions de soutenance</span><span class="d">Réponses courtes aux cinq questions du jury</span></a>
+    <a href="#c13"><span class="no">13</span><span class="t">Reproduire et répartition du travail</span><span class="d">Les commandes, qui a fait quoi</span></a>
+  </nav>
+</section>
 
-<h2>2. Périmètre</h2>
-<table>
-  <tr><th>Modalité</th><th>Traitement</th><th>Statut</th></tr>
-  <tr><td>Déclaration (JSON)</td><td>validation, normalisation, déduction du type de sinistre depuis la description</td><td class="ok">complet</td></tr>
-  <tr><td>Contrat (police + clauses)</td><td>période, garanties, franchise ; recherche BM25 et conditions explicites par clause</td><td class="ok">complet</td></tr>
-  <tr><td>Document (PDF, texte)</td><td>extraction du montant total, de la date, de la zone et de la référence (formats FR et EN)</td><td class="ok">complet</td></tr>
-  <tr><td>Image SVG</td><td>zone et gravité des dommages à partir de la géométrie et des annotations</td><td class="ok">complet</td></tr>
-  <tr><td>Photo (JPG, PNG)</td><td>contrôle qualité, puis détection des dommages (deux détecteurs YOLO11, le second sert de confirmation) et repérage de la pièce touchée (segmentation des pièces) ; sans les modèles, photo non évaluée et revue humaine</td><td>partiel : non mesuré sur nos données</td></tr>
-  <tr><td>Audio, PDF scanné</td><td>détectés et signalés, envoyés en revue humaine</td><td>hors périmètre</td></tr>
-</table>
+<!-- ======================================================= 1 -->
+<section class="chapter" id="c1">
+  <div class="chapter-head"><div class="num">Chapitre 1</div><h2>En bref</h2></div>
+  <p>Un gestionnaire de sinistres reçoit une déclaration, des photos, un devis et parfois une déclaration orale. Son
+  travail consiste à vérifier que ces pièces racontent la même histoire, que le contrat couvre ce qui s'est passé, puis
+  à calculer ce qui est dû. VeriClaim fait ce travail de vérification et propose une décision :
+  <code>covered</code>, <code>not_covered</code> ou <code>undetermined</code>, avec une orientation (traitement
+  automatique, revue humaine ou revue fraude), un score de risque expliqué par des signaux nommés, une justification
+  dont chaque phrase cite ses preuves, et un projet de lettre en français.</p>
+  <p>Nous avons suivi la consigne du sujet : une chaîne complète et mesurée plutôt qu'une couverture superficielle.
+  Chaque étape est écrite en Python, testée et rejouable. La seule partie statistique est la détection des dommages
+  sur les vraies photos, et elle ne décide rien : elle produit des preuves avec une confiance, comme les autres agents.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">4 / 4</div><div class="l">cas obligatoires CLM-SYN conformes aux résultats attendus</div></div>
+    <div class="kpi"><div class="v">15 / 15</div><div class="l">dossiers du jeu de test séparé, jamais utilisé pour régler les règles</div></div>
+    <div class="kpi"><div class="v">16 / 16</div><div class="l">dossiers abîmés (pièce manquante, corrompue, contradictoire) bien orientés</div></div>
+    <div class="kpi"><div class="v">0 %</div><div class="l">décisions sans citation valide, sur les trois jeux</div></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">0 DH</div><div class="l">par dossier : aucune API, aucune clé, hors ligne</div></div>
+    <div class="kpi"><div class="v">&lt; 50 ms</div><div class="l">par dossier hors vraies photos (1 à 2 s par photo)</div></div>
+    <div class="kpi"><div class="v">107</div><div class="l">tests automatisés, dont 13 sur la sécurité</div></div>
+    <div class="kpi"><div class="v">8 / 8</div><div class="l">contrôles de sécurité exécutés en direct par l'application</div></div>
+  </div>
+  <div class="note warn"><span class="h">À lire avec prudence</span>Les scores parfaits viennent en grande partie du
+  fait que la même équipe a écrit les règles et les cas de test. Ils montrent que les règles tiennent face à d'autres
+  formulations et d'autres formats de fichiers, pas qu'elles fonctionneraient sur de vrais dossiers. Le score de fraude
+  seul est faible : sur le jeu de test, il ne repère aucun des trois dossiers frauduleux au seuil de 0,50 ; c'est la
+  règle « contradiction majeure » qui les envoie en revue. Le chapitre 10 détaille ce que ces chiffres démontrent.</div>
+</section>
 
-<h2>3. Architecture</h2>
-<figure>
-<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, sans-serif" font-size="11">
-  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2b3a"/></marker></defs>
-  <g fill="#fff" stroke="#1c2b3a" stroke-width="1.2">
-    <rect x="5" y="95" width="105" height="56" rx="6"/>
-    <rect x="145" y="20" width="120" height="40" rx="6"/>
-    <rect x="145" y="70" width="120" height="40" rx="6"/>
-    <rect x="145" y="120" width="120" height="40" rx="6"/>
-    <rect x="145" y="170" width="120" height="40" rx="6"/>
-    <rect x="300" y="60" width="130" height="130" rx="6" fill="#f4f2ec"/>
-    <rect x="465" y="95" width="120" height="56" rx="6"/>
-    <rect x="620" y="95" width="130" height="56" rx="6"/>
-    <rect x="465" y="190" width="120" height="44" rx="6" stroke-dasharray="4 3"/>
-    <rect x="620" y="190" width="130" height="44" rx="6"/>
-  </g>
-  <g fill="#1c2b3a" text-anchor="middle">
-    <text x="57" y="118" font-weight="bold">Réception</text><text x="57" y="134" font-size="9.5">validation, tri</text>
-    <text x="205" y="44">Agent déclaration</text>
-    <text x="205" y="94">Agent contrat</text>
-    <text x="205" y="144">Agent image</text>
-    <text x="205" y="194">Agent document</text>
-    <text x="365" y="88" font-weight="bold">EvidenceStore</text>
-    <text x="365" y="108" font-size="9.5">+ complétude (C-03)</text>
-    <text x="365" y="124" font-size="9.5">+ score de fraude</text>
-    <text x="365" y="140" font-size="9.5">+ clauses (BM25)</text>
-    <text x="365" y="156" font-size="9.5">+ audit de cohérence</text>
-    <text x="365" y="172" font-size="9.5">+ validation du schéma</text>
-    <text x="525" y="118" font-weight="bold">Arbitre aveugle</text><text x="525" y="134" font-size="9.5">table de décision</text>
-    <text x="685" y="118" font-weight="bold">Validateur</text><text x="685" y="134" font-size="9.5">de citations</text>
-    <text x="525" y="210" font-size="9.5">Sortie rejetée :</text><text x="525" y="224" font-size="9.5">repli revue humaine</text>
-    <text x="685" y="210" font-size="9.5">Décision + lettre</text><text x="685" y="224" font-size="9.5">+ trace</text>
-  </g>
-  <g stroke="#1c2b3a" stroke-width="1.2" fill="none" marker-end="url(#a)">
-    <path d="M110,115 L143,40"/><path d="M110,120 L143,90"/><path d="M110,128 L143,140"/><path d="M110,135 L143,190"/>
-    <path d="M265,40 L298,90"/><path d="M265,90 L298,110"/><path d="M265,140 L298,140"/><path d="M265,190 L298,165"/>
-    <path d="M430,123 L463,123"/><path d="M585,123 L618,123"/>
-    <path d="M685,151 L685,188"/><path d="M640,151 L560,188"/>
-  </g>
-  <text x="205" y="234" text-anchor="middle" font-size="9" fill="#5f6b78">exécutés en parallèle</text>
-</svg>
-<figcaption>Figure 1 — Chaîne de traitement. L'ordre des étapes est codé dans <code>src/orchestrator.py</code> ;
-seul l'EvidenceStore passe des spécialistes à l'arbitre.</figcaption>
-</figure>
-<ul>
-  <li><b>Orchestrateur déterministe.</b> Aucun modèle ne choisit l'étape suivante. Les agents déclaration, contrat, image
-    et document s'exécutent en parallèle ; chaque étape est chronométrée et tracée (<code>ok</code>, <code>degraded</code>,
-    <code>failed</code>).</li>
-  <li><b>Une panne n'arrête pas la chaîne.</b> Seule une déclaration inexploitable bloque les spécialistes. Toute autre
-    défaillance (photo illisible, devis sans total, agent en échec) devient une preuve dans l'EvidenceStore, et le
-    gestionnaire reçoit un dossier partiellement analysé.</li>
-  <li><b>Vocabulaire commun multimodal.</b> Toutes les modalités sont projetées sur les mêmes zones (avant, arrière,
-    côté, vitrage, mécanique) et la même échelle de gravité (aucun &lt; léger &lt; modéré &lt; important). C'est ce qui
-    rend possibles les contrôles croisés déclaration / photo / devis.</li>
-</ul>
+<!-- ======================================================= 2 -->
+<section class="chapter" id="c2">
+  <div class="chapter-head"><div class="num">Chapitre 2</div><h2>Comment VeriClaim décide</h2>
+    <p class="lead">Juger un sinistre ressemble à une tâche pour un modèle de langage. VeriClaim la découpe en
+    vérifications plus petites, chacune écrite et testable.</p></div>
 
-<h2>4. EvidenceStore</h2>
-<p>L'EvidenceStore respecte le contrat fourni <code>contracts/evidence-store.schema.json</code> (validé à chaque
-traitement avec <code>jsonschema</code>) et ses modèles Pydantic (<code>src/models/evidence.py</code>). Chaque preuve
-porte un identifiant stable, sa source, une affirmation en français, une confiance et des attributs structurés.
-Le champ <code>attributes.kind</code> indique la nature de la preuve (<code>incident_date</code>,
-<code>document_amount</code>, <code>damage_assessment</code>, <code>contract_clause</code>, <code>missing_evidence</code>…).</p>
-<pre>{ "evidence_id": "ev-pdf-repair-estimate-amount", "source_type": "pdf",
+  <p>VeriClaim ne « comprend » pas un dossier comme le ferait un modèle de langage : il le transforme en faits, puis
+  applique à ces faits des règles écrites à l'avance. Chaque agent lit une seule sorte de pièce et en extrait des
+  faits avec une confiance : le montant et la date du devis, la zone et la gravité du dommage sur la photo, la date et
+  la zone dans la déclaration orale, la période et la franchise du contrat. Tous ces faits sont exprimés dans un même
+  vocabulaire (avant, arrière, côté, vitrage ; aucun, léger, modéré, important), ce qui permet de les comparer deux à
+  deux. Le système ne cherche pas à savoir si l'assuré dit vrai : il vérifie si les pièces se contredisent, si
+  le contrat couvre ce type de sinistre à cette date, et si chaque preuve exigée par la clause est présente.
+  Une table de décision fixe tranche ensuite : une pièce manque, et le dossier part chez un humain ; deux pièces se
+  contredisent, et il part en revue fraude ; tout concorde avec une confiance suffisante, et le montant devis moins
+  franchise est proposé. Comme les règles et les poids sont fixés à l'avance, la même entrée donne toujours la même
+  décision, et chaque phrase de la justification peut être vérifiée contre la pièce qu'elle cite.</p>
+
+  <h3>Les sept étapes</h3>
+  <ol class="steps">
+    <li><b>Réception.</b> Le dossier est validé (formulaire, dates, chemins de fichiers) et chaque pièce est classée par
+      son extension et par ses premiers octets : un PDF renommé en <code>.jpg</code> est repéré.</li>
+    <li><b>Lecture par des spécialistes, en parallèle.</b> Un agent par type de pièce : formulaire et contrat, photo,
+      document PDF ou texte, transcription orale. Chacun écrit ce qu'il a lu dans l'EvidenceStore, sous forme de preuves
+      identifiées (<code>ev-pdf-devis-amount</code>…) avec une confiance.</li>
+    <li><b>Complétude.</b> La clause C-03 exige une photo, un devis et une description. Une pièce absente ou illisible
+      devient une preuve « pièce manquante » ; le système ne conclut jamais à partir d'une absence.</li>
+    <li><b>Recoupements et score de fraude.</b> Les faits sont comparés deux à deux : montant déclaré et devis, date
+      du devis et date du sinistre, zone déclarée et zone visible sur la photo, plaque du devis et plaque déclarée…
+      Chaque écart est un signal nommé, avec un poids et ses preuves.</li>
+    <li><b>Contrat.</b> Les clauses utiles sont retrouvées (BM25 et déclencheurs explicites) et leurs conditions sont
+      évaluées sur les faits : période de validité, type de sinistre, exclusion, franchise.</li>
+    <li><b>Arbitre aveugle.</b> Une table de décision lit uniquement l'EvidenceStore, jamais les pièces, et rédige une
+      justification où chaque phrase cite ses preuves et ses clauses.</li>
+    <li><b>Validateur.</b> Avant d'être émise, la décision est contrôlée : citations existantes, calcul exact, clause
+      requise présente, aucune affirmation de fraude. Une décision qui échoue est rejetée, conservée pour l'audit, et le
+      dossier part en revue humaine.</li>
+  </ol>
+
+  <h3>À quel point est-ce déterministe ?</h3>
+  <table>
+    <tr><th>Partie</th><th>Nature</th><th>Conséquence</th></tr>
+    <tr><td class="k">Orchestration, réception, extraction, recoupements, score, contrat, arbitre, validateur</td><td>déterministe</td><td>même entrée, même sortie, au caractère près ; chaque décision peut être rejouée et expliquée ligne par ligne</td></tr>
+    <tr><td class="k">Détection des dommages sur une vraie photo</td><td>statistique (réseaux YOLO11)</td><td>aucune part de hasard à l'exécution : mêmes poids, même photo, même résultat ; mais le modèle peut se tromper, d'où la confiance et la revue humaine sous 0,70</td></tr>
+  </table>
+
+  <h3>Faut-il ajouter un modèle de langage ?</h3>
+  <p>Pas pour décider. Un modèle de langage qui tranche rend la décision plus difficile à rejouer, peut inventer une
+  justification plausible et ajoute un coût et une dépendance réseau. Le sujet demande précisément le contraire : un
+  arbitre aveugle, des citations vérifiables, une sortie rejetée si elle est invalide. Une version antérieure du projet faisait appel à un
+  modèle de langage ; l'équipe a retiré ce code pour que le prototype tourne hors ligne, sans clé, et que chaque
+  décision puisse être rejouée à l'identique.</p>
+  <p>Un modèle de langage serait utile <b>en amont et en aval</b> de la décision, là où les règles sont fragiles :</p>
+  <ul>
+    <li><b>lire</b> ce que nos expressions régulières ne lisent pas : devis aux mises en page inconnues, constats scannés
+      (après OCR), descriptions libres ; il écrirait alors des preuves avec une confiance, contrôlées comme les autres ;</li>
+    <li><b>rédiger</b> la lettre à l'assuré à partir de la décision déjà validée, sans pouvoir la modifier ;</li>
+    <li><b>évaluer</b> une clause nouvelle, aujourd'hui laissée à <code>applies = null</code>, sous réserve qu'un
+      gestionnaire confirme.</li>
+  </ul>
+  <p>Dans tous ces cas, la décision resterait prise par la table de décision et contrôlée par le validateur. Le modèle
+  ne serait qu'un agent spécialiste de plus, dont la sortie peut être fausse et doit donc être vérifiée.</p>
+</section>
+
+<!-- ======================================================= 3 -->
+<section class="chapter" id="c3">
+  <div class="chapter-head"><div class="num">Chapitre 3</div><h2>Pièces traitées et architecture</h2></div>
+  <table>
+    <tr><th>Pièce</th><th>Traitement</th><th>Statut</th></tr>
+    <tr><td class="k">Déclaration (JSON)</td><td>validation, normalisation, type de sinistre déduit de la description</td><td class="ok">complet</td></tr>
+    <tr><td class="k">Contrat</td><td>période, garanties, franchise ; recherche BM25 et conditions explicites par clause</td><td class="ok">complet</td></tr>
+    <tr><td class="k">Devis (PDF, texte)</td><td>montant total, date, zone, plaque, lignes du devis (formats FR et EN)</td><td class="ok">complet</td></tr>
+    <tr><td class="k">Déclaration orale</td><td>transcription fournie en texte : date et zone du choc</td><td class="ok">complet</td></tr>
+    <tr><td class="k">Schéma (SVG)</td><td>zone et gravité à partir de la géométrie et des annotations</td><td class="ok">complet</td></tr>
+    <tr><td class="k">Photo (JPG, PNG)</td><td>contrôle qualité, puis deux détecteurs de dommages YOLO11 et une segmentation des pièces (chapitre 5) ; sans les modèles, photo non évaluée et revue humaine</td><td>mesuré sur 338 photos réelles</td></tr>
+    <tr><td class="k">Audio, document scanné</td><td>repérés et signalés ; scans affichés au gestionnaire sans être lus</td><td>hors périmètre</td></tr>
+  </table>
+
+  <figure>
+  <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Lato, sans-serif" font-size="11">
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0d2b4e"/></marker></defs>
+    <g fill="#fff" stroke="#0d2b4e" stroke-width="1.2">
+      <rect x="5" y="95" width="105" height="56" rx="6"/>
+      <rect x="145" y="20" width="120" height="40" rx="6"/>
+      <rect x="145" y="70" width="120" height="40" rx="6"/>
+      <rect x="145" y="120" width="120" height="40" rx="6"/>
+      <rect x="145" y="170" width="120" height="40" rx="6"/>
+      <rect x="300" y="60" width="130" height="130" rx="6" fill="#f3f5f8"/>
+      <rect x="465" y="95" width="120" height="56" rx="6"/>
+      <rect x="620" y="95" width="130" height="56" rx="6"/>
+      <rect x="465" y="190" width="120" height="44" rx="6" stroke-dasharray="4 3"/>
+      <rect x="620" y="190" width="130" height="44" rx="6"/>
+    </g>
+    <g fill="#18222e" text-anchor="middle">
+      <text x="57" y="118" font-weight="bold">Réception</text><text x="57" y="134" font-size="9.5">validation, tri</text>
+      <text x="205" y="44">Formulaire + contrat</text>
+      <text x="205" y="94">Photos</text>
+      <text x="205" y="144">Devis (PDF, texte)</text>
+      <text x="205" y="194">Déclaration orale</text>
+      <text x="365" y="88" font-weight="bold">EvidenceStore</text>
+      <text x="365" y="108" font-size="9.5">+ complétude (C-03)</text>
+      <text x="365" y="124" font-size="9.5">+ score de fraude</text>
+      <text x="365" y="140" font-size="9.5">+ clauses (BM25)</text>
+      <text x="365" y="156" font-size="9.5">+ audit de cohérence</text>
+      <text x="365" y="172" font-size="9.5">+ validation du schéma</text>
+      <text x="525" y="118" font-weight="bold">Arbitre aveugle</text><text x="525" y="134" font-size="9.5">table de décision</text>
+      <text x="685" y="118" font-weight="bold">Validateur</text><text x="685" y="134" font-size="9.5">de citations</text>
+      <text x="525" y="210" font-size="9.5">Sortie rejetée :</text><text x="525" y="224" font-size="9.5">repli revue humaine</text>
+      <text x="685" y="210" font-size="9.5">Décision + lettre</text><text x="685" y="224" font-size="9.5">+ trace</text>
+    </g>
+    <g stroke="#0d2b4e" stroke-width="1.2" fill="none" marker-end="url(#a)">
+      <path d="M110,115 L143,40"/><path d="M110,120 L143,90"/><path d="M110,128 L143,140"/><path d="M110,135 L143,190"/>
+      <path d="M265,40 L298,90"/><path d="M265,90 L298,110"/><path d="M265,140 L298,140"/><path d="M265,190 L298,165"/>
+      <path d="M430,123 L463,123"/><path d="M585,123 L618,123"/>
+      <path d="M685,151 L685,188"/><path d="M640,151 L560,188"/>
+    </g>
+    <text x="205" y="234" text-anchor="middle" font-size="9" fill="#5d6876">exécutés en parallèle</text>
+  </svg>
+  <figcaption><b>Figure 1.</b> La chaîne de traitement. L'ordre des étapes est codé dans <code>src/orchestrator.py</code> ;
+  seul l'EvidenceStore passe des spécialistes à l'arbitre.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Aucun modèle ne choisit l'étape suivante.</b> Les spécialistes s'exécutent en parallèle ; chaque étape est
+      chronométrée et tracée (<code>ok</code>, <code>degraded</code>, <code>failed</code>).</li>
+    <li><b>Une panne n'arrête pas la chaîne.</b> Seule une déclaration inexploitable bloque les spécialistes. Toute autre
+      défaillance (photo illisible, devis sans total, agent en échec) devient une preuve, et le gestionnaire reçoit un
+      dossier partiellement analysé plutôt qu'une erreur.</li>
+    <li><b>Un vocabulaire commun.</b> Toutes les pièces sont ramenées aux mêmes zones et à la même échelle de gravité :
+      c'est ce qui rend possibles les recoupements déclaration / photo / devis / déclaration orale.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= 4 -->
+<section class="chapter" id="c4">
+  <div class="chapter-head"><div class="num">Chapitre 4</div><h2>L'EvidenceStore</h2>
+    <p class="lead">Le dossier de preuves que lit l'arbitre. Il remplace les pièces brutes.</p></div>
+  <p>L'EvidenceStore respecte le contrat fourni <code>contracts/evidence-store.schema.json</code>, validé à chaque
+  traitement avec <code>jsonschema</code>, et ses modèles Pydantic (<code>src/models/evidence.py</code>). Chaque preuve
+  porte un identifiant stable, sa source, une affirmation en français, une confiance et des attributs structurés. Le
+  champ <code>attributes.kind</code> donne la nature de la preuve : <code>incident_date</code>,
+  <code>document_amount</code>, <code>damage_assessment</code>, <code>contract_clause</code>,
+  <code>missing_evidence</code>…</p>
+  <pre>{ "evidence_id": "ev-pdf-repair-estimate-amount", "source_type": "pdf",
   "source_ref": "repair-estimate.pdf#total",
   "claim": "Le document « repair-estimate.pdf » indique un total de 1 850 DH.",
   "confidence": 0.97,
   "attributes": { "kind": "document_amount", "amount_eur": 1850.0, "doc_type": "repair_estimate" } }</pre>
-<p>Les clauses retenues sont elles aussi écrites dans l'EvidenceStore (<code>ev-contract-c-01</code>…), avec leur texte,
-le résultat de l'évaluation de leurs conditions et les preuves qui les appuient. L'arbitre dispose ainsi de tout ce
-dont il a besoin sans jamais ouvrir une pièce brute.</p>
+  <p>Les clauses retenues sont elles aussi écrites dans l'EvidenceStore (<code>ev-contract-c-01</code>…), avec leur
+  texte, le résultat de l'évaluation de leurs conditions et les preuves qui les appuient. L'arbitre a ainsi tout ce
+  dont il a besoin sans jamais ouvrir une pièce. Le schéma garde les noms de champs en <code>_eur</code> du contrat des
+  organisateurs ; les montants sont affichés en dirhams.</p>
+  <figure class="mid">
+    <img src="img/evidence.png" alt="Vue d'une preuve de l'EvidenceStore">
+    <figcaption><b>Figure 2.</b> Dans l'interface, un clic sur une source ouvre la preuve : affirmation, fiabilité,
+    aperçu de la pièce, identifiant <code>evidence_id</code> et emplacement dans la pièce.</figcaption>
+  </figure>
+</section>
 
-<h2>5. Score de fraude</h2>
-<p>Chaque signal a un poids <i>w</i> fixé à la main et la confiance <i>c</i> des preuves dont il est issu. Le score est un
-« OU bruité » : <code>score = 1 − Π(1 − w·c)</code>. Chaque point du score est donc attribuable à un signal nommé et
-à des identifiants de preuves.</p>
-<table>
-  <tr><th>Signal</th><th class="n">w</th><th>Majeur (C-04)</th><th>Faux positif possible</th></tr>
-  <tr><td>montant déclaré ≥ 1,5 × le devis</td><td class="n">0,25 / 0,35</td><td>oui</td><td>remorquage ou location inclus dans le montant déclaré</td></tr>
-  <tr><td>devis daté avant le sinistre</td><td class="n">0,30</td><td>oui</td><td>faute de frappe dans une date</td></tr>
-  <tr><td>zone déclarée ≠ zone endommagée sur la photo</td><td class="n">0,25</td><td>oui</td><td>description approximative, photo du mauvais côté</td></tr>
-  <tr><td>zone du devis ≠ zone sur la photo</td><td class="n">0,20</td><td>oui</td><td>le devis liste toutes les pièces touchées par la réparation</td></tr>
-  <tr><td>écart de gravité déclaration / photo</td><td class="n">0,20 / 0,08</td><td>si écart ≥ 2</td><td>exagération de bonne foi, dommage caché</td></tr>
-  <tr><td>déclaration antérieure au sinistre</td><td class="n">0,30</td><td>oui</td><td>erreur de fuseau ou de format de date</td></tr>
-  <tr><td>déclaration tardive (&gt; 30 jours)</td><td class="n">0,10</td><td>non</td><td>hospitalisation, voyage</td></tr>
-  <tr><td>sinistre ≤ 30 jours après la souscription</td><td class="n">0,10</td><td>non</td><td>véhicule neuf assuré récemment</td></tr>
-  <tr><td>zone déclarée sans dommage visible</td><td class="n">0,20</td><td>non</td><td>angle de prise de vue</td></tr>
-  <tr><td>pièce sans rapport avec le sinistre</td><td class="n">0,05</td><td>non</td><td>mauvais fichier joint</td></tr>
-</table>
-<p>L'orientation vers la revue fraude utilise <b>le score (≥ 0,50) ou la présence d'une contradiction majeure</b>.
-Sur le jeu de test, une contradiction isolée ne donne qu'un score de 0,23 à 0,34 : le score seul l'aurait manquée.
-Nous n'avons pas abaissé le seuil après l'avoir constaté, pour ne pas régler les règles sur le jeu de test.</p>
-<div class="note">Le score n'est jamais présenté comme une preuve. Le validateur rejette toute formulation qui affirme
-une fraude, chaque décision orientée vers un humain rappelle que le score est un indicateur de risque (C-04), et la
-lettre adressée à l'assuré ne mentionne jamais la fraude. Un signal fondé sur des mots « vagues » de la description
-(<i>alleged</i>, <i>overnight</i>) a été essayé puis retiré : il pénalisait les assurés honnêtes dont la voiture a été
-endommagée sans témoin.</div>
+<!-- ======================================================= 5 -->
+<section class="chapter" id="c5">
+  <div class="chapter-head"><div class="num">Chapitre 5</div><h2>Analyse des photos</h2>
+    <p class="lead">La seule partie statistique de VeriClaim. Elle produit des preuves ; elle ne décide rien.</p></div>
+  <p>Trois modèles publics tournent en local, sur processeur, sans réseau (<code>src/vision/damage.py</code>,
+  téléchargés par <code>scripts/download_models.py</code> avec empreintes vérifiées) : un détecteur de dommages YOLO11
+  affiné sur CarDD (bosse, rayure, fissure, vitre brisée, phare cassé, pneu crevé), un second détecteur qui sert de
+  confirmation, et une segmentation des pièces de la carrosserie.</p>
+  <ul>
+    <li>Chaque dommage détecté est rattaché à la pièce qui le couvre le plus, ce qui donne sa zone (avant, arrière, côté,
+      vitrage). Un dommage physiquement impossible est écarté : une bosse sur une vitre, un pneu crevé loin d'une roue.</li>
+    <li>La gravité est la part de la pièce couverte par le dommage. La confiance est le meilleur score de détection,
+      plus 0,1 quand le second modèle confirme.</li>
+    <li>Une photo où la voiture occupe au moins 15 % de l'image sans dommage trouvé donne « aucun dommage visible »,
+      avec une confiance de 0,6, sous le seuil automatique. Une photo sans voiture reconnue n'est pas évaluée.</li>
+  </ul>
+  <figure class="sm">
+    <img src="img/photo-detection.jpg" alt="Photo réelle avec les dommages détectés">
+    <figcaption><b>Figure 3.</b> Une vraie photo du portefeuille de démonstration, avec les dommages trouvés par les
+    modèles. Le gestionnaire voit chaque cadre et le confirme à l'œil.</figcaption>
+  </figure>
+  <h3>Ce que nous avons mesuré</h3>
+  <p>Nous avons passé 338 photos réelles du jeu public <code>DrBimmer/comprehensive-car-damage</code> (licence MIT,
+  plaques floutées) dans les modèles : 238 de véhicules endommagés à l'avant ou à l'arrière, 100 de véhicules intacts.
+  La source ne donne que la catégorie de chaque photo (avant endommagé, arrière endommagé, intact), sans cadre ni
+  gravité : nous mesurons donc la détection et la zone, pas la précision des cadres.</p>
+  <table>
+    <tr><th>Photos</th><th class="n">Nombre</th><th class="n">Dommage trouvé</th><th class="n">Dans la bonne zone</th><th class="n">Bonne zone, confiance ≥ 0,70</th></tr>
+    <tr><td class="k">avant endommagé</td><td class="n">120</td><td class="n">73 (61 %)</td><td class="n">54 (45 %)</td><td class="n">35 (29 %)</td></tr>
+    <tr><td class="k">arrière endommagé</td><td class="n">118</td><td class="n">75 (64 %)</td><td class="n">66 (56 %)</td><td class="n">41 (35 %)</td></tr>
+    <tr><td class="k">total endommagé</td><td class="n">238</td><td class="n">148 (62 %)</td><td class="n">120 (50 %)</td><td class="n">76 (32 %)</td></tr>
+    <tr><td class="k">intact (fausse alerte)</td><td class="n">100</td><td class="n">24 (24 %)</td><td class="n">—</td><td class="n">14 (14 %)</td></tr>
+  </table>
+  <p>Quand un dommage est trouvé, sa zone est la bonne dans 81 % des cas (120 sur 148). Mais les modèles ne trouvent
+  rien sur 38 % des photos endommagées, et ils voient un dommage sur 24 % des voitures intactes, avec une confiance
+  d'au moins 0,70 dans 14 % des cas. Sur une photo sur trois seulement, le dommage est trouvé dans la bonne zone avec
+  assez de confiance pour une décision automatique. L'auteur du détecteur annonce 4 % de fausses alertes sur ses
+  propres données : sur des photos d'une autre source, c'est six fois plus. Reproduire :
+  <code>python scripts/measure_vision.py</code> (résultats dans <code>results/vision-metrics.json</code>).</p>
+  <div class="note warn"><span class="h">Ce que cela change pour la décision</span>Les modèles manquent une part
+  importante des dommages réels. Un tel oubli donne « aucun dommage visible » avec une confiance de 0,6 : le dossier
+  ne peut pas être décidé automatiquement et part chez un humain. Nous avons corrigé une règle après l'avoir constaté
+  sur le portefeuille de démonstration : un résultat photo sous 0,70 ne peut plus, à lui seul, rendre « majeur » un
+  écart de gravité. Sans cette correction, un oubli du modèle envoyait un dossier honnête en revue fraude. Les jeux dev,
+  test et perturbations donnent les mêmes résultats avant et après.</div>
+</section>
 
-<h2>6. Raisonnement contractuel, arbitre aveugle et validateur</h2>
-<h3>Clauses</h3>
-<p>Le raisonneur contractuel retrouve les clauses par BM25 et par déclencheurs explicites (type de sinistre, pièce
-manquante, contradiction), puis évalue leurs conditions : C-01 (collision, période de validité, garantie active),
-C-02 (exclusion panne mécanique), C-03 (pièces requises), C-04 (contradictions → revue fraude), C-05 (franchise).
-Une clause inconnue est retrouvée et citée, mais reçoit <code>applies = null</code> : elle ne peut jamais justifier
-une décision automatique.</p>
-<h3>Arbitre aveugle</h3>
-<ul>
-  <li><code>RulesArbiter.decide(store)</code> n'accepte qu'un EvidenceStore (copie profonde) et lève une
-    <code>TypeError</code> pour tout autre objet.</li>
-  <li>Le module de l'arbitre n'importe aucun module d'accès aux fichiers ; un test le vérifie par analyse de l'AST.</li>
-  <li>Un test construit l'EvidenceStore, <b>supprime le dossier brut</b>, remplace <code>open</code>,
-    <code>os.open</code> et <code>Path.read_*</code> par des fonctions qui échouent, puis relance l'arbitre :
-    la décision est identique.</li>
-</ul>
-<h3>Détection des citations inventées</h3>
-<p>Avant d'être émise, toute décision passe par <code>src/evidence_store/validator.py</code>. Elle est rejetée si :</p>
-<ol>
-  <li>elle cite un <code>evidence_id</code> absent de l'EvidenceStore, ou une clause absente du contrat ou non retrouvée ;</li>
-  <li>une phrase de justification ne cite aucune preuve ;</li>
-  <li>les règles de soutien échouent : <code>covered</code> exige C-01, C-05, le montant du devis et la franchise avec un
-    calcul exact ; <code>not_covered</code> exige une exclusion applicable ; <code>fraud_review</code> exige C-04 ;
-    <code>automatic</code> exige une confiance ≥ 0,70 et un score sous le seuil ;</li>
-  <li>le score annoncé diffère de celui de l'EvidenceStore, ou la formulation présente la fraude comme certaine.</li>
-</ol>
-<p>Une sortie rejetée reste observable (<code>rejected_outputs</code> et trace) et le dossier part en revue humaine
-avec l'état <code>citation_invalid</code>. Des tests injectent volontairement des citations inventées pour le vérifier.</p>
+<!-- ======================================================= 6 -->
+<section class="chapter" id="c6">
+  <div class="chapter-head"><div class="num">Chapitre 6</div><h2>Score de fraude</h2>
+    <p class="lead">Un indicateur de risque, jamais une preuve. Chaque point du score renvoie à un signal nommé et à ses pièces.</p></div>
+  <p>Chaque signal a un poids <i>w</i> fixé à la main et la confiance <i>c</i> des preuves dont il vient. Le score est un
+  « OU bruité » : <code>score = 1 − Π(1 − w·c)</code>. Un signal « majeur » est une contradiction entre deux pièces ; il
+  déclenche la clause C-04 quel que soit le score.</p>
+  <table class="compact">
+    <tr><th>Signal</th><th class="n">w</th><th>Majeur</th><th>Faux positif possible</th></tr>
+    <tr><td>montant déclaré ≥ 1,5 × le devis</td><td class="n">0,25 / 0,35</td><td>oui</td><td>remorquage ou location inclus dans le montant déclaré</td></tr>
+    <tr><td>devis daté avant le sinistre</td><td class="n">0,30</td><td>oui</td><td>faute de frappe dans une date</td></tr>
+    <tr><td>déclaration antérieure au sinistre</td><td class="n">0,30</td><td>oui</td><td>erreur de fuseau ou de format de date</td></tr>
+    <tr><td>plaque du devis ≠ plaque déclarée</td><td class="n">0,30</td><td>oui</td><td>faute de frappe sur le devis</td></tr>
+    <tr><td>zone déclarée ≠ zone endommagée sur la photo</td><td class="n">0,25</td><td>oui</td><td>description approximative, photo du mauvais côté</td></tr>
+    <tr><td>zone du devis ≠ zone déclarée</td><td class="n">0,25</td><td>oui</td><td>devis portant sur les deux côtés</td></tr>
+    <tr><td>date de la déclaration orale ≠ formulaire</td><td class="n">0,25</td><td>oui</td><td>l'assuré s'est trompé en parlant</td></tr>
+    <tr><td>zone du devis ≠ zone sur la photo</td><td class="n">0,20</td><td>oui</td><td>le devis liste toutes les pièces touchées par la réparation</td></tr>
+    <tr><td>zone de la déclaration orale ≠ formulaire</td><td class="n">0,20</td><td>oui</td><td>formulation vague (« derrière » pour la porte arrière)</td></tr>
+    <tr><td>écart de gravité déclaration / photo</td><td class="n">0,20 / 0,08</td><td>écart ≥ 2 et photo fiable (≥ 0,70)</td><td>exagération de bonne foi, dommage caché, oubli du modèle</td></tr>
+    <tr><td>zone déclarée sans dommage visible</td><td class="n">0,20</td><td>non</td><td>angle de prise de vue</td></tr>
+    <tr><td>lignes du devis ≠ total HT</td><td class="n">0,15</td><td>non</td><td>arrondi, remise non lue</td></tr>
+    <tr><td>déclaration tardive (&gt; 30 jours)</td><td class="n">0,10</td><td>non</td><td>hospitalisation, voyage</td></tr>
+    <tr><td>sinistre ≤ 30 jours après la souscription</td><td class="n">0,10</td><td>non</td><td>véhicule neuf assuré récemment</td></tr>
+    <tr><td>montant déclaré entre 1,05 et 1,5 × le devis</td><td class="n">0,08</td><td>non</td><td>remorquage ajouté</td></tr>
+    <tr><td>pièce sans rapport avec le sinistre</td><td class="n">0,05</td><td>non</td><td>mauvais fichier joint</td></tr>
+  </table>
+  <p>L'orientation vers la revue fraude utilise <b>le score (≥ 0,50) ou la présence d'une contradiction majeure</b>.
+  Sur le jeu de test, une contradiction isolée ne donne qu'un score de 0,29 à 0,40 : le score seul l'aurait manquée.
+  Nous n'avons pas abaissé le seuil après l'avoir constaté, pour ne pas régler les règles sur le jeu de test.</p>
+  <div class="note"><span class="h">Pas d'accusation</span>Le validateur rejette toute formulation qui présente la fraude
+  comme certaine, chaque décision orientée vers un humain rappelle que le score est un indicateur de risque, et la
+  lettre adressée à l'assuré ne mentionne jamais la fraude. Un signal fondé sur des mots « vagues » de la description
+  (<i>alleged</i>, <i>overnight</i>) a été essayé puis retiré : il pénalisait les assurés honnêtes dont la voiture a été
+  endommagée sans témoin.</div>
+</section>
 
-<h2>7. Revue humaine, erreurs et interface</h2>
-<h3>Cas qui vont obligatoirement à un humain</h3>
-<ol>
-  <li>déclaration inexploitable ;</li>
-  <li>pièce manquante ou inutilisable : photo, devis ou description (C-03) — aucune conclusion n'est tirée de l'absence ;</li>
-  <li>score ≥ 0,50, contradiction majeure ou cohérence « incohérente » → revue fraude (C-04) ;</li>
-  <li>garantie non établie : sinistre hors période, type non couvert par une clause (bris de glace, vol), contrat inconnu ;</li>
-  <li>dossier ambigu ou confiance &lt; 0,70.</li>
-</ol>
-<p>Seule exception : une exclusion applicable (C-02) avec un score faible est décidée automatiquement
-(<code>not_covered</code>), car elle découle de la déclaration de l'assuré lui-même.</p>
-<table>
-  <tr><th>État d'erreur</th><th>Déclenché quand</th></tr>
-  <tr><td><code>invalid_input</code></td><td>claim.json absent ou invalide, date illisible, pièce vide, absente ou de type non pris en charge</td></tr>
-  <tr><td><code>low_quality</code></td><td>image impossible à décoder, vide ou trop petite ; document vide ou binaire</td></tr>
-  <tr><td><code>extraction_failed</code></td><td>devis sans total lisible ; agent spécialiste en échec</td></tr>
-  <tr><td><code>citation_invalid</code></td><td>décision rejetée par le validateur</td></tr>
-  <tr><td><code>needs_human_review</code></td><td>toute orientation non automatique</td></tr>
-</table>
-<h3>Interface et API</h3>
-<p>Une API FastAPI (<code>src/api/main.py</code>) expose le traitement d'un cas ou d'un dossier téléversé, la décision,
-l'EvidenceStore, la file de revue et les mesures. Elle ne décide rien elle-même. L'interface React, en français et en dirhams,
-propose un tableau de bord sur 60 dossiers fictifs, la liste des dossiers, le détail d'un dossier avec une visionneuse de pièces
-(zoom, dommages encadrés, notes par pièce), l'export et l'import d'un dossier, un rapport imprimable par dossier, la page Fiabilité
-et ce rapport. L'action du gestionnaire
-(valider, modifier avec commentaire obligatoire, demander des pièces) est enregistrée <b>à côté</b> de la décision
-automatique, jamais à sa place, ce qui conserve la piste d'audit.</p>
-<figure>
-  <img src="img/decision.png" alt="Écran de décision pour CLM-SYN-003">
-  <figcaption>Figure 2 — CLM-SYN-003 : orientation vers la revue fraude. Chaque phrase de la justification renvoie
-  à ses clauses et à ses pièces, cliquables ; les contradictions sont listées en premier.</figcaption>
-</figure>
-<figure>
-  <img src="img/evidence.png" alt="Vue EvidenceStore">
-  <figcaption>Figure 3 — Un clic sur une source ouvre la preuve de l'EvidenceStore : affirmation, fiabilité, aperçu de la pièce,
-  identifiant <code>evidence_id</code> et emplacement.</figcaption>
-</figure>
+<!-- ======================================================= 7 -->
+<section class="chapter" id="c7">
+  <div class="chapter-head"><div class="num">Chapitre 7</div><h2>Contrat, arbitre aveugle et validateur</h2></div>
+  <h3>Les clauses</h3>
+  <p>Le raisonneur contractuel retrouve les clauses par BM25 et par déclencheurs explicites (type de sinistre, pièce
+  manquante, contradiction), puis évalue leurs conditions : C-01 (collision, période de validité, garantie active),
+  C-02 (exclusion panne mécanique), C-03 (pièces requises), C-04 (contradictions, revue fraude), C-05 (franchise). Une
+  clause inconnue est retrouvée et citée, mais reçoit <code>applies = null</code> : elle ne peut jamais justifier une
+  décision automatique.</p>
+  <h3>Pourquoi l'arbitre est aveugle</h3>
+  <ul>
+    <li><code>RulesArbiter.decide(store)</code> n'accepte qu'une copie de l'EvidenceStore et refuse tout autre objet.</li>
+    <li>Son module n'importe aucun module de fichiers ni de réseau ; un test le vérifie par analyse du code.</li>
+    <li>Un test construit l'EvidenceStore, <b>supprime le dossier brut</b>, fait échouer <code>open</code>,
+      <code>os.open</code> et <code>Path.read_*</code>, puis relance l'arbitre : la décision est identique.</li>
+  </ul>
+  <h3>Comment une citation inventée est rejetée</h3>
+  <p>Toute décision passe par <code>src/evidence_store/validator.py</code> avant d'être émise. Elle est rejetée si :</p>
+  <ol>
+    <li>elle cite un <code>evidence_id</code> absent de l'EvidenceStore, ou une clause absente du contrat ou non retrouvée ;</li>
+    <li>une phrase de justification ne cite aucune preuve ;</li>
+    <li>les règles de soutien échouent : <code>covered</code> exige C-01, C-05, le montant du devis et la franchise avec
+      un calcul exact ; <code>not_covered</code> exige une exclusion applicable ; <code>fraud_review</code> exige C-04 ;
+      <code>automatic</code> exige une confiance ≥ 0,70 et un score sous le seuil ;</li>
+    <li>le score annoncé diffère de celui de l'EvidenceStore, ou la formulation présente la fraude comme certaine.</li>
+  </ol>
+  <p>Une sortie rejetée reste observable (<code>rejected_outputs</code> et trace) et le dossier part en revue humaine
+  avec l'état <code>citation_invalid</code>. L'interface permet de falsifier une décision exprès pour voir le
+  validateur la refuser, et un dossier exporté puis modifié à la main est refusé à l'import pour la même raison.</p>
+</section>
 
-<h2>8. Évaluation</h2>
-<h3>Protocole</h3>
-<table>
-  <tr><th>Jeu</th><th class="n">Dossiers</th><th>Rôle</th></tr>
-  <tr><td>dev</td><td class="n">4</td><td>cas obligatoires CLM-SYN ; étiquettes visibles, utilisés pour concevoir les règles</td></tr>
-  <tr><td>test</td><td class="n">15</td><td>jeu séparé (<code>data/eval-split</code>) ; étiquettes écrites <b>avant</b> d'exécuter la chaîne, jamais utilisé
-    pour régler une règle ou un seuil ; formulations FR/EN, formats de montants et de dates variés, vrais PDF, PNG,
-    JPEG corrompu, .docx ; bris de glace, vol, hors période, contradictions</td></tr>
-  <tr><td>perturbations</td><td class="n">16</td><td>dégradations des cas dev : pièces retirées, corrompues, vides, binaires, dates
-    modifiées, montant gonflé, claim.json cassé, description vide</td></tr>
-</table>
-<h3>Les quatre cas obligatoires</h3>
-<table>
-  <tr><th>Dossier</th><th>Attendu</th><th>Obtenu</th><th class="n">Score</th><th>Clauses citées</th><th>Montant</th></tr>
-  <tr><td>CLM-SYN-001</td><td>covered · automatic</td><td class="ok">covered · automatic</td><td class="n">0,00</td><td>C-01, C-05</td><td>1 550 DH (1 850 − 300)</td></tr>
-  <tr><td>CLM-SYN-002</td><td>undetermined · human_review</td><td class="ok">undetermined · human_review</td><td class="n">0,17</td><td>C-03</td><td>—</td></tr>
-  <tr><td>CLM-SYN-003</td><td>undetermined · fraud_review</td><td class="ok">undetermined · fraud_review</td><td class="n">0,56</td><td>C-01, C-04</td><td>—</td></tr>
-  <tr><td>CLM-SYN-004</td><td>not_covered · automatic</td><td class="ok">not_covered · automatic</td><td class="n">0,04</td><td>C-02</td><td>—</td></tr>
-</table>
-<p class="small">Détail par dossier (décision, EvidenceStore, trace, lettre) : <code>results/synthetic-claims/</code>.</p>
-<h3>Résultats</h3>
-<table>
-  <tr><th>Mesure</th><th class="n">dev</th><th class="n">test</th><th class="n">perturbations</th></tr>
-  <tr><td>décision + orientation exactes</td><td class="n">4/4</td><td class="n">15/15</td><td class="n">16/16</td></tr>
-  <tr><td>taux de revue humaine</td><td class="n">50 %</td><td class="n">73 %</td><td class="n">94 %</td></tr>
-  <tr><td>cas ambigus envoyés à un humain</td><td class="n">2/2</td><td class="n">11/11</td><td class="n">15/15</td></tr>
-  <tr><td>décisions sans citation valide</td><td class="n">0 %</td><td class="n">0 %</td><td class="n">0 %</td></tr>
-  <tr><td>citations existantes / clauses requises citées</td><td class="n">100 % / 100 %</td><td class="n">100 % / 100 %</td><td class="n">100 % / n.a.</td></tr>
-  <tr><td>montant indemnisable exact</td><td class="n">1/1</td><td class="n">3/3</td><td class="n">n.a.</td></tr>
-  <tr><td>état d'erreur attendu détecté</td><td class="n">n.a.</td><td class="n">n.a.</td><td class="n">9/9</td></tr>
-  <tr><td>fraude : précision / rappel / F1</td><td class="n">1 / 1 / 1</td><td class="n">1 / 1 / 1</td><td class="n">n.a.</td></tr>
-  <tr><td>rappel du score seul au seuil 0,50</td><td class="n">1/1</td><td class="n"><b>0/3</b></td><td class="n">n.a.</td></tr>
-  <tr><td>extraction de champs (exact match)</td><td class="n">n.a.</td><td class="n">54/54</td><td class="n">n.a.</td></tr>
-  <tr><td>plantages / erreurs de schéma / sorties rejetées</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
-  <tr><td>latence moyenne / p95 par dossier</td><td class="n">6 / 10 ms</td><td class="n">207 / 50 ms*</td><td class="n">4 / 6 ms</td></tr>
-</table>
-<p class="small">Matrice de confusion fraude sur le jeu de test : 3 vrais positifs, 0 faux positif, 0 faux négatif,
-7 vrais négatifs. Reproduire : <code>python -m src.evaluate</code> → <code>results/metrics.json</code>,
-<code>results/evaluation-report.md</code>. 94 tests automatisés : <code>python -m pytest</code>. * La moyenne du jeu de test inclut le chargement des modèles de vision sur le premier dossier avec une vraie photo ; le p95 reste à 50 ms.</p>
-<h3>Comment lire ces chiffres</h3>
-<ol>
-  <li><b>Le 100 % sur le jeu de test reflète surtout une écriture commune.</b> Les cas de test suivent les mêmes
-    conventions synthétiques que les règles (dessins SVG annotés, montants et dates étiquetés). Ils montrent que les
-    règles se généralisent à d'autres formulations et formats, pas qu'elles fonctionneraient sur de vrais dossiers.</li>
-  <li><b>Le score de fraude seul est faible</b> : 0/3 au seuil 0,50 sur le jeu de test. Les trois cas ont été repérés
-    grâce à la règle « contradiction majeure ». Avec quatre positifs étiquetés au total, aucun seuil ne peut être
-    calibré de façon fiable.</li>
-  <li><b>Le taux élevé de revue humaine est voulu.</b> Envoyer un dossier ambigu à un gestionnaire coûte du temps ;
-    décider automatiquement à tort coûte de l'argent et de la confiance.</li>
-</ol>
+<!-- ======================================================= 8 -->
+<section class="chapter" id="c8">
+  <div class="chapter-head"><div class="num">Chapitre 8</div><h2>Revue humaine, erreurs et interface</h2></div>
+  <h3>Les dossiers qui passent obligatoirement par un humain</h3>
+  <ol>
+    <li>déclaration inexploitable ;</li>
+    <li>pièce manquante ou inutilisable : photo, devis ou description (C-03) ;</li>
+    <li>score ≥ 0,50, contradiction majeure ou pièces incohérentes : revue fraude (C-04) ;</li>
+    <li>garantie non établie : sinistre hors période, type non couvert (bris de glace, vol), contrat inconnu ;</li>
+    <li>dossier ambigu ou confiance &lt; 0,70.</li>
+  </ol>
+  <p>Seule exception : une exclusion applicable (C-02) avec un score faible est décidée automatiquement
+  (<code>not_covered</code>), car elle découle de la déclaration de l'assuré lui-même.</p>
+  <table>
+    <tr><th>État d'erreur</th><th>Déclenché quand</th></tr>
+    <tr><td><code>invalid_input</code></td><td>claim.json absent ou invalide, date illisible, pièce vide, absente ou de type non pris en charge, chemin qui sort du dossier</td></tr>
+    <tr><td><code>low_quality</code></td><td>image impossible à décoder, vide ou trop petite ; document vide ou binaire ; SVG piégé</td></tr>
+    <tr><td><code>extraction_failed</code></td><td>devis sans total lisible ; agent spécialiste en échec</td></tr>
+    <tr><td><code>citation_invalid</code></td><td>décision rejetée par le validateur</td></tr>
+    <tr><td><code>needs_human_review</code></td><td>toute orientation non automatique</td></tr>
+  </table>
+  <h3>L'interface</h3>
+  <p>Une API FastAPI (<code>src/api/main.py</code>) expose le traitement d'un cas ou d'un dossier déposé (un dossier
+  entier peut être glissé), la décision, l'EvidenceStore, la file de revue, les mesures et l'état de sécurité. Elle ne
+  décide rien elle-même. L'interface React, en français et en dirhams, s'ouvre sur un tableau de bord rempli par 60
+  dossiers fictifs, dont 40 avec une vraie photo de véhicule endommagé. Elle propose la liste des dossiers, le détail
+  d'un dossier avec une visionneuse de pièces, l'export et l'import, un rapport imprimable par dossier, la page
+  Fiabilité et ce rapport. L'action du gestionnaire (valider, modifier avec commentaire obligatoire, demander des
+  pièces) est enregistrée <b>à côté</b> de la décision automatique, jamais à sa place.</p>
+  <figure class="sm">
+    <img src="img/decision.png" alt="Écran de décision pour CLM-SYN-003">
+    <figcaption><b>Figure 4.</b> CLM-SYN-003, orienté vers la revue fraude. Chaque phrase de la justification renvoie à
+    ses clauses et à ses pièces ; les contradictions sont listées en premier.</figcaption>
+  </figure>
+</section>
 
-<h2>9. Limites, coût, latence et risques</h2>
-<table>
-  <tr><th>Sujet</th><th>Situation</th><th>Suite envisagée</th></tr>
-  <tr><td>Photos réelles</td><td>modèles publics pré-entraînés (téléchargés par <code>scripts/download_models.py</code>, empreintes vérifiées), non mesurés sur nos données ; leur repérage est affiché au gestionnaire, à confirmer à l'œil</td>
-    <td>jeu de photos réelles étiquetées (VehiDE) pour mesurer et réentraîner ; licence AGPL-3.0 d'Ultralytics à revoir pour un usage commercial</td></tr>
-  <tr><td>PDF scannés</td><td>pas d'OCR : détectés comme <code>low_quality</code></td><td>OCR avec seuil de confiance</td></tr>
-  <tr><td>Contrat</td><td>évaluateurs de conditions écrits pour les 5 clauses synthétiques</td><td>évaluateurs génériques par type de clause</td></tr>
-  <tr><td>Calibration fraude</td><td>poids fixés à la main, 4 positifs étiquetés</td><td>données étiquetées (ex. jeu Kaggle <i>Vehicle Insurance Claim Fraud Detection</i>)</td></tr>
-  <tr><td>Audio</td><td>non implémenté, envoyé en revue humaine</td><td>transcription puis extraction</td></tr>
-  <tr><td>Évaluation</td><td>jeu de test écrit par l'équipe</td><td>jeu adverse écrit par une personne qui n'a pas lu les règles</td></tr>
-</table>
-<ul>
-  <li><b>Coût</b> : 0 DH par dossier, aucune API externe ; quelques millisecondes de processeur, 1 à 2 s par vraie photo.</li>
-  <li><b>Latence</b> : 4 à 6 ms en moyenne sans vraie photo, 50 ms au p95 sur le jeu de test ; quelques secondes pour charger les modèles de vision au premier usage (varie selon la machine).</li>
-  <li><b>Risques</b> : faux positifs de fraude sur des dossiers honnêtes (atténués par une revue humaine systématique et
-    l'interdiction de toute accusation), dérive si les formats de pièces changent (détectée par les états
-    <code>extraction_failed</code> et <code>low_quality</code>), surcharge des gestionnaires due au taux de revue élevé.</li>
-  <li><b>Données</b> : uniquement des données synthétiques, aucune donnée personnelle ni secret dans le dépôt ; les
-    pièces téléversées restent sur la machine locale, dans un dossier exclu du dépôt.</li>
-</ul>
+<!-- ======================================================= 9 -->
+<section class="chapter" id="c9">
+  <div class="chapter-head"><div class="num">Chapitre 9</div><h2>Sécurité</h2>
+    <p class="lead">Des dossiers d'assurés passent par cette application. Les protections sont vérifiées par
+    l'application elle-même, à la demande (<code>GET /api/security</code>).</p></div>
+  <table>
+    <tr><th>Protection</th><th>Mise en œuvre</th></tr>
+    <tr><td class="k">En-têtes de sécurité</td><td>politique de contenu sur chaque page (scripts de l'application uniquement, aucun script en ligne, aucun objet intégré), pas de détection de type, pas d'affichage dans un site tiers, aucune donnée de navigation transmise</td></tr>
+    <tr><td class="k">Pièces inertes</td><td>chaque pièce est servie sans pouvoir exécuter de script ; un dossier importé ne peut déclarer que des types de fichiers connus</td></tr>
+    <tr><td class="k">Requêtes d'un autre site</td><td>toute écriture (dépôt, décision, note) venant d'une page d'un autre site est refusée (403)</td></tr>
+    <tr><td class="k">Débit limité</td><td>30 analyses et 120 écritures par minute et par poste (429 au-delà)</td></tr>
+    <tr><td class="k">Dépôts bornés</td><td>20 fichiers, 15 Mo par fichier, 60 Mo par dossier ; noms nettoyés, doublons refusés, contenu vérifié par ses premiers octets, pièces effacées du disque après l'analyse</td></tr>
+    <tr><td class="k">Erreurs muettes</td><td>le navigateur reçoit un message et un numéro d'incident ; la trace reste dans le journal du serveur</td></tr>
+    <tr><td class="k">Hors ligne</td><td>aucun module d'analyse n'importe de client réseau ni d'API d'IA : les pièces ne quittent pas la machine</td></tr>
+  </table>
+  <h3>Les huit contrôles exécutés en direct</h3>
+  <p>À chaque appel, l'application tente pour de vrai : une décision citant une preuve inventée (rejetée), la lecture
+  de <code>../../etc/passwd</code> par un chemin de pièce (refusée), un PDF renommé <code>photo.jpg</code> (repéré), un SVG
+  qui tente de lire un fichier du serveur (refusé), un nom de fichier piégé (nettoyé). Elle vérifie aussi que le module
+  de décision n'importe ni fichier ni réseau, qu'aucun module d'analyse n'importe de client réseau et qu'aucune pièce
+  déposée ne reste sur le disque. Les 8 contrôles passent ; 13 tests automatisés couvrent la même chose.</p>
+  <div class="note warn"><span class="h">Limites</span>Pas de comptes ni de mots de passe : le nom du gestionnaire est
+  déclaratif ; une mise en production demanderait l'authentification de l'entreprise et des rôles. Le serveur de
+  démonstration parle en HTTP sur la machine locale ; en production, il serait derrière un proxy HTTPS. Les dossiers
+  sont en mémoire et les journaux ne sont pas chiffrés : c'est acceptable pour des données fictives, pas au-delà.</div>
+</section>
 
-<h2>10. Réponses aux questions de soutenance</h2>
-<table>
-  <tr><th style="width:34%">Question</th><th>Réponse courte</th></tr>
-  <tr><td style="white-space:normal">Quelle partie est déterministe, laquelle est probabiliste ?</td><td>Déterministes : orchestrateur, agents déclaration, contrat et document, score de fraude, arbitre, validateur. Probabiliste : la détection des dommages sur les vraies photos (réseaux de neurones). Elle ne décide rien : elle produit des preuves avec une confiance, que l'arbitre traite comme les autres.</td></tr>
-  <tr><td style="white-space:normal">Comment empêchez-vous l'arbitre d'utiliser une pièce brute ?</td><td>Il n'accepte qu'un EvidenceStore, n'importe aucun module de fichiers, et un test supprime le dossier brut et bloque <code>open</code> avant de l'exécuter.</td></tr>
-  <tr><td style="white-space:normal">Comment détectez-vous une citation inventée ?</td><td>Le validateur vérifie l'existence de chaque identifiant et clause, l'ancrage de chaque phrase et les règles de soutien ; une sortie rejetée part en revue humaine (<code>citation_invalid</code>).</td></tr>
-  <tr><td style="white-space:normal">Quels cas vont obligatoirement à un humain ?</td><td>Déclaration inexploitable, pièce manquante ou illisible, contradiction ou score ≥ 0,50, garantie non établie, ambiguïté ou confiance &lt; 0,70.</td></tr>
-  <tr><td style="white-space:normal">Qu'avez-vous mesuré, que reste-t-il à mesurer ?</td><td>Décision, orientation, citations, fraude, extraction, robustesse et latence sur trois jeux. Non mesuré : précision des modèles de vision sur de vraies photos, PDF scannés, calibration du score sur des données réelles.</td></tr>
-</table>
+<!-- ======================================================= 10 -->
+<section class="chapter" id="c10">
+  <div class="chapter-head"><div class="num">Chapitre 10</div><h2>Évaluation</h2></div>
+  <h3>Trois jeux séparés</h3>
+  <table>
+    <tr><th>Jeu</th><th class="n">Dossiers</th><th>Rôle</th></tr>
+    <tr><td class="k">dev</td><td class="n">4</td><td>cas obligatoires CLM-SYN ; étiquettes visibles, utilisés pour concevoir les règles</td></tr>
+    <tr><td class="k">test</td><td class="n">15</td><td><code>data/eval-split</code> ; étiquettes écrites <b>avant</b> la première exécution, jamais utilisé pour régler une règle ou un seuil ; formulations FR/EN, formats de montants et de dates variés, vrais PDF, PNG, JPEG corrompu, .docx ; bris de glace, vol, hors période, contradictions</td></tr>
+    <tr><td class="k">perturbations</td><td class="n">16</td><td>copies abîmées des cas dev : pièces retirées, corrompues, vides, binaires, dates modifiées, montant gonflé, claim.json cassé, description vide</td></tr>
+  </table>
+  <p class="small">Les 2 dossiers du kit de démonstration, les 60 dossiers du portefeuille et les 338 photos du chapitre 5
+  ne font partie d'aucun de ces jeux.</p>
+  <h3>Les quatre cas obligatoires</h3>
+  <table>
+    <tr><th>Dossier</th><th>Attendu</th><th>Obtenu</th><th class="n">Score</th><th>Clauses</th><th>Montant</th></tr>
+    <tr><td class="k">CLM-SYN-001</td><td>covered · automatic</td><td class="ok">covered · automatic</td><td class="n">0,00</td><td>C-01, C-05</td><td>1 550 DH (1 850 − 300)</td></tr>
+    <tr><td class="k">CLM-SYN-002</td><td>undetermined · human_review</td><td class="ok">undetermined · human_review</td><td class="n">0,17</td><td>C-03</td><td>—</td></tr>
+    <tr><td class="k">CLM-SYN-003</td><td>undetermined · fraud_review</td><td class="ok">undetermined · fraud_review</td><td class="n">0,56</td><td>C-01, C-04</td><td>—</td></tr>
+    <tr><td class="k">CLM-SYN-004</td><td>not_covered · automatic</td><td class="ok">not_covered · automatic</td><td class="n">0,04</td><td>C-02</td><td>—</td></tr>
+  </table>
+  <h3>Résultats</h3>
+  <table>
+    <tr><th>Mesure</th><th class="n">dev</th><th class="n">test</th><th class="n">perturbations</th></tr>
+    <tr><td>décision + orientation exactes</td><td class="n">4/4</td><td class="n">15/15</td><td class="n">16/16</td></tr>
+    <tr><td>taux de revue humaine</td><td class="n">50 %</td><td class="n">73 %</td><td class="n">94 %</td></tr>
+    <tr><td>cas ambigus envoyés à un humain</td><td class="n">2/2</td><td class="n">11/11</td><td class="n">15/15</td></tr>
+    <tr><td>décisions sans citation valide</td><td class="n">0 %</td><td class="n">0 %</td><td class="n">0 %</td></tr>
+    <tr><td>citations existantes / clauses requises citées</td><td class="n">100 % / 100 %</td><td class="n">100 % / 100 %</td><td class="n">100 % / n.a.</td></tr>
+    <tr><td>montant indemnisable exact</td><td class="n">1/1</td><td class="n">3/3</td><td class="n">n.a.</td></tr>
+    <tr><td>état d'erreur attendu détecté</td><td class="n">n.a.</td><td class="n">n.a.</td><td class="n">9/9</td></tr>
+    <tr><td>fraude : précision / rappel / F1</td><td class="n">1 / 1 / 1</td><td class="n">1 / 1 / 1</td><td class="n">n.a.</td></tr>
+    <tr><td>rappel du score seul au seuil 0,50</td><td class="n">1/1</td><td class="n"><b>0/3</b></td><td class="n">n.a.</td></tr>
+    <tr><td>extraction de champs (exact match)</td><td class="n">n.a.</td><td class="n">54/54</td><td class="n">n.a.</td></tr>
+    <tr><td>plantages / erreurs de schéma / sorties rejetées</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td><td class="n">0 / 0 / 0</td></tr>
+  </table>
+  <p class="small">Matrice de confusion fraude sur le jeu de test : 3 vrais positifs, 0 faux positif, 0 faux négatif, 7
+  vrais négatifs. Reproduire : <code>python -m src.evaluate</code> écrit <code>results/metrics.json</code> et
+  <code>results/evaluation-report.md</code>.</p>
+  <h3>Ce que ces chiffres montrent, et ce qu'ils ne montrent pas</h3>
+  <ol>
+    <li><b>Le 100 % sur le jeu de test reflète surtout une écriture commune.</b> Les cas de test suivent les mêmes
+      conventions synthétiques que les règles. Ils montrent que les règles tiennent face à d'autres formulations et
+      formats, pas qu'elles fonctionneraient sur de vrais dossiers. La suite : un jeu écrit par quelqu'un qui n'a pas lu
+      les règles.</li>
+    <li><b>Le score de fraude seul est faible</b> : 0/3 au seuil 0,50 sur le jeu de test (2/3 à 0,30, 3/3 à 0,20). Les
+      trois cas ont été repérés par la règle « contradiction majeure ». Avec quatre positifs étiquetés au total, aucun
+      seuil ne peut être calibré de façon fiable.</li>
+    <li><b>Le taux élevé de revue humaine est voulu.</b> Envoyer un dossier ambigu à un gestionnaire coûte du temps ;
+      décider automatiquement à tort coûte de l'argent et de la confiance.</li>
+    <li><b>Les modèles de vision sont le maillon faible mesuré</b> (chapitre 5) : ils manquent des dommages réels, et la
+      chaîne compense en envoyant ces dossiers à un humain.</li>
+  </ol>
+</section>
 
-<h2>11. Reproduire et répartition du travail</h2>
-<pre>python -m venv .venv &amp;&amp; source .venv/bin/activate
+<!-- ======================================================= 11 -->
+<section class="chapter" id="c11">
+  <div class="chapter-head"><div class="num">Chapitre 11</div><h2>Limites, coût, latence et risques</h2></div>
+  <table>
+    <tr><th>Sujet</th><th>Situation</th><th>Suite envisagée</th></tr>
+    <tr><td class="k">Photos réelles</td><td>modèles publics pré-entraînés ; détection mesurée sur 338 photos, précision des cadres et de la gravité non mesurée ; Ultralytics est sous licence AGPL-3.0</td><td>jeu de photos annotées (VehiDE) pour mesurer et réentraîner ; licence commerciale ou autre détecteur pour la production</td></tr>
+    <tr><td class="k">Documents scannés</td><td>pas d'OCR : constat et carte grise affichés mais non lus</td><td>OCR avec seuil de confiance, puis extraction</td></tr>
+    <tr><td class="k">Contrat</td><td>conditions écrites pour les 5 clauses synthétiques</td><td>évaluateurs génériques par type de clause</td></tr>
+    <tr><td class="k">Calibration fraude</td><td>poids fixés à la main, 4 positifs étiquetés</td><td>données étiquetées (jeu Kaggle <i>Vehicle Insurance Claim Fraud Detection</i>)</td></tr>
+    <tr><td class="k">Audio</td><td>pas de reconnaissance vocale ; une transcription texte est lue</td><td>transcription automatique, puis la même extraction</td></tr>
+    <tr><td class="k">Évaluation</td><td>jeu de test écrit par l'équipe</td><td>jeu adverse écrit par une personne qui n'a pas lu les règles</td></tr>
+    <tr><td class="k">Accès</td><td>pas de comptes, HTTP local</td><td>authentification de l'entreprise, rôles, HTTPS</td></tr>
+  </table>
+  <ul>
+    <li><b>Coût</b> : 0 DH par dossier, aucune API externe ; quelques millisecondes de processeur, 1 à 2 s par vraie photo.</li>
+    <li><b>Latence</b> : moins de 10 ms en moyenne sans vraie photo ; quelques secondes pour charger les modèles de vision
+      au premier usage ; environ une minute pour analyser les 60 dossiers du portefeuille au démarrage, en arrière-plan.</li>
+    <li><b>Risques</b> : faux positifs de fraude sur des dossiers honnêtes (atténués par la revue humaine et l'interdiction
+      de toute accusation) ; oublis du modèle de vision (compensés par la revue humaine sous 0,70) ; dérive si les formats
+      de pièces changent (repérée par <code>extraction_failed</code> et <code>low_quality</code>) ; charge des
+      gestionnaires due au taux de revue élevé.</li>
+    <li><b>Données</b> : uniquement des données fictives et des photos publiques sous licence MIT ; aucune donnée
+      personnelle ni secret dans le dépôt.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= 12 -->
+<section class="chapter" id="c12">
+  <div class="chapter-head"><div class="num">Chapitre 12</div><h2>Questions de soutenance</h2></div>
+  <table class="qa">
+    <tr><th>Question</th><th>Réponse courte</th></tr>
+    <tr><td>Quelle partie est déterministe, laquelle est probabiliste ?</td><td>Tout est déterministe sauf la détection des dommages sur les vraies photos (réseaux de neurones). Elle ne décide rien : elle produit des preuves avec une confiance, que l'arbitre traite comme les autres, et sous 0,70 le dossier va à un humain.</td></tr>
+    <tr><td>Comment empêchez-vous l'arbitre d'utiliser une pièce brute ?</td><td>Il n'accepte qu'un EvidenceStore, n'importe aucun module de fichiers, et un test supprime le dossier brut et bloque <code>open</code> avant de l'exécuter : la décision ne change pas.</td></tr>
+    <tr><td>Comment détectez-vous une citation inventée ?</td><td>Le validateur vérifie l'existence de chaque identifiant et clause, l'ancrage de chaque phrase et les règles de soutien ; une sortie rejetée part en revue humaine (<code>citation_invalid</code>). L'application le démontre en direct.</td></tr>
+    <tr><td>Quels cas vont obligatoirement à un humain ?</td><td>Déclaration inexploitable, pièce manquante ou illisible, contradiction ou score ≥ 0,50, garantie non établie, ambiguïté ou confiance &lt; 0,70.</td></tr>
+    <tr><td>Qu'avez-vous mesuré, que reste-t-il à mesurer ?</td><td>Décision, orientation, citations, fraude, extraction, robustesse et latence sur trois jeux séparés ; détection et zone des dommages sur 338 photos réelles. Non mesuré : précision des cadres et de la gravité, documents scannés, calibration du score sur des données réelles.</td></tr>
+  </table>
+</section>
+
+<!-- ======================================================= 13 -->
+<section class="chapter" id="c13">
+  <div class="chapter-head"><div class="num">Chapitre 13</div><h2>Reproduire et répartition du travail</h2></div>
+  <pre>python -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/download_models.py   # facultatif : modèles photo (voir README)
-uvicorn src.api.main:app          # interface et API : http://127.0.0.1:8000
-python -m pytest                  # 94 tests
-python -m src.evaluate            # mesures et résultats des 4 dossiers synthétiques</pre>
-<table>
-  <tr><th>Membre</th><th>Contribution</th></tr>
-  <tr><td>Amine</td><td>modèles de données, EvidenceStore et validateur de citations, agents (réception, déclaration, image, document), score de fraude, raisonneur contractuel, arbitre, analyse des photos (modèles de vision), dossiers de démonstration, tests, jeu de test séparé et évaluation, documentation technique</td></tr>
-  <tr><td>Hajar</td><td>textes en français (preuves, explications, lettres), API FastAPI, interface React (tableau de bord, dossiers, visionneuse, rapports, boutons et styles), résultats des dossiers synthétiques, README et rapport</td></tr>
-</table>
-<p class="small">Documentation détaillée : <code>docs/architecture.md</code>, <code>docs/evaluation.md</code>.
-Prototype de démonstration sur données synthétiques ; ne prend aucune décision d'assurance réelle.</p>
+uvicorn src.api.main:app            # interface et API : http://127.0.0.1:8000
+python -m pytest                    # 107 tests
+python -m src.evaluate              # mesures et résultats des 4 dossiers synthétiques</pre>
+  <table>
+    <tr><th>Membre</th><th>Contribution</th></tr>
+    <tr><td class="k">Amine</td><td>modèles de données, EvidenceStore et validateur de citations, agents (réception, déclaration, image, document), score de fraude, raisonneur contractuel, arbitre, analyse des photos, sécurité de l'API, dossiers de démonstration, tests, jeu de test séparé et évaluation, documentation technique</td></tr>
+    <tr><td class="k">Hajar</td><td>textes en français (preuves, explications, lettres), API FastAPI, interface React (tableau de bord, dossiers, visionneuse, rapports), résultats des dossiers synthétiques, README et rapport</td></tr>
+  </table>
+  <p class="small">Documentation détaillée : <code>docs/architecture.md</code>, <code>docs/evaluation.md</code>.
+  Prototype de démonstration sur données fictives ; il ne prend aucune décision d'assurance réelle.</p>
+</section>
 
 </body>
 </html>

@@ -83,8 +83,9 @@ Measured here: on the two real photos of `data/test-kit/kit-001` the models find
 front bumper and a dent on the bonnet, all confirmed by the second model, so the correct claim is
 settled automatically and the falsified one gains a photo-versus-estimate contradiction. On the
 held-out split the only raster photo is a drawing with no recognisable car, so its result does not
-change. Beyond that the models are not measured on this project's data; the handler sees every box
-on the photo and confirms it.
+change. On 338 real photos of another public set the models find damage on 62 % of damaged photos (right zone
+50 %) and raise an alarm on 24 % of undamaged cars: see `docs/evaluation.md`. The handler sees every box on the
+photo and confirms it.
 
 ## How the arbiter is kept blind
 
@@ -175,7 +176,7 @@ to a named signal and to evidence ids.
 | document_predates_incident | 0.30 | yes | typo in a date; a pre-existing estimate for an earlier, unrelated repair |
 | damage_location_contradiction | 0.25 | yes | description written loosely ("front-left" read as front); photo of the wrong side |
 | estimate_photo_location_mismatch | 0.20 | yes | estimate lists every part touched by the repair, not only the damaged ones |
-| severity_mismatch (gap ≥ 2 / gap 1) | 0.20 / 0.08 | gap ≥ 2 only | lay people exaggerate ("major"); hidden structural damage is not visible on photos |
+| severity_mismatch (gap ≥ 2 / gap 1) | 0.20 / 0.08 | gap ≥ 2 and photo confidence ≥ 0.70 | lay people exaggerate ("major"); hidden structural damage is not visible on photos |
 | declared_area_undamaged_in_photo | 0.20 | no | photo taken from the wrong angle |
 | declared_before_incident | 0.30 | yes | timezone or date-format error |
 | late_declaration (> 30 days) | 0.10 | no | hospitalisation, travel |
@@ -214,7 +215,7 @@ without a witness, and its trigger words happened to match a dev case.
 |---|---|
 | `GET /api/cases` | the 2 test-kit cases, the 4 mandatory cases and the 15 held-out cases |
 | `POST /api/claims/run/{case_id}` | process a provided case |
-| `POST /api/claims/upload` | process an uploaded folder (`claim.json` + attachments); max 10 files of 15 MB, names sanitised, the temporary folder is deleted after processing (files are kept in memory only, to display them); a broken `claim.json` gives an `invalid_input` result, not an HTTP error |
+| `POST /api/claims/upload` | process an uploaded folder (`claim.json` + attachments, or a whole dropped folder: sub-paths are reduced to the file name, `.DS_Store`/`Thumbs.db`/hidden files skipped, duplicate names refused); max 20 files, 15 MB each, 60 MB in all, names sanitised, the temporary folder is deleted after processing (files are kept in memory only, to display them); a broken `claim.json` gives an `invalid_input` result, not an HTTP error |
 | `GET /api/claims?needs_review=true` | review queue |
 | `POST /api/claims/run/{case_id}/degrade/{key}` | copy a provided case to a temporary folder, degrade it (`GET /api/degradations` lists the options) and process it; the source data is not modified |
 | `GET /api/claims/{run_id}`, `/decision`, `/evidence` | full result with the incoming file, decision, EvidenceStore |
@@ -223,9 +224,34 @@ without a witness, and its trigger words happened to match a dev case.
 | `POST /api/claims/{run_id}/review` | reviewer action: `approve`, `override` (comment required) or `request_documents` |
 | `POST /api/claims/{run_id}/notes` | a handler's note on the claim or on one document; notes never change the decision (appended to `results/notes.jsonl`) |
 | `GET /api/claims/{run_id}/export` | the whole case as one JSON file: result, notes, reviewer actions and the attachments (base64) |
-| `POST /api/claims/import` | reopen an exported case with its notes and actions; the decision is not recomputed |
+| `POST /api/claims/import` | reopen an exported case with its notes and actions; the decision is not recomputed but goes through the citation validator again, so an edited export whose decision no longer matches its evidence is refused (`tampered_export`); file names are sanitised and only known media types are kept |
+| `GET /api/security` | the protections in place, each exercised live (8 self-checks), and the limits |
 | `GET /api/dashboard` | activity figures over every processed claim (routes, statuses, cities, days, frequent signals, amounts in DH) |
 | `GET /api/metrics` | `results/metrics.json` |
+
+## Security
+
+`src/api/security.py`, no extra dependency. `GET /api/security` returns the protections and runs the
+self-checks below against the running code each time it is called.
+
+| Protection | How |
+|---|---|
+| Security headers on every response | page CSP (`script-src 'self'`, no inline script, `object-src 'none'`, `frame-ancestors 'self'`), `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP/CORP, `Cache-Control: no-store` on the API |
+| Attachments cannot run code | served with `default-src 'none'` and `nosniff`; an imported case can only declare known media types |
+| Cross-site requests (CSRF) | a write request (`POST`…) carrying another site's `Origin`, or `Sec-Fetch-Site: cross-site`, gets 403 |
+| Rate limit | per client, in memory: 30 analyses and 120 other writes a minute; 429 with `Retry-After` |
+| Request size | bodies above 70 MB refused before reading (413); upload limits above |
+| Error hygiene | a 500 returns an incident id only, details go to the server log; 422 lists fields and reasons, never the submitted values |
+| Intake | path escapes and absolute paths refused, content sniffed by magic bytes, SVG with DOCTYPE/ENTITY refused |
+| Offline | no pipeline module imports a network client or an AI SDK (checked by AST) |
+
+Self-checks: an invented citation is rejected; the arbiter imports no filesystem or network module; `../../etc/passwd`
+is refused; a PDF renamed `photo.jpg` is spotted; an SVG with an external entity is refused; `../../app/<script>.html`
+is cleaned; no pipeline module imports a network client; no uploaded file is left on disk.
+
+Limits: no accounts or passwords (the reviewer name is declarative; production needs company SSO and roles), plain
+HTTP on the local machine (production goes behind an HTTPS proxy), in-memory store and unencrypted append-only logs,
+a per-process rate limit.
 
 Reviewer actions are stored next to the automated decision (in memory and appended to
 `results/reviews.jsonl`), never in place of it, so the audit trail keeps both. Errors are JSON
@@ -235,7 +261,9 @@ The React UI (`frontend/`, Vite + TypeScript + Tailwind) is in French for claim 
 technical vocabulary: sources are named after the document they come from ("devis.pdf", "Clause C-01"),
 not by evidence id. It is built into `frontend/dist`, which FastAPI serves at `/`, so running it needs
 only Python. At start-up the API processes the 60 fictional claims of `data/portfolio/`
-(`scripts/build_portfolio.py`, fixed seed; demo data only, never used to set rules) so the dashboard
+(`scripts/build_portfolio.py`, fixed seed; demo data only, never used to set rules). Front and rear impacts carry a
+real damage photo (40 claims, MIT, plates blurred, see `data/photos-real/SOURCES.md`); side impacts and glass keep a
+drawing. With the vision models this takes about a minute in the background (`GET /api/health` shows progress) so the dashboard
 and the claims list have activity; `VERICLAIM_PORTFOLIO=off` turns this off. Pages: dashboard, claims
 list (search, filters, import), claim page (summary with one action per problem, handler decision and
 notes, documents with a viewer that zooms, rotates and draws the detected damage, comparison table,

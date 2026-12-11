@@ -10,7 +10,7 @@
 - [x] cas d'erreur ou de revue humaine ; *CLM-SYN-002, CLM-SYN-003 et 16 copies abimees ([docs/evaluation.md](docs/evaluation.md))*
 - [x] evaluation avec protocole et chiffres ; *[docs/evaluation.md](docs/evaluation.md), [results/metrics.json](results/metrics.json)*
 - [x] limites, cout, latence et risques ; *[docs/evaluation.md](docs/evaluation.md#what-is-not-measured-limits)*
-- [ ] presentation de 5 a 8 minutes ;
+- [x] presentation de 5 a 8 minutes ; *diaporama de 13 diapositives (environ 7 min, notes de l'orateur et script de démo inclus), présenté en soutenance*
 - [x] aucune donnee personnelle ni secret dans le depot. *Donnees fictives uniquement, pas de `.env`, poids des modeles hors depot*
 
 ## Format de demonstration

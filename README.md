@@ -29,7 +29,7 @@
 > ### Tester
 >
 > ```bash
-> python -m pytest                                          # 94 tests
+> python -m pytest                                          # 107 tests
 > python -m src.evaluate                                    # mesures dans results/
 > python -m src.main synthetic all                          # les 4 cas du sujet
 > python -m src.main folder data/test-kit/kit-002 --letter  # un dossier falsifié
@@ -45,7 +45,7 @@
 >
 > Coût nul par dossier. Moins de 50 ms par dossier hors photos réelles, 1 à 2 s par vraie photo. Les sorties des 4 cas sont dans [`results/synthetic-claims/`](results/synthetic-claims/README.md).
 >
-> Limites principales : les modèles de vision n'ont pas été mesurés sur nos données, le constat et la carte grise scannés ne sont pas lus automatiquement, et les effectifs du jeu de test sont petits.
+> Limites principales : sur 338 vraies photos, les modèles de vision trouvent le dommage sur 62 % des photos endommagées et donnent une fausse alerte sur 24 % des voitures intactes (un oubli envoie le dossier à un humain) ; le constat et la carte grise scannés ne sont pas lus automatiquement ; les effectifs du jeu de test sont petits. Sécurité : `GET /api/security` exécute 8 contrôles en direct.
 >
 > ### Pour aller plus loin
 >
