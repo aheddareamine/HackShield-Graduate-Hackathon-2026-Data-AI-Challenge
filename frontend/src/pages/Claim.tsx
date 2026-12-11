@@ -113,12 +113,14 @@ function ClaimView({ run, all, reload }: { run: RunDetail; all: RunSummary[]; re
 
       {!isNarrow && <Divider left={left} setLeft={setLeft} row={row} />}
       <section aria-label="Pièce ouverte" className={`flex min-w-0 flex-1 flex-col bg-panel ${isNarrow ? 'border-t border-line' : ''}`}>
-        <div className="sticky top-16 z-10 flex min-h-12 items-center gap-1.5 border-b border-line bg-panel px-4 py-1.5">
+        <div className={isNarrow ? '' : 'sticky top-16 flex max-h-[calc(100vh-64px)] flex-col'}>
+        <div className="z-10 flex min-h-12 flex-none items-center gap-1.5 border-b border-line bg-panel px-4 py-1.5">
           <PieceMenu pieces={pieces} value={piece} onChange={setPiece} />
           <NavBtn label="Pièce précédente" onClick={() => { const i = pieces.findIndex((p) => p.key === piece); setPiece(pieces[(i - 1 + pieces.length) % pieces.length].key) }}><ChevronLeft size={20} strokeWidth={1.75} /></NavBtn>
           <NavBtn label="Pièce suivante" onClick={() => { const i = pieces.findIndex((p) => p.key === piece); setPiece(pieces[(i + 1) % pieces.length].key) }}><ChevronRight size={20} strokeWidth={1.75} /></NavBtn>
         </div>
-        <div className="flex-1 p-4"><PieceView run={run} piece={pieces.find((p) => p.key === piece) ?? pieces[0]} onRequest={() => setChoice('request_documents')} /></div>
+        <div className="min-h-0 overflow-auto p-4"><PieceView run={run} piece={pieces.find((p) => p.key === piece) ?? pieces[0]} onRequest={() => setChoice('request_documents')} /></div>
+        </div>
       </section>
     </div>
   )
@@ -517,7 +519,7 @@ function Why({ run, openPiece }: { run: RunDetail; openPiece: (k: string) => voi
           {r.decision.statements.map((st, k) => {
             const f = formula(st.text)
             const kind = kindOf(st.evidence_ids, st.text)
-            const text = fixText(st.text).replace(/ : L'image « [^»]+ » montre/, ' : la photo montre')
+            const text = fixText(st.text).replace(/\.?; L'image « ([^»]+) » montre/g, ' ; la photo $1 montre').replace(/ : L'image « [^»]+ » montre/, ' : la photo montre')
             return (
               <li key={k} className="flex gap-3.5 border-t border-line px-4 py-3.5 first:border-t-0">
                 <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-selected text-navy">

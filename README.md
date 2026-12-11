@@ -4,6 +4,12 @@
 >
 > VeriClaim lit un dossier de sinistre auto (déclaration, photos, devis, déclaration orale), compare les pièces entre elles et propose une décision dont chaque phrase renvoie à une pièce ou à une clause du contrat. Un dossier douteux part toujours chez un gestionnaire. Tout tourne en local, sans clé d'API.
 >
+> ### ▶ Vidéo de démonstration (4 min 40)
+>
+> **[Voir la vidéo : docs/demo/vericlaim-demo.mp4](https://github.com/aheddareamine/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/blob/BRANCH_OBORO/docs/demo/vericlaim-demo.mp4)** (sur la page GitHub, bouton « View raw » ou « Download » si le lecteur ne s'affiche pas).
+>
+> L'architecture de la chaîne (spécialistes, EvidenceStore, score de fraude, arbitre aveugle, validateur de citations) et les mesures, puis l'interface du gestionnaire sur les vraies données : un dossier en revue fraude de bout en bout jusqu'à la décision, et deux dossiers analysés en direct (un correct réglé automatiquement, le même falsifié envoyé en revue fraude). Elle est reproductible : [`docs/demo/record_demo.py`](docs/demo/record_demo.py).
+>
 > ### Lancer
 >
 > Python 3.11 ou plus récent :
