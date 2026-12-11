@@ -9,6 +9,7 @@ never instead of it, so the audit trail keeps both.
 from __future__ import annotations
 
 import json
+import logging
 import mimetypes
 import re
 import shutil
@@ -36,6 +37,7 @@ from src.models.decision import PipelineResult, Statement
 from src.models.evidence import EvidenceStore
 from src.orchestrator import Orchestrator
 from src.perturbations import LIVE_DEGRADATIONS, materialise_synthetic
+from src.api import security
 
 UPLOAD_DIR = RESULTS_DIR / "uploads"
 REVIEW_LOG = RESULTS_DIR / "reviews.jsonl"
@@ -45,11 +47,24 @@ FRONTEND_DIST = ROOT / "frontend" / "dist"
 KIT_DIR = ROOT / "data" / "test-kit"
 EVAL_DIR = ROOT / "data" / "eval-split"
 # Served attachments are shown inside <img>/<iframe>; this header stops any script they might carry.
-FILE_HEADERS = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
-                "X-Content-Type-Options": "nosniff"}
-MAX_UPLOAD_FILES = 10
-MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+FILE_HEADERS = {"Content-Security-Policy": security.FILE_CSP, "X-Content-Type-Options": "nosniff"}
+MAX_UPLOAD_FILES = 20
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024        # per file
+MAX_UPLOAD_TOTAL = 60 * 1024 * 1024        # per claim folder
 SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]")
+# Files a desktop adds to any folder; skipped when a whole folder is dropped.
+SYSTEM_FILES = {".ds_store", "thumbs.db", "desktop.ini"}
+# Media types an imported case may declare for its documents; anything else is served as bytes.
+SERVED_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/svg+xml",
+                "application/pdf", "text/plain", "application/json",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+log = logging.getLogger("vericlaim.api")
+
+
+def safe_filename(raw: str | None) -> str:
+    """Last path component only, restricted characters, never hidden, at most 100 characters."""
+    name = SAFE_NAME.sub("_", Path((raw or "file").replace("\\", "/")).name)[:100].lstrip(".")
+    return name or "file"
 
 app = FastAPI(
     title="VeriClaim API",
@@ -62,6 +77,7 @@ _reviews: dict[str, list[dict]] = {}
 _notes: dict[str, list[dict]] = {}
 _lock = threading.Lock()
 _portfolio_state = {"loaded": 0, "total": 0, "done": False}
+app.middleware("http")(security.security_middleware)
 
 
 # ----------------------------------------------------------------------------- errors
@@ -77,13 +93,21 @@ async def _api_error(_: Request, exc: ApiError):
 
 @app.exception_handler(RequestValidationError)
 async def _validation_error(_: Request, exc: RequestValidationError):
+    # field and reason only: the submitted values are not echoed back
+    details = [{"field": ".".join(str(x) for x in e.get("loc", [])), "reason": e.get("msg")} for e in exc.errors()]
     return JSONResponse(status_code=422, content={"error": {"code": "invalid_request",
-                                                            "message": "Requête invalide", "details": exc.errors()}})
+                                                            "message": "Requête invalide", "details": details}})
 
 
 @app.exception_handler(Exception)
-async def _unexpected(_: Request, exc: Exception):  # never leak a stack trace to the client
-    return JSONResponse(status_code=500, content={"error": {"code": "internal_error", "message": str(exc)[:300]}})
+async def _unexpected(request: Request, exc: Exception):
+    """Never leak a stack trace, a path or an exception text: the client gets an incident id,
+    the details go to the server log under the same id."""
+    ref = security.incident_id()
+    log.exception("incident %s on %s %s", ref, request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"error": {"code": "internal_error", "incident": ref,
+                                                            "message": f"Erreur interne (incident {ref})"}},
+                        headers=security.SECURITY_HEADERS)
 
 
 # ----------------------------------------------------------------------------- catalogue of demo cases
@@ -284,18 +308,29 @@ def run_degraded(case_id: str, key: str):
 @app.post("/api/claims/upload")
 async def upload_claim(files: list[UploadFile] = File(...)):
     """Upload a claim folder: claim.json + attachments (images, PDF/text)."""
+    # A dropped folder arrives as "dossier/claim.json", "dossier/photo.jpg"…: only the file name is kept.
+    files = [f for f in files
+             if Path((f.filename or "").replace("\\", "/")).name.lower() not in SYSTEM_FILES
+             and not Path((f.filename or "").replace("\\", "/")).name.startswith(".")]
     if not files:
         raise ApiError(400, "no_files", "Aucun fichier reçu")
     if len(files) > MAX_UPLOAD_FILES:
         raise ApiError(400, "too_many_files", f"Maximum {MAX_UPLOAD_FILES} fichiers")
+    names = [safe_filename(f.filename) for f in files]
+    dupes = sorted({n for n in names if names.count(n) > 1})
+    if dupes:
+        raise ApiError(400, "duplicate_names", "Plusieurs fichiers portent le même nom : " + ", ".join(dupes))
     folder = UPLOAD_DIR / uuid.uuid4().hex[:10]
     folder.mkdir(parents=True)
     try:
-        for f in files:
-            name = SAFE_NAME.sub("_", Path(f.filename or "file").name)[:100] or "file"
+        total = 0
+        for f, name in zip(files, names):
             data = await f.read(MAX_UPLOAD_BYTES + 1)
             if len(data) > MAX_UPLOAD_BYTES:
                 raise ApiError(413, "file_too_large", f"Fichier trop volumineux : {name}")
+            total += len(data)
+            if total > MAX_UPLOAD_TOTAL:
+                raise ApiError(413, "folder_too_large", "Dossier trop volumineux (60 Mo au plus)")
             (folder / name).write_bytes(data)
         # An invalid or missing claim.json is not an HTTP error: the pipeline handles it
         # (invalid_input -> human review) and the client gets a usable result.
@@ -330,7 +365,7 @@ def get_file(run_id: str, name: str):
         raise ApiError(404, "unknown_file", f"Pièce inconnue : {name}")
     data, media_type = files[name]
     return Response(content=data, media_type=media_type,
-                    headers={**FILE_HEADERS, "Content-Disposition": f'inline; filename="{SAFE_NAME.sub("_", name)}"'})
+                    headers={**FILE_HEADERS, "Content-Disposition": f'inline; filename="{safe_filename(name)}"'})
 
 
 TAMPER_MODES = {
@@ -444,7 +479,7 @@ def export_run(run_id: str):
                "dossier": {"form": dossier.get("form"), "attachments": dossier.get("attachments", []),
                            "files": {n: {"media_type": mt, "base64": base64.b64encode(b).decode()}
                                      for n, (b, mt) in dossier.get("files", {}).items()}}}
-    name = SAFE_NAME.sub("_", entry["result"].claim_id)
+    name = safe_filename(entry["result"].claim_id)
     return Response(json.dumps(payload, ensure_ascii=False), media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="dossier-{name}.json"'})
 
@@ -459,10 +494,25 @@ async def import_run(file: UploadFile = File(...)):
         if payload.get("format") != EXPORT_FORMAT:
             raise ValueError("format")
         result = PipelineResult.model_validate(payload["result"])
-        files = {n: (base64.b64decode(f["base64"]), f.get("media_type") or "application/octet-stream")
-                 for n, f in (payload.get("dossier", {}).get("files") or {}).items()}
+        raw_files = payload.get("dossier", {}).get("files") or {}
+        if len(raw_files) > MAX_UPLOAD_FILES:
+            raise ValueError("files")
+        files = {}
+        for n, f in raw_files.items():
+            mt = f.get("media_type") if f.get("media_type") in SERVED_TYPES else "application/octet-stream"
+            files[safe_filename(n)] = (base64.b64decode(f["base64"], validate=True), mt)
     except Exception:
         raise ApiError(400, "invalid_export", "Ce fichier n'est pas un dossier exporté par VeriClaim")
+    # The decision is not recomputed, but an edited export must not slip an unsupported decision in:
+    # the same citation validator as for a fresh decision checks it against its own EvidenceStore.
+    try:
+        check = validate_decision(result.decision, EvidenceStore.model_validate(result.evidence_store),
+                                  {c.clause_id for c in parse_contract(DEFAULT_CONTRACT)})
+    except Exception:
+        raise ApiError(400, "invalid_export", "Ce fichier n'est pas un dossier exporté par VeriClaim")
+    if not check.valid:
+        raise ApiError(422, "tampered_export", "Dossier refusé : la décision ne correspond plus à ses preuves ("
+                       + "; ".join(check.errors[:3]) + ")")
     dossier = {"form": payload["dossier"].get("form"), "attachments": payload["dossier"].get("attachments", []),
                "files": files}
     entry = _store(result, source="import", dossier=dossier, created_at=payload.get("created_at"))
@@ -528,6 +578,54 @@ def project_report_outline():
     updated = datetime.fromtimestamp(PROJECT_REPORT.stat().st_mtime, timezone.utc).date().isoformat()
     return {"pages": len(reader.pages), "sections": sections, "updated": updated,
             "size_kb": round(PROJECT_REPORT.stat().st_size / 1024)}
+
+
+@app.get("/api/security")
+def security_status():
+    """What protects the platform, each protection tested live a moment ago, plus the honest limits."""
+    checks = security.self_checks()
+    return {
+        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "passed": sum(c["passed"] for c in checks), "total": len(checks), "checks": checks,
+        "protections": [
+            {"id": "headers", "title": "En-têtes de sécurité sur chaque réponse",
+             "detail": "Politique de contenu (aucun script extérieur, aucun script dans les pièces), pas de "
+                       "détection de type, pas d'affichage dans un site tiers, aucune donnée de navigation transmise.",
+             "values": {"Content-Security-Policy": security.PAGE_CSP, **security.SECURITY_HEADERS}},
+            {"id": "same_origin", "title": "Actions refusées depuis un autre site",
+             "detail": "Toute écriture (dépôt, décision, note) venant d'une page d'un autre site est refusée (403)."},
+            {"id": "rate_limit", "title": "Débit limité",
+             "detail": f"{security.RATE_RULES['heavy'][0]} analyses par minute et "
+                       f"{security.RATE_RULES['write'][0]} écritures par minute et par poste (429 au-delà).",
+             "enabled": security.limiter.enabled},
+            {"id": "upload_limits", "title": "Dépôts bornés",
+             "detail": f"{MAX_UPLOAD_FILES} fichiers, {MAX_UPLOAD_BYTES // 2**20} Mo par fichier et "
+                       f"{MAX_UPLOAD_TOTAL // 2**20} Mo par dossier ; noms nettoyés, doublons refusés, contenu "
+                       "vérifié par ses premiers octets, pièces effacées du disque après l'analyse."},
+            {"id": "files_served", "title": "Pièces affichées sans pouvoir s'exécuter",
+             "detail": "Chaque pièce est servie dans un bac à sable sans script ; un dossier importé ne peut "
+                       "déclarer que des types de fichiers connus.",
+             "values": {"Content-Security-Policy": security.FILE_CSP}},
+            {"id": "errors", "title": "Erreurs sans détails internes",
+             "detail": "Le navigateur reçoit un message et un numéro d'incident ; la trace reste dans le journal "
+                       "du serveur. Les valeurs saisies ne sont pas renvoyées dans les erreurs."},
+            {"id": "import_check", "title": "Dossiers importés revérifiés",
+             "detail": "Un dossier exporté puis modifié à la main est refusé si sa décision ne s'appuie plus "
+                       "sur ses preuves."},
+            {"id": "audit", "title": "Traçabilité",
+             "detail": "Les actions des gestionnaires sont ajoutées à côté de la décision automatique, jamais à "
+                       "sa place (journal en ajout seul)."},
+        ],
+        "limits": [
+            "Pas de comptes ni de mots de passe : le nom du gestionnaire est déclaratif. Une mise en production "
+            "demanderait une authentification (SSO de l'entreprise) et des rôles.",
+            "Le serveur de démonstration parle en HTTP sur la machine locale ; en production il serait derrière "
+            "un proxy HTTPS.",
+            "Les dossiers et journaux sont en mémoire et dans des fichiers non chiffrés : prototype, données "
+            "fictives uniquement.",
+            "La limite de débit est en mémoire, par serveur : elle protège un poste, pas un parc de serveurs.",
+        ],
+    }
 
 
 @app.get("/api/metrics")
