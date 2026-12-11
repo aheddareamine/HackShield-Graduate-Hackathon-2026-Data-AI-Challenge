@@ -91,6 +91,13 @@ h1, h2, h3 { letter-spacing: 0; }
 .emblem { animation: emblem-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 @media (prefers-reduced-motion: reduce) { .gauge-arc, .needle, .bar-in, .emblem { animation: none; } }
 
+/* Step change in the review track: a short slide in the direction of travel. */
+@keyframes step-next { from { opacity: 0; transform: translateX(24px); } }
+@keyframes step-prev { from { opacity: 0; transform: translateX(-24px); } }
+.step-in-next { animation: step-next 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.step-in-prev { animation: step-prev 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@media (prefers-reduced-motion: reduce) { .step-in-next, .step-in-prev { animation-name: fade-in; animation-duration: 120ms; } }
+
 /* Rolling label (Roll in ui/kit.tsx). */
 .roll { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: middle; }
 .roll-in { display: flex; flex-direction: column; transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1); }

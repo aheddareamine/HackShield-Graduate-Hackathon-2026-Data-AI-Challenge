@@ -1,4 +1,6 @@
 import type { Evidence, RunDetail, RunSummary } from '../types'
+import { readFact } from './facts'
+import { dayFr } from './format'
 import { SIGNAL_INFO } from './labels'
 
 // ----------------------------------------------------------------------------- queue groups
@@ -96,10 +98,10 @@ export function pieceForEvidence(run: RunDetail, id: string): string {
 
 // ----------------------------------------------------------------------------- review steps
 export type StepStatus = 'ok' | 'warn' | 'missing'
-export type Fact = { label: string; value: string; tone: StepStatus; ids: string[] }
+export type Fact = { label: string; value: string; note?: string; quote?: boolean; tone: StepStatus; ids: string[] }
 export type Step = { key: string; n: number; title: string; status: StepStatus; summary: string; piece: string; facts: Fact[] }
 
-const clean = (t: string) => t.replace(/\(s\)/g, 's').replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => `${+d}/${m}/${y}`)
+const clean = (t: string) => t.replace(/\(s\)/g, 's').replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => dayFr(`${y}-${m}-${d}`))
 
 export function deriveSteps(run: RunDetail): Step[] {
   const r = run.result
@@ -109,7 +111,7 @@ export function deriveSteps(run: RunDetail): Step[] {
   const comp = completeness(run)
   const firstFile = (t: string) => (run.dossier?.attachments ?? []).find((a) => a.kind === t)?.name
   const tone = (e: Evidence): StepStatus => (e.attributes.kind === 'missing_evidence' ? 'missing' : cited.has(e.evidence_id) ? 'warn' : 'ok')
-  const fact = (label: string, e: Evidence): Fact => ({ label, value: clean(e.claim), tone: tone(e), ids: [e.evidence_id] })
+  const fact = (label: string, e: Evidence): Fact => ({ label, ...readFact(e), tone: tone(e), ids: [e.evidence_id] })
   const bySrc = (src: string) => evs.filter((e) => e.source_type === src && e.attributes.kind !== 'missing_evidence')
   const sigOn = (src: string) => signals.some((s) => s.evidence_ids.some((id) => evs.find((e) => e.evidence_id === id)?.source_type === src))
   const statusOf = (missing: boolean, warn: boolean): StepStatus => (missing ? 'missing' : warn ? 'warn' : 'ok')
@@ -121,8 +123,8 @@ export function deriveSteps(run: RunDetail): Step[] {
     key: 's1', n: 1, title: 'Pièces reçues', status: statusOf(missingAny, lowQ), piece: missingAny ? (comp.find((c) => c.key === 'damage_image' && !c.ok) ? 'miss:photo' : 'miss:devis') : 'decl',
     summary: missingAny ? `Pièce obligatoire manquante : ${comp.filter((c) => !c.ok).map((c) => c.label.toLowerCase()).join(', ')}.` : lowQ ? 'Une pièce reçue est inutilisable.' : 'Toutes les pièces obligatoires sont là.',
     facts: [
-      { label: 'Reçu', value: ['Déclaration', ...atts.map((a) => a.name)].join(', '), tone: 'ok', ids: ['intake_validation'] },
-      { label: 'Obligatoires (C-03)', value: comp.map((c) => `${c.label} ${c.ok ? '✓' : ': manquant'}`).join(' · '), tone: missingAny ? 'missing' : 'ok', ids: evs.filter((e) => e.attributes.kind === 'missing_evidence').map((e) => e.evidence_id) },
+      { label: 'Pièces obligatoires', value: `${comp.filter((c) => c.ok).length} sur ${comp.length}`, note: `${comp.map((c) => `${c.label} ${c.ok ? '✓' : '✗'}`).join(' · ')} (clause C-03)`, tone: missingAny ? 'missing' : 'ok', ids: evs.filter((e) => e.attributes.kind === 'missing_evidence').map((e) => e.evidence_id) },
+      { label: 'Fichiers reçus', value: `${atts.length + 1} fichier${atts.length ? 's' : ''}`, note: ['Déclaration', ...atts.map((a) => a.name)].join(', '), tone: lowQ ? 'warn' : 'ok', ids: ['intake_validation'] },
     ],
   }
   const formEvs = bySrc('form')
@@ -142,7 +144,7 @@ export function deriveSteps(run: RunDetail): Step[] {
     summary: pol.find((e) => e.attributes.kind === 'policy_period') ? 'Contrat lu : période, garantie et franchise.' : 'Contrat à vérifier.',
     facts: [
       ...pol.map((e) => fact(e.attributes.kind === 'policy_period' ? 'Période' : e.attributes.kind === 'policy_deductible' ? 'Franchise' : 'Garantie', e)),
-      { label: 'Clauses', value: [trig.length ? `Appliquées : ${trig.map(clauseLabel).join(', ')}` : '', retr.length ? `consultées : ${retr.map(clauseLabel).join(', ')}` : ''].filter(Boolean).join(' · ') || '—', tone: 'ok', ids: ['contract_reasoner'] },
+      { label: 'Clauses appliquées', value: trig.length ? trig.join(', ') : 'Aucune', note: [trig.map(clauseLabel).join(', '), retr.length ? `Consultées : ${retr.map(clauseLabel).join(', ')}` : ''].filter(Boolean).join(' · ') || undefined, tone: 'ok', ids: ['contract_reasoner'] },
     ],
   }
   const imgs = bySrc('image')
@@ -150,7 +152,7 @@ export function deriveSteps(run: RunDetail): Step[] {
   const s4: Step = {
     key: 's4', n: 4, title: 'Photos', status: statusOf(noPhoto || (lowQ && !imgs.length), sigOn('image')), piece: noPhoto ? 'miss:photo' : firstFile('image') ? `f:${firstFile('image')}` : 'decl',
     summary: noPhoto ? 'Aucune photo exploitable reçue.' : sigOn('image') ? 'La photo ne montre pas ce qui est déclaré.' : 'Les photos concordent avec la déclaration.',
-    facts: noPhoto ? [{ label: 'Photo des dommages', value: 'Manquante : demander une photo exploitable de la zone déclarée.', tone: 'missing', ids: ['ev-completeness-missing-damage-image'] }]
+    facts: noPhoto ? [{ label: 'Photo des dommages', value: 'Manquante', note: 'Demander une photo exploitable de la zone déclarée.', tone: 'missing', ids: ['ev-completeness-missing-damage-image'] }]
       : imgs.map((e, i) => fact(`Photo ${i + 1}`, e)),
   }
   const pdfs = bySrc('pdf')
@@ -159,7 +161,7 @@ export function deriveSteps(run: RunDetail): Step[] {
   const s5: Step = {
     key: 's5', n: 5, title: 'Devis', status: statusOf(noDevis, sigOn('pdf')), piece: noDevis ? 'miss:devis' : firstFile('document') ? `f:${firstFile('document')}` : 'decl',
     summary: noDevis ? 'Aucun devis lisible reçu.' : sigOn('pdf') ? 'Le devis contredit la déclaration.' : 'Devis cohérent avec la déclaration.',
-    facts: noDevis ? [{ label: 'Devis', value: 'Manquant : demander un devis de réparation lisible.', tone: 'missing', ids: [] }] : pdfs.map((e) => fact(PDF_LABEL[e.attributes.kind ?? ''] ?? 'Information', e)),
+    facts: noDevis ? [{ label: 'Devis', value: 'Manquant', note: 'Demander un devis de réparation lisible.', tone: 'missing', ids: [] }] : pdfs.map((e) => fact(PDF_LABEL[e.attributes.kind ?? ''] ?? 'Information', e)),
   }
   const consist = r.evidence_store.consistency.status
   const fr = r.fraud_report
@@ -167,8 +169,8 @@ export function deriveSteps(run: RunDetail): Step[] {
     key: 's6', n: 6, title: 'Cohérence', status: statusOf(false, signals.length > 0 || consist !== 'consistent' || missingAny), piece: s4.piece,
     summary: signals.length ? `${signals.length} contradiction${signals.length > 1 ? 's' : ''} relevée${signals.length > 1 ? 's' : ''}.` : missingAny ? 'Comparaison incomplète : une pièce manque.' : consist === 'consistent' ? 'Les pièces concordent.' : 'Cohérence à confirmer.',
     facts: [
-      ...signals.map((s) => ({ label: SIGNAL_INFO[s.name]?.title ?? s.name, value: s.description, tone: 'warn' as StepStatus, ids: [s.name, ...s.evidence_ids] })),
-      { label: 'Risque de fraude', value: fr?.risk === 'unknown' ? 'Inconnu : pas assez de pièces pour l’évaluer.' : `${({ low: 'Faible', medium: 'Moyen', high: 'Élevé' } as Record<string, string>)[fr?.risk ?? ''] ?? '—'}. Un signal n’est pas une preuve de fraude (C-04).`, tone: 'ok', ids: [`score ${r.decision.fraud_score.toFixed(2)}`, `cohérence ${consist}`] },
+      ...signals.map((s) => ({ label: 'Contradiction', value: SIGNAL_INFO[s.name]?.title ?? s.name, note: clean(s.description).replace(/^./, (x) => x.toUpperCase()), tone: 'warn' as StepStatus, ids: [s.name, ...s.evidence_ids] })),
+      { label: 'Risque de fraude', value: fr?.risk === 'unknown' ? 'Inconnu' : ({ low: 'Faible', medium: 'Moyen', high: 'Élevé' } as Record<string, string>)[fr?.risk ?? ''] ?? '—', note: fr?.risk === 'unknown' ? 'Pas assez de pièces pour l’évaluer.' : 'Un signal n’est pas une preuve de fraude (C-04).', tone: 'ok', ids: [`score ${r.decision.fraud_score.toFixed(2)}`, `cohérence ${consist}`] },
     ],
   }
   return [s1, s2, s3, s4, s5, s6]

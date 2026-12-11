@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type KeyboardEven
 import { toast } from 'sonner'
 import { api } from '../api'
 import { findingsFor } from '../components/viewer'
+import { FACT_LABEL, readFact } from '../lib/facts'
 import { PhotoStage } from '../ui/PhotoStage'
 import {
   GROUP_LABEL, clauseLabel, deriveSteps, groupOf, pieceForEvidence, piecesOf, workQueue, type Group, type Piece, type Step,
@@ -39,7 +40,7 @@ function useSplit() {
 
 const fixText = (t: string) => t
   .replace(/à l'côté/g, 'sur le côté').replace(/à : (avant|arrière)/g, "à l'$1").replace(/concerne : côté/g, 'concerne le côté')
-  .replace(/\(s\)/g, 's').replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => dayFr(`${y}-${m}-${d}`))
+  .replace(/\(s\)/g, 's').replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => dayFr(`${y}-${m}-${d}`)).replace(/C-(\d\d)/g, 'C\u2011$1')
 
 export default function Claim({ runId }: { runId: string }) {
   const run = useData(() => api.run(runId), [runId])
@@ -377,6 +378,9 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
   const all = [{ key: 'syn', n: 0, title: 'Pourquoi', status: null as null | Step['status'] }, ...steps]
   const i = all.findIndex((s) => s.key === step)
   const cur = steps.find((s) => s.key === step)
+  const [dir, setDir] = useState(0)
+  const pick = (k: string) => { setDir(Math.sign(all.findIndex((s) => s.key === k) - i)); goStep(k) }
+  const go = (d: number) => pick(all[Math.min(all.length - 1, Math.max(0, i + d))].key)
   return (
     <Collapsible.Root defaultOpen asChild>
     <section aria-labelledby="h-track" className="card mt-4 [container-type:inline-size]">
@@ -391,7 +395,7 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
           const on = s.key === step, was = seen.has(s.key)
           const ring = !on && s.status === 'warn' ? 'shadow-[inset_0_0_0_1.5px_var(--color-warn-ring)]' : !on && s.status === 'missing' ? 'shadow-[inset_0_0_0_1.5px_var(--color-miss)]' : ''
           return (
-            <button key={s.key} type="button" onClick={() => goStep(s.key)} aria-current={on ? 'step' : undefined}
+            <button key={s.key} type="button" onClick={() => pick(s.key)} aria-current={on ? 'step' : undefined}
               aria-label={`${s.n ? `Étape ${s.n} : ` : ''}${s.title}${s.status ? `, ${({ ok: 'conforme', warn: 'à vérifier', missing: 'manquant' } as Record<string, string>)[s.status]}` : ''}${was ? ', revue' : ''}`}
               className={`min-h-11 min-w-0 text-left text-[13px] ${on ? 'font-bold text-navy' : 'text-ink-2'}`}>
               <span className={`block h-1.5 rounded-full ${on ? 'bg-navy' : was ? 'bg-[#8C9AC0]' : 'bg-line'} ${ring}`} />
@@ -404,11 +408,25 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
         })}
       </div>
       <p className="mt-2 hidden text-sm font-bold text-navy @max-[600px]:block">{cur ? `Étape ${cur.n} sur 6 · ${cur.title}` : 'Pourquoi · vue d’ensemble'}</p>
-      <div className="mt-5 rounded-md p-5 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        {cur ? <StepDetail s={cur} openPiece={openPiece} /> : <Why run={run} openPiece={openPiece} />}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Secondary onClick={() => goStep(all[Math.max(0, i - 1)].key)} disabled={i === 0}>Étape précédente</Secondary>
-          <Secondary onClick={() => goStep(all[Math.min(all.length - 1, i + 1)].key)} disabled={i === all.length - 1}>Étape suivante</Secondary>
+      <div className="mt-5 rounded-lg shadow-[inset_0_0_0_1px_var(--color-line)]">
+        {/* Every step sits in the same grid cell: the box keeps the height of the tallest one, so switching never moves the page. */}
+        <div className="grid overflow-hidden p-5">
+          {all.map((s) => {
+            const on = s.key === step
+            const st = steps.find((x) => x.key === s.key)
+            return (
+              <div key={s.key} className={`[grid-area:1/1] min-w-0 ${on ? '' : 'invisible'}`} aria-hidden={!on} inert={!on}>
+                <div key={on ? `${s.key}-on` : s.key} className={on ? (dir > 0 ? 'step-in-next' : dir < 0 ? 'step-in-prev' : '') : ''}>
+                  {st ? <StepDetail s={st} openPiece={openPiece} /> : <Why run={run} openPiece={openPiece} />}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
+          <Secondary onClick={() => go(-1)} disabled={i === 0}>← Précédente</Secondary>
+          <span className="num flex-1 text-center text-[13px] text-muted">{cur ? `Étape ${cur.n} sur 6` : 'Vue d’ensemble'}</span>
+          <Secondary onClick={() => go(1)} disabled={i === all.length - 1}>{i === 0 ? 'Commencer la vérification →' : 'Suivante →'}</Secondary>
         </div>
       </div>
       </div></Collapsible.Content>
@@ -418,16 +436,28 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
 }
 
 function StepDetail({ s, openPiece }: { s: Step; openPiece: (k: string) => void }) {
-  const col = { ok: 'text-ink', warn: 'text-warn-ink', missing: 'text-miss' } as const
+  const tile = { ok: 'bg-white shadow-[inset_0_0_0_1px_var(--color-line)]', warn: 'bg-warn-bg shadow-[inset_0_0_0_1px_var(--color-warn-line)]', missing: 'bg-miss-bg shadow-[inset_0_0_0_1px_var(--color-miss-line)]' } as const
+  const valueCls = { ok: 'text-ink', warn: 'text-warn-ink', missing: 'text-miss' } as const
+  const badge = { ok: 'bg-selected text-navy', warn: 'bg-warn-bg text-warn ring-1 ring-warn-line', missing: 'bg-miss-bg text-miss ring-1 ring-miss-line' } as const
   return (
     <div>
-      <div className="mb-1 flex flex-wrap items-baseline gap-x-4 gap-y-1"><h3 className="text-lg font-bold text-navy">{s.title}</h3><StatusBadge s={s.status} />
-        <button type="button" onClick={() => openPiece(s.piece)} className="ml-auto text-sm font-bold text-navy underline underline-offset-4">Voir la pièce</button></div>
-      <p className="mb-2 text-ink-2">{fixText(s.summary)}</p>
-      <dl className="text-[15px]">
+      <div className="flex items-start gap-4">
+        <span className={`grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-bold ${badge[s.status]}`}>{s.n}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h3 className="text-[22px] leading-tight font-bold text-navy">{s.title}</h3><StatusBadge s={s.status} /></div>
+          <p className="mt-1 text-[17px] text-ink-2">{fixText(s.summary)}</p>
+        </div>
+        <Secondary onClick={() => openPiece(s.piece)}>Voir la pièce</Secondary>
+      </div>
+      <dl className="mt-5 grid gap-2.5 sm:grid-cols-2">
         {s.facts.map((f, k) => (
-          <div key={k} className="grid grid-cols-[minmax(110px,150px)_minmax(0,1fr)] gap-4 border-t border-line py-2.5">
-            <dt className="text-muted">{f.label}</dt><dd className={`min-w-0 ${col[f.tone]}`}>{fixText(f.value)}<Tech>{f.ids.join(' · ')}</Tech></dd>
+          <div key={k} className={`rounded-lg px-4 py-3 ${tile[f.tone]} ${f.quote || (f.note && f.note.length > 70) ? 'sm:col-span-2' : ''}`}>
+            <dt className="flex items-center gap-1.5 text-[13px] text-muted">{f.label}{f.tone !== 'ok' && <span className={valueCls[f.tone]}>· {f.tone === 'warn' ? 'à vérifier' : 'manquant'}</span>}</dt>
+            <dd className={`mt-0.5 ${valueCls[f.tone]}`}>
+              {f.quote ? <p className="text-[17px] leading-relaxed text-ink">« {f.value} »</p> : <p className="num text-[19px] leading-snug font-bold [overflow-wrap:anywhere]">{f.value}</p>}
+              {f.note && <p className="mt-1 text-[14px] leading-snug text-ink-2">{fixText(f.note)}</p>}
+              <Tech>{f.ids.join(' · ')}</Tech>
+            </dd>
           </div>
         ))}
       </dl>
@@ -610,7 +640,9 @@ function PieceView({ run, piece, onRequest }: { run: RunDetail; piece: Piece; on
       </div>
       {evs.length > 0 && (
         <Fold title="Ce que VeriClaim y a lu" meta={`${evs.length} information${evs.length > 1 ? 's' : ''}`} defaultOpen className="border-t border-line">
-          <ul className="space-y-1.5 text-[15px] text-ink-2">{evs.map((e) => <li key={e.evidence_id}>{fixText(e.claim)}<Tech>{e.evidence_id}</Tech></li>)}</ul>
+          <dl className="grid gap-x-5 gap-y-2.5 text-[15px] sm:grid-cols-[auto_minmax(0,1fr)]">{evs.map((e) => { const f = readFact(e); return (
+            <div key={e.evidence_id} className="contents"><dt className="text-muted">{FACT_LABEL[e.attributes.kind ?? ''] ?? 'Information'}</dt>
+              <dd className="min-w-0"><span className="num font-bold">{f.value}</span>{f.note && <span className="block text-[13px] text-muted">{f.note}</span>}<Tech>{e.evidence_id}</Tech></dd></div>) })}</dl>
         </Fold>
       )}
     </figure>
