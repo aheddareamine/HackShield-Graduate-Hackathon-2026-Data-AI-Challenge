@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from configs.config import AUTO_DECISION_MIN_CONFIDENCE
 from configs.config import (
     AMOUNT_MISMATCH_RATIO, EARLY_CLAIM_DAYS, FRAUD_RISK_BANDS, FRAUD_REVIEW_THRESHOLD, LATE_DECLARATION_DAYS,
 )
@@ -99,7 +100,11 @@ def compute_fraud(store: EvidenceStore) -> FraudReport:
                 description=f"la description évoque un dommage {fr.SEVERITY[declared_sev]} mais la photo la plus endommagée "
                             f"montre un dommage {fr.SEVERITY.get(worst.attributes['severity'], '?')}",
                 weight=0.20 if gap >= 2 else 0.08, confidence=worst.confidence,
-                evidence_ids=[desc.evidence_id, worst.evidence_id], material=gap >= 2))
+                evidence_ids=[desc.evidence_id, worst.evidence_id],
+                # A photo result the system itself does not trust (below the 0.70 automatic threshold,
+                # e.g. a model that saw no damage) cannot by itself send a claim to fraud review. It still
+                # counts in the score, and the low confidence sends the claim to a human anyway.
+                material=gap >= 2 and worst.confidence >= AUTO_DECISION_MIN_CONFIDENCE))
 
     # 4. declared damage area vs photos / estimate
     area = store.first("declared_area")
