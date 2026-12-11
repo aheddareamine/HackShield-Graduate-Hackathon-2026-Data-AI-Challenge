@@ -1,3 +1,4 @@
+import * as Collapsible from '@radix-ui/react-collapsible'
 import * as Tabs from '@radix-ui/react-tabs'
 import { useMemo, useState } from 'react'
 import { api } from '../api'
@@ -7,7 +8,7 @@ import { RISK_LABEL } from '../lib/labels'
 import { href, navigate } from '../lib/router'
 import { useData } from '../lib/useData'
 import type { RunSummary } from '../types'
-import { Failure, Loading, Pill, Primary, Tech } from '../ui/kit'
+import { Chevron, Failure, Loading, Pill, Primary, Tech } from '../ui/kit'
 import { GROUP_CLS, GROUP_ICON } from './Home'
 
 const COLS = 'grid-cols-[170px_minmax(0,2.2fr)_minmax(0,1.3fr)_88px_110px_96px]'
@@ -83,11 +84,11 @@ function Table({ children, empty }: { children: React.ReactNode; empty: string }
 function Section({ g, rows }: { g: Group; rows: RunSummary[] }) {
   if (!rows.length) return null
   return (
-    <div role="rowgroup">
-      <div className={`flex items-center gap-2 border-t border-line bg-paper px-4 py-2.5 font-bold ${GROUP_CLS[g]}`}>{GROUP_ICON[g]}{GROUP_LABEL[g]}
-        <span className="num font-normal text-muted">· {rows.length} · {GROUP_WHAT[g]}</span></div>
-      {rows.map((s) => <Row key={s.run_id} s={s} grouped />)}
-    </div>
+    <Collapsible.Root defaultOpen role="rowgroup">
+      <Collapsible.Trigger className={`group flex w-full items-center gap-2 border-t border-line bg-paper px-4 py-2.5 text-left font-bold hover:bg-hover ${GROUP_CLS[g]}`}>{GROUP_ICON[g]}{GROUP_LABEL[g]}
+        <span className="num flex-1 font-normal text-muted">· {rows.length} · {GROUP_WHAT[g]}</span><Chevron /></Collapsible.Trigger>
+      <Collapsible.Content className="fold">{rows.map((s) => <Row key={s.run_id} s={s} grouped />)}</Collapsible.Content>
+    </Collapsible.Root>
   )
 }
 

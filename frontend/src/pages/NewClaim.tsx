@@ -41,7 +41,6 @@ export default function NewClaim() {
   return (
     <div className="mx-auto w-full max-w-[1100px] px-8 pt-8 pb-16">
       <h1 className="text-[34px] leading-tight font-bold text-navy">Nouveau dossier</h1>
-      <p className="mt-1.5 max-w-[760px] text-[17px] text-ink-2">Déposez les pièces d’un sinistre : VeriClaim les lit, les compare au contrat et propose une décision.</p>
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
         <div className="card p-6">
           <div onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
@@ -68,7 +67,6 @@ export default function NewClaim() {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Primary onClick={analyse} disabled={!files.length || !!busy}>{busy === 'upload' ? 'Analyse en cours…' : 'Analyser le dossier'}</Primary>
-            <span className="text-[13px] text-muted">Une pièce manquante ou illisible est signalée, jamais ignorée.</span>
           </div>
           {busy && (
             <ol className="mt-5 grid gap-x-6 gap-y-1 border-t border-line pt-4 sm:grid-cols-2" aria-live="polite">
@@ -79,7 +77,7 @@ export default function NewClaim() {
         <aside className="space-y-4">
           <div className="card p-5">
             <h2 className="font-bold">Ou partir d’un exemple</h2>
-            <p className="mt-1 mb-2 text-[13px] text-muted">Dossiers fictifs prêts à analyser.</p>
+            <p className="mt-1 mb-2 text-[13px] text-muted">{examples.length} dossiers d’exemple</p>
             {examples.map((c) => (
               <button key={c.case_id} type="button" onClick={() => example(c.case_id)} disabled={!!busy}
                 className="hov-row block w-full border-t border-line px-1.5 py-2.5 text-left disabled:opacity-60">
@@ -91,7 +89,7 @@ export default function NewClaim() {
           {demo && (
             <div className="card p-5">
               <h2 className="font-bold">Outils de test</h2>
-              <p className="mt-1 mb-3 text-[13px] text-muted">Abîmer un dossier, falsifier une décision : voir comment VeriClaim réagit.</p>
+              <p className="mt-1 mb-3 text-[13px] text-muted">Abîmer un dossier ou falsifier une décision.</p>
               <Secondary href={href({ name: 'tools' })}>Ouvrir les outils de test</Secondary>
             </div>
           )}

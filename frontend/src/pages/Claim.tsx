@@ -1,12 +1,15 @@
+import * as Accordion from '@radix-ui/react-accordion'
+import * as Collapsible from '@radix-ui/react-collapsible'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
 import * as Radio from '@radix-ui/react-radio-group'
-import { ChevronDown, ChevronLeft, ChevronRight, PanelRightClose, PanelRightOpen } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { toast } from 'sonner'
 import { api } from '../api'
-import { PhotoWithBoxes, detectionsOf, findingsFor } from '../components/viewer'
+import { findingsFor } from '../components/viewer'
+import { PhotoStage } from '../ui/PhotoStage'
 import {
-  CLAUSE_FR, GROUP_LABEL, clauseLabel, deriveSteps, groupOf, pieceForEvidence, piecesOf, workQueue, type Group, type Piece, type Step,
+  GROUP_LABEL, clauseLabel, completeness, deriveSteps, groupOf, pieceForEvidence, piecesOf, workQueue, type Group, type Piece, type Step,
 } from '../lib/claims'
 import { dayFr, dh, plural, receivedAgo } from '../lib/format'
 import { DECISION_LABEL, GAP_INFO, INCIDENT_LABEL, SIGNAL_INFO } from '../lib/labels'
@@ -14,12 +17,25 @@ import { href, navigate, useHandler } from '../lib/router'
 import { useData } from '../lib/useData'
 import type { Decision, RunDetail, RunSummary } from '../types'
 import {
-  Failure, Gauge, IconSerious, IconTriangle, Loading, Pill, Primary, RiskMeter, Secondary, StatusBadge, Tech, useDemo,
+  Chevron, Emblem, Failure, Fold, Gauge, IconSerious, IconTriangle, Loading, Pill, Primary, RiskMeter, Secondary, StatusBadge, Tech, useDemo,
 } from '../ui/kit'
 
-type Split = 'third' | 'half' | 'two' | 'closed'
-const RATIO: Record<Split, [number, number]> = { third: [2, 1], half: [1, 1], two: [1, 2], closed: [1, 0] }
 const narrow = () => window.innerWidth < 1100
+const SPLIT_KEY = 'vericlaim.split'
+const clampSplit = (v: number) => Math.min(80, Math.max(25, v))
+
+/** Width of the left column in %, set by dragging the divider; kept between visits. */
+function useSplit() {
+  const [left, setLeft] = useState(() => clampSplit(Number(localStorage.getItem(SPLIT_KEY)) || 62))
+  const [isNarrow, setNarrow] = useState(narrow)
+  useEffect(() => { localStorage.setItem(SPLIT_KEY, String(Math.round(left))) }, [left])
+  useEffect(() => {
+    const f = () => setNarrow(narrow())
+    window.addEventListener('resize', f)
+    return () => window.removeEventListener('resize', f)
+  }, [])
+  return { left, setLeft: (v: number) => setLeft(clampSplit(v)), isNarrow }
+}
 
 const fixText = (t: string) => t
   .replace(/à l'côté/g, 'sur le côté').replace(/à : (avant|arrière)/g, "à l'$1").replace(/concerne : côté/g, 'concerne le côté')
@@ -35,7 +51,8 @@ export default function Claim({ runId }: { runId: string }) {
 
 function ClaimView({ run, all, reload }: { run: RunDetail; all: RunSummary[]; reload: () => void }) {
   const [demo] = useDemo()
-  const [split, setSplit] = useState<Split>(() => (narrow() ? 'closed' : 'third'))
+  const { left, setLeft, isNarrow } = useSplit()
+  const row = useRef<HTMLDivElement>(null)
   const pieces = useMemo(() => piecesOf(run), [run])
   const steps = useMemo(() => deriveSteps(run), [run])
   const [step, setStep] = useState<string>('syn')
@@ -48,12 +65,11 @@ function ClaimView({ run, all, reload }: { run: RunDetail; all: RunSummary[]; re
   const pos = inGroup.findIndex((s) => s.run_id === run.run_id)
   const r = run.result
 
-  const openPiece = (k: string) => { setPiece(k); if (split === 'closed') setSplit(narrow() ? 'half' : 'third') }
+  const openPiece = (k: string) => setPiece(k)
   const goStep = (k: string) => {
     setStep(k)
-    if (k !== 'syn') { setSeen((s) => new Set(s).add(k)); const st = steps.find((x) => x.key === k); if (st && !narrow()) openPiece(st.piece) }
+    if (k !== 'syn') { setSeen((s) => new Set(s).add(k)); const st = steps.find((x) => x.key === k); if (st) openPiece(st.piece) }
   }
-  const [a, b] = RATIO[split]
 
   const ev = (kind: string) => r.evidence_store.evidences.find((e) => e.attributes.kind === kind)
   const vehicle = ev('vehicle')?.claim.replace(/^Véhicule déclaré : /, '').replace(' · immatriculation ', ' ').replace(/\.$/, '')
@@ -61,8 +77,8 @@ function ClaimView({ run, all, reload }: { run: RunDetail; all: RunSummary[]; re
   const incident = run.incident_type ? INCIDENT_LABEL[run.incident_type] ?? run.incident_type : 'Sinistre'
 
   return (
-    <div className="relative flex flex-1">
-      <section aria-label="Proposition et vérification" className="flex min-w-0 flex-col bg-canvas" style={{ flex: `${a} 1 0` }}>
+    <div ref={row} className={`relative flex flex-1 ${isNarrow ? 'flex-col' : ''}`}>
+      <section aria-label="Proposition et vérification" className="flex min-w-0 flex-col bg-canvas" style={isNarrow ? undefined : { flex: `0 0 ${left}%` }}>
         <div className="flex h-12 items-center gap-2 border-b border-line bg-white px-8 text-[13px] text-muted">
           <a href={href({ name: 'queue' })} className="text-muted">Dossiers</a><span aria-hidden="true">/</span>
           <span className="font-bold text-ink">{GROUP_LABEL[group]}</span>
@@ -73,7 +89,7 @@ function ClaimView({ run, all, reload }: { run: RunDetail; all: RunSummary[]; re
           </>}
         </div>
 
-        <div className="w-full max-w-[880px] px-8 pt-6 pb-12">
+        <div className="w-full max-w-[1100px] px-8 pt-6 pb-12">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[13px] text-muted">{[run.claim_id, run.policyholder, vehicle, `${incident} du ${dayFr(run.incident_date)}${place ? `, ${place}` : ''}`, receivedAgo(run.created_at)].filter(Boolean).join(' · ')}</p>
             <div className="flex gap-2"><Secondary href={href({ name: 'report', runId: run.run_id })}>Rapport du dossier</Secondary>{demo && <Secondary href={href({ name: 'tech', runId: run.run_id })}>Vue technique</Secondary>}</div>
@@ -94,28 +110,45 @@ function ClaimView({ run, all, reload }: { run: RunDetail; all: RunSummary[]; re
         </div>
       </section>
 
-      {split !== 'closed' ? (
-        <section aria-label="Pièce ouverte" className="flex min-w-0 flex-col border-l border-line bg-panel max-[1100px]:fixed max-[1100px]:inset-y-0 max-[1100px]:right-0 max-[1100px]:z-40 max-[1100px]:w-[min(560px,92vw)] max-[1100px]:shadow-[-12px_0_32px_rgba(7,35,88,0.18)]" style={{ flex: `${b} 1 0` }}>
-          <div className="sticky top-16 flex min-h-12 items-center gap-1.5 border-b border-line bg-panel px-4 py-1.5">
-            <PieceMenu pieces={pieces} value={piece} onChange={setPiece} />
-            <NavBtn label="Pièce précédente" onClick={() => { const i = pieces.findIndex((p) => p.key === piece); setPiece(pieces[(i - 1 + pieces.length) % pieces.length].key) }}><ChevronLeft size={20} strokeWidth={1.75} /></NavBtn>
-            <NavBtn label="Pièce suivante" onClick={() => { const i = pieces.findIndex((p) => p.key === piece); setPiece(pieces[(i + 1) % pieces.length].key) }}><ChevronRight size={20} strokeWidth={1.75} /></NavBtn>
-            <span className="min-w-0 flex-1" />
-            <div role="group" aria-label="Largeur de la pièce" className="flex overflow-hidden rounded-md shadow-[inset_0_0_0_1px_var(--color-line-strong)] max-[1100px]:hidden">
-              {(['third', 'half', 'two'] as Split[]).map((k) => (
-                <button key={k} type="button" aria-pressed={split === k} onClick={() => setSplit(k)}
-                  className={`h-[30px] w-9 text-[13px] font-bold ${split === k ? 'bg-navy text-white' : 'bg-white text-muted hover:bg-hover'}`}>{({ third: '⅓', half: '½', two: '⅔' } as Record<string, string>)[k]}</button>
-              ))}
-            </div>
-            <NavBtn label="Masquer la pièce" onClick={() => setSplit('closed')}><PanelRightClose size={20} strokeWidth={1.75} /></NavBtn>
-          </div>
-          <div className="flex-1 p-4"><PieceView run={run} piece={pieces.find((p) => p.key === piece) ?? pieces[0]} onRequest={() => setChoice('request_documents')} /></div>
-        </section>
-      ) : (
-        <aside aria-label="Pièce masquée" className="flex w-14 flex-none flex-col items-center border-l border-line bg-panel pt-2">
-          <NavBtn label="Afficher la pièce" onClick={() => setSplit(narrow() ? 'half' : 'third')}><PanelRightOpen size={20} strokeWidth={1.75} /></NavBtn>
-        </aside>
-      )}
+      {!isNarrow && <Divider left={left} setLeft={setLeft} row={row} />}
+      <section aria-label="Pièce ouverte" className={`flex min-w-0 flex-1 flex-col bg-panel ${isNarrow ? 'border-t border-line' : ''}`}>
+        <div className="sticky top-16 z-10 flex min-h-12 items-center gap-1.5 border-b border-line bg-panel px-4 py-1.5">
+          <PieceMenu pieces={pieces} value={piece} onChange={setPiece} />
+          <NavBtn label="Pièce précédente" onClick={() => { const i = pieces.findIndex((p) => p.key === piece); setPiece(pieces[(i - 1 + pieces.length) % pieces.length].key) }}><ChevronLeft size={20} strokeWidth={1.75} /></NavBtn>
+          <NavBtn label="Pièce suivante" onClick={() => { const i = pieces.findIndex((p) => p.key === piece); setPiece(pieces[(i + 1) % pieces.length].key) }}><ChevronRight size={20} strokeWidth={1.75} /></NavBtn>
+        </div>
+        <div className="flex-1 p-4"><PieceView run={run} piece={pieces.find((p) => p.key === piece) ?? pieces[0]} onRequest={() => setChoice('request_documents')} /></div>
+      </section>
+    </div>
+  )
+}
+
+/** The bar between the two columns: drag it, or focus it and use the arrow keys. Double-click resets. */
+function Divider({ left, setLeft, row }: { left: number; setLeft: (v: number) => void; row: React.RefObject<HTMLDivElement | null> }) {
+  const [drag, setDrag] = useState(false)
+  const move = (e: ReactPointerEvent) => {
+    if (!drag || !row.current) return
+    const r = row.current.getBoundingClientRect()
+    setLeft(((e.clientX - r.left) / r.width) * 100)
+  }
+  const key = (e: ReactKeyboardEvent) => {
+    const step = e.shiftKey ? 10 : 2
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setLeft(left - step) }
+    if (e.key === 'ArrowRight') { e.preventDefault(); setLeft(left + step) }
+    if (e.key === 'Home') { e.preventDefault(); setLeft(25) }
+    if (e.key === 'End') { e.preventDefault(); setLeft(80) }
+  }
+  return (
+    <div role="separator" aria-orientation="vertical" aria-label="Largeur de la pièce" aria-valuemin={25} aria-valuemax={80} aria-valuenow={Math.round(left)}
+      tabIndex={0} onKeyDown={key} onDoubleClick={() => setLeft(62)} title="Glisser pour redimensionner"
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); document.body.style.userSelect = 'none' }}
+      onPointerMove={move}
+      onPointerUp={(e) => { e.currentTarget.releasePointerCapture(e.pointerId); setDrag(false); document.body.style.userSelect = '' }}
+      className="group relative z-20 -mx-1.5 w-3 flex-none cursor-col-resize touch-none outline-none">
+      <span className={`absolute inset-y-0 left-1/2 -translate-x-1/2 transition-[width,background-color] duration-150 ${drag ? 'w-[3px] bg-navy' : 'w-px bg-line group-hover:w-[3px] group-hover:bg-[#8C9AC0] group-focus-visible:w-[3px] group-focus-visible:bg-red'}`} />
+      <span aria-hidden="true" className={`sticky top-[calc(50vh)] mx-auto flex h-10 w-3 flex-col items-center justify-center gap-[3px] rounded-full ${drag ? 'bg-navy' : 'bg-white shadow-[0_0_0_1px_var(--color-line-strong)]'}`}>
+        {[0, 1, 2].map((i) => <span key={i} className={`h-[3px] w-[3px] rounded-full ${drag ? 'bg-white' : 'bg-muted'}`} />)}
+      </span>
     </div>
   )
 }
@@ -131,30 +164,55 @@ function Verdict({ run, group }: { run: RunDetail; group: Group }) {
   const edge = group === 'fraude' ? 'var(--color-warn-ring)' : group === 'pieces' ? 'var(--color-miss)' : 'var(--color-navy)'
   const tag = group === 'fraude' ? <Pill tone="warn">Revue fraude</Pill> : group === 'pieces' ? <Pill tone="miss">Pièce manquante</Pill>
     : group === 'decider' ? <Pill tone="navy">À décider</Pill> : <Pill tone="navy">{GROUP_LABEL[group]}</Pill>
+  const emblem = group === 'auto' ? 'auto' : group
   return (
     <div className="card mt-4 overflow-hidden">
-      <div className="px-6 py-5" style={{ boxShadow: `inset 4px 0 0 ${edge}` }}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[13px] text-muted">Proposition de VeriClaim</span>{tag}</div>
-        <h1 className="mt-0.5 text-[34px] leading-tight font-bold text-navy">{DECISION_LABEL[d.decision]}{d.eligible_amount_eur != null && d.decision === 'covered' ? `, ${dh(d.eligible_amount_eur)}` : ''}</h1>
-        <p className="mt-1.5 max-w-[660px] text-ink-2">{fixText(d.explanation)}</p>
-        <Tech>route {d.route} · score {d.fraud_score.toFixed(2)} ({d.fraud_risk}) · confiance {d.confidence.toFixed(2)} · arbitre {d.arbiter} · {d.error_states.join(', ') || 'aucun état d’erreur'}</Tech>
+      <div className="flex gap-5 px-6 py-5" style={{ boxShadow: `inset 4px 0 0 ${edge}` }}>
+        <Emblem kind={emblem} />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-[13px] text-muted">Proposition de VeriClaim</span>{tag}</div>
+          <h1 className="mt-0.5 text-[34px] leading-tight font-bold text-navy">{DECISION_LABEL[d.decision]}{d.eligible_amount_eur != null && d.decision === 'covered' ? `, ${dh(d.eligible_amount_eur)}` : ''}</h1>
+          <p className="mt-1.5 max-w-[660px] text-ink-2">{fixText(d.explanation)}</p>
+          <Tech>route {d.route} · score {d.fraud_score.toFixed(2)} ({d.fraud_risk}) · confiance {d.confidence.toFixed(2)} · arbitre {d.arbiter} · {d.error_states.join(', ') || 'aucun état d’erreur'}</Tech>
+        </div>
       </div>
       <div className="grid border-t border-line bg-paper sm:grid-cols-3">
-        <div className="px-5 py-4">
-          <p className="text-[13px] text-muted">Indemnité proposée</p>
-          <p className="mt-1 text-lg font-bold text-navy">{d.eligible_amount_eur != null ? dh(d.eligible_amount_eur) : 'Aucune pour l’instant'}</p>
-          <p className="text-[13px] text-muted">franchise : {dh(d.deductible_eur)} · déclaré : {dh(run.declared_amount)}</p>
-        </div>
-        <div className="flex items-center gap-3 border-line px-5 py-4 sm:border-l">
-          <Gauge value={d.confidence} label={`Fiabilité ${Math.round(d.confidence * 100)} %`} />
+        <div className="px-5 py-4"><Payout declared={run.declared_amount} eligible={d.eligible_amount_eur} deductible={d.deductible_eur} /></div>
+        <div className="flex items-center gap-3.5 border-line px-5 py-4 sm:border-l">
+          <Gauge value={d.confidence} label={`Fiabilité ${Math.round(d.confidence * 100)} %, seuil 70 %`} />
           <div><p className="text-[13px] text-muted">Fiabilité de l’analyse</p>
             <p className={`font-bold ${d.confidence >= 0.7 ? 'text-navy' : 'text-warn'}`}>{d.confidence >= 0.7 ? 'Suffisante' : 'Insuffisante'}</p>
-            <p className="text-[13px] text-muted">seuil automatique 70&nbsp;%</p></div>
+            <p className="text-[13px] text-muted">le trait marque le seuil de 70&nbsp;%</p></div>
         </div>
         <div className="border-line px-5 py-4 sm:border-l">
           <RiskMeter risk={d.fraud_risk} score={d.fraud_score} />
-          <p className="mt-1.5 text-[13px] text-muted">{d.fraud_risk === 'unknown' ? 'non évaluable sans toutes les pièces' : plural(d.fraud_signals.length, 'signal relevé', 'signaux relevés')}</p>
+          <p className="text-[13px] text-muted">{d.fraud_risk === 'unknown' ? 'Non évaluable sans toutes les pièces' : d.fraud_signals.length ? plural(d.fraud_signals.length, 'signal relevé', 'signaux relevés') : 'Aucun signal relevé'}</p>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/** Declared amount split into what is paid, the deductible, and what is not retained. */
+function Payout({ declared, eligible, deductible }: { declared: number | null; eligible: number | null; deductible: number | null }) {
+  const total = Math.max(declared ?? 0, (eligible ?? 0) + (deductible ?? 0))
+  const pay = eligible ?? 0, ded = eligible != null ? deductible ?? 0 : 0
+  const w = (n: number) => (total ? `${(n / total) * 100}%` : '0%')
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2"><span className="text-[13px] text-muted">Indemnité proposée</span><span className="num text-[13px] text-muted">sur {dh(declared)}</span></div>
+      <p className="num mt-0.5 text-lg font-bold text-navy">{eligible != null ? dh(eligible) : 'En attente'}</p>
+      <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label={eligible != null ? `${dh(pay)} versés, ${dh(ded)} de franchise, sur ${dh(declared)} déclarés` : 'Montant pas encore calculé'}>
+        {eligible != null ? <>
+          <span className="bar-in h-full bg-navy" style={{ width: w(pay) }} />
+          <span className="bar-in stripes h-full" style={{ width: w(ded) }} />
+        </> : <span className="stripes h-full w-full" />}
+      </div>
+      <div className="mt-1.5 flex flex-wrap gap-x-3 text-[12px] text-muted">
+        {eligible != null ? <>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-navy" />versé</span>
+          <span className="inline-flex items-center gap-1"><span className="stripes h-2 w-2 rounded-full ring-1 ring-line-strong" />franchise {dh(deductible)}</span>
+        </> : <span>franchise {dh(deductible)} · calcul après décision</span>}
       </div>
     </div>
   )
@@ -193,25 +251,34 @@ function Issues({ run, openPiece }: { run: RunDetail; openPiece: (k: string) => 
   return (
     <section aria-labelledby="h-issues" className="card mt-4 overflow-hidden">
       <div className="px-5 py-4"><h2 id="h-issues" className="text-lg font-bold">À traiter</h2><p className="text-[13px] text-muted">{sub}</p></div>
+      <Accordion.Root type="multiple" defaultValue={list.length <= 2 ? list.map((_, k) => String(k)) : ['0']}>
       {list.map((i, k) => (
-        <div key={k} className="flex gap-3 border-t border-line px-5 py-4" style={{ boxShadow: `inset 4px 0 0 ${i.kind === 'warn' ? '#C08A2E' : 'var(--color-miss)'}` }}>
-          <span className={`mt-0.5 flex-none ${i.kind === 'warn' ? 'text-warn' : 'text-miss'}`}>{i.kind === 'warn' ? <IconTriangle /> : <IconSerious />}</span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><strong>{i.title}</strong><Pill tone={i.kind === 'warn' ? 'warn' : 'miss'}>{i.tag}</Pill></div>
-            <p className="mt-1 text-ink-2">{i.detail}</p>
-            <Tech>{i.ids.join(' · ')}</Tech>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span><strong className="text-navy">À faire :</strong> {i.todo}</span>
-              {i.chips.map((c) => (
-                <button key={c.piece} type="button" onClick={() => openPiece(c.piece)}
-                  className="press hov-o inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-2.5 text-[13px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
-                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" /><path d="M12 2v4h4" /></svg>{c.label}
-                </button>
-              ))}
+        <Accordion.Item key={k} value={String(k)} className="border-t border-line" style={{ boxShadow: `inset 4px 0 0 ${i.kind === 'warn' ? '#C08A2E' : 'var(--color-miss)'}` }}>
+          <Accordion.Header>
+            <Accordion.Trigger className="group hov-row flex w-full items-center gap-3 px-5 py-3.5 text-left">
+              <span className={`flex-none ${i.kind === 'warn' ? 'text-warn' : 'text-miss'}`}>{i.kind === 'warn' ? <IconTriangle /> : <IconSerious />}</span>
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1"><strong>{i.title}</strong><Pill tone={i.kind === 'warn' ? 'warn' : 'miss'}>{i.tag}</Pill></span>
+              <Chevron />
+            </Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Content className="fold">
+            <div className="-mt-1.5 pr-5 pb-4 pl-[52px]">
+              <p className="text-ink-2">{i.detail}</p>
+              <Tech>{i.ids.join(' · ')}</Tech>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span><strong className="text-navy">À faire :</strong> {i.todo}</span>
+                {i.chips.map((c) => (
+                  <button key={c.piece} type="button" onClick={() => openPiece(c.piece)}
+                    className="press hov-o inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-2.5 text-[13px] text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
+                    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M5 2h7l4 4v12H5z" /><path d="M12 2v4h4" /></svg>{c.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
+          </Accordion.Content>
+        </Accordion.Item>
       ))}
+      </Accordion.Root>
     </section>
   )
 }
@@ -264,22 +331,42 @@ function DecisionCard({ run, group, choice, setChoice, queue, reload }: {
         <h2 className="text-[17px] font-bold">Décision du gestionnaire</h2>
         <p className="mt-1"><b>{last.reviewer}</b> · {({ approve: 'proposition validée', request_documents: 'pièces demandées', override: 'décision modifiée' } as Record<string, string>)[last.action] ?? last.action} · le {dayFr(last.at)}. Décision finale : <b>{DECISION_LABEL[last.final_decision]}</b>.</p>
         {last.comment && <p className="mt-2 rounded-md bg-paper px-3 py-2 text-ink-2">« {last.comment} »</p>}
-        <p className="mt-2 text-[13px] text-muted">La proposition de VeriClaim reste enregistrée à côté de cette décision.</p>
       </section>
     )
   }
   if (!needs) {
+    const comp = completeness(run)
+    const sigs = (run.result.fraud_report?.signals ?? []).filter((x) => x.material || x.weight > 0).length
+    const trig: string[] = run.result.trace.find((t) => t.step === 'contract_reasoner')?.data?.triggered ?? []
+    const conf = run.result.decision.confidence
+    const checks = [
+      { ok: comp.every((c) => c.ok), label: comp.every((c) => c.ok) ? 'Pièces complètes' : 'Pièces incomplètes' },
+      { ok: sigs === 0, label: sigs === 0 ? 'Aucune contradiction' : plural(sigs, 'contradiction', 'contradictions') },
+      { ok: conf >= 0.7, label: `Fiabilité ${Math.round(conf * 100)} % ≥ 70 %` },
+      ...(trig.length ? [{ ok: true, label: `Garantie ${trig.map(clauseLabel).join(', ')}` }] : []),
+    ]
     return (
-      <section className="card mt-4 px-5 py-4" aria-label="Traitement automatique">
-        <h2 className="text-[17px] font-bold">Réglé automatiquement</h2>
-        <p className="mt-1 text-ink-2">Toutes les pièces concordent et la fiabilité dépasse le seuil : aucune action n’est demandée.</p>
+      <section className="card mt-4 flex items-center gap-4 px-5 py-4" aria-labelledby="h-auto">
+        <div className="min-w-0 flex-1">
+          <h2 id="h-auto" className="text-[17px] font-bold">Réglé sans intervention</h2>
+          <p className="text-[13px] text-muted">le {dayFr(run.created_at)} · aucune action demandée</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {checks.map((c) => (
+              <li key={c.label} className={`inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-1 text-[14px] ${c.ok ? 'bg-selected text-navy' : 'bg-warn-bg text-warn-ink'}`}>
+                <span className={`grid h-6 w-6 place-items-center rounded-full text-white ${c.ok ? 'bg-navy' : 'bg-warn'}`}>
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{c.ok ? <path d="M5 10.5l3.5 3.5L15 6.5" /> : <path d="M10 5v6M10 15v.01" />}</svg>
+                </span>{c.label}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     )
   }
   return (
     <section aria-labelledby="h-dec" className="card mt-4 overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F0DDB0] bg-[#FFF9EC] px-5 py-3.5">
-        <h2 id="h-dec" className="text-[17px] font-bold">Votre décision</h2><span className="text-[13px] text-muted">Personne n’a encore traité ce dossier</span>
+        <h2 id="h-dec" className="text-[17px] font-bold">Votre décision</h2>
       </div>
       <div className="px-5 py-4">
         <Radio.Root aria-label="Décision" value={cur.id + cur.label} onValueChange={(v) => setChoice(opts.find((o) => o.id + o.label === v)!.id)} className="flex flex-wrap gap-2">
@@ -308,7 +395,6 @@ function DecisionCard({ run, group, choice, setChoice, queue, reload }: {
           <span className="text-[13px] text-muted">Signé {handler}</span>
           <Primary onClick={submit} disabled={busy} kbd="Ctrl+Entrée">{busy ? 'Enregistrement…' : cur.confirm}</Primary>
         </div>
-        <p className="mt-2.5 text-[13px] text-muted">La proposition de VeriClaim reste enregistrée à côté de la vôtre.</p>
       </div>
     </section>
   )
@@ -320,12 +406,15 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
   const i = all.findIndex((s) => s.key === step)
   const cur = steps.find((s) => s.key === step)
   return (
-    <section aria-labelledby="h-track" className="card mt-4 p-5 [container-type:inline-size]">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="h-track" className="text-xl font-bold text-navy">Parcours de vérification</h2>
+    <Collapsible.Root defaultOpen asChild>
+    <section aria-labelledby="h-track" className="card mt-4 [container-type:inline-size]">
+      <Collapsible.Trigger className="group hov-row flex w-full items-center gap-3 rounded-t-lg px-5 py-4 text-left">
+        <h2 id="h-track" className="flex-1 text-xl font-bold text-navy">Parcours de vérification</h2>
         <span className="text-[13px] text-muted">Revu : {seen.size} sur 6</span>
-      </div>
-      <div className="mt-3 grid grid-cols-7 gap-1">
+        <Chevron />
+      </Collapsible.Trigger>
+      <Collapsible.Content className="fold"><div className="px-5 pb-5">
+      <div className="grid grid-cols-7 gap-1">
         {all.map((s) => {
           const on = s.key === step, was = seen.has(s.key)
           const ring = !on && s.status === 'warn' ? 'shadow-[inset_0_0_0_1.5px_var(--color-warn-ring)]' : !on && s.status === 'missing' ? 'shadow-[inset_0_0_0_1.5px_var(--color-miss)]' : ''
@@ -350,7 +439,9 @@ function Track({ steps, step, seen, goStep, run, openPiece }: { steps: Step[]; s
           <Secondary onClick={() => goStep(all[Math.min(all.length - 1, i + 1)].key)} disabled={i === all.length - 1}>Étape suivante</Secondary>
         </div>
       </div>
+      </div></Collapsible.Content>
     </section>
+    </Collapsible.Root>
   )
 }
 
@@ -429,7 +520,7 @@ function PieceView({ run, piece, onRequest }: { run: RunDetail; piece: Piece; on
       <div className={`${frame} flex min-h-80 flex-col items-center justify-center gap-3 p-8 text-center`}>
         <svg width="32" height="32" viewBox="0 0 20 20" fill="none" stroke="var(--color-muted)" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="11" rx="1.5" strokeDasharray="2.5 2" /><circle cx="7.5" cy="8.5" r="1.25" /></svg>
         <p className="font-bold">{photo ? 'Aucune photo reçue' : 'Aucun devis reçu'}</p>
-        <p className="max-w-80 text-sm text-muted">La clause C-03 demande {photo ? 'une photo exploitable des dommages' : 'un devis de réparation lisible'}. Aucune conclusion n’est tirée de son absence.</p>
+        <p className="max-w-80 text-sm text-muted">La clause C-03 demande {photo ? 'une photo exploitable des dommages' : 'un devis de réparation lisible'}.</p>
         <button type="button" onClick={onRequest} className="press hov-p mt-1 h-10 rounded-md bg-navy px-4 text-[15px] font-bold text-white">{photo ? 'Demander la photo' : 'Demander le devis'}</button>
       </div>
     )
@@ -446,9 +537,11 @@ function PieceView({ run, piece, onRequest }: { run: RunDetail; piece: Piece; on
       <article className={`${frame} p-8 text-[15px]`}>
         <ul className="space-y-2">{pol.map((e) => <li key={e.evidence_id}>{fixText(e.claim)}<Tech>{e.evidence_id}</Tech></li>)}</ul>
         <h3 className="mt-5 mb-2 font-bold text-navy">Clauses examinées</h3>
-        <ul className="space-y-3">{cl.map((e) => { const id = e.claim.match(/C-\d+/)?.[0] ?? ''; return (
-          <li key={e.evidence_id}><b>{clauseLabel(id)}</b><span className="mt-0.5 block text-sm text-muted" lang="en">{e.claim.replace(/^Clause C-\d+ \([^)]*\):\s*/, '')}</span></li>) })}</ul>
-        <p className="mt-4 text-[13px] text-muted">Texte des clauses : en anglais dans le contrat source.{Object.keys(CLAUSE_FR).length ? '' : ''}</p>
+        <Accordion.Root type="multiple" className="-mx-2">{cl.map((e) => { const id = e.claim.match(/C-\d+/)?.[0] ?? ''; return (
+          <Accordion.Item key={e.evidence_id} value={e.evidence_id} className="border-t border-line first:border-t-0">
+            <Accordion.Header><Accordion.Trigger className="group hov-row flex w-full items-center gap-3 rounded px-2 py-2.5 text-left font-bold"><span className="flex-1">{clauseLabel(id)}</span><Chevron /></Accordion.Trigger></Accordion.Header>
+            <Accordion.Content className="fold"><p className="px-2 pb-3 text-sm text-ink-2" lang="en">{e.claim.replace(/^Clause C-\d+ \([^)]*\):\s*/, '')}</p></Accordion.Content>
+          </Accordion.Item>) })}</Accordion.Root>
       </article>
     )
   }
@@ -456,19 +549,25 @@ function PieceView({ run, piece, onRequest }: { run: RunDetail; piece: Piece; on
   if (!a) return null
   const url = api.fileUrl(run.run_id, a.name)
   const evs = findingsFor(run, a.name)
+  if (a.kind === 'image' || a.kind === 'scan') return <PhotoStage run={run} a={a} url={url} evs={evs} />
+  const kb = a.size ? (a.size > 1e6 ? `${(a.size / 1e6).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(a.size / 1e3))} Ko`) : ''
   return (
-    <figure className={`${frame} flex flex-col overflow-hidden`}>
-      <div className="grid flex-1 place-items-center p-4">
-        {a.kind === 'image' || a.kind === 'scan'
-          ? <PhotoWithBoxes url={url} detections={detectionsOf(evs)} className="max-h-[calc(100vh-280px)] w-full max-w-[640px] rounded" />
-          : a.media_type === 'application/pdf' ? <iframe title={a.name} src={url} className="h-[calc(100vh-260px)] min-h-96 w-full rounded" />
-            : a.text ? <pre className="w-full whitespace-pre-wrap font-sans text-sm leading-relaxed">{a.text}</pre> : <p className="text-muted">Aperçu indisponible.</p>}
+    <figure className="card overflow-hidden">
+      <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-bold">{a.name}</p>
+          <p className="text-[13px] text-muted">{/devis/i.test(a.name) ? 'Devis' : 'Document'} · {a.name.split('.').pop()?.toUpperCase()}{kb ? ` · ${kb}` : ''}</p>
+        </div>
+        <a href={url} target="_blank" rel="noreferrer" className="press hov-o inline-flex h-8 items-center rounded-md bg-white px-3 text-[13px] font-bold text-navy shadow-[inset_0_0_0_1px_var(--color-line-strong)]">Ouvrir</a>
+      </div>
+      <div className="stage p-4">
+        {a.media_type === 'application/pdf' ? <iframe title={a.name} src={url} className="h-[calc(100vh-340px)] min-h-96 w-full rounded-md bg-white shadow-[0_0_0_1px_rgba(20,27,45,.06),0_8px_24px_-8px_rgba(7,35,88,.25)]" />
+          : a.text ? <pre className="rounded-md bg-white p-5 font-sans text-sm leading-relaxed whitespace-pre-wrap shadow-[0_0_0_1px_rgba(20,27,45,.06)]">{a.text}</pre> : <p className="py-10 text-center text-muted">Aperçu indisponible.</p>}
       </div>
       {evs.length > 0 && (
-        <figcaption className="border-t border-line px-4 py-3 text-sm">
-          <p className="mb-1 font-bold">Ce que VeriClaim y a lu</p>
-          <ul className="space-y-1 text-ink-2">{evs.slice(0, 6).map((e) => <li key={e.evidence_id}>{fixText(e.claim)}<Tech>{e.evidence_id}</Tech></li>)}</ul>
-        </figcaption>
+        <Fold title="Ce que VeriClaim y a lu" meta={`${evs.length} information${evs.length > 1 ? 's' : ''}`} defaultOpen className="border-t border-line">
+          <ul className="space-y-1.5 text-[15px] text-ink-2">{evs.map((e) => <li key={e.evidence_id}>{fixText(e.claim)}<Tech>{e.evidence_id}</Tech></li>)}</ul>
+        </Fold>
       )}
     </figure>
   )

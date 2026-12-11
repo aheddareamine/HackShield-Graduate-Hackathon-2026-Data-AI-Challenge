@@ -83,17 +83,6 @@ export default function Home() {
         </section>
       )}
 
-      <section className="mt-12 grid gap-8 border-t border-line pt-6 md:grid-cols-2">
-        <div>
-          <h2 className="mb-2 text-[15px] font-bold text-muted">Montants</h2>
-          <p className="text-[15px]"><span className="num text-xl font-bold">{dh(d.settled_amount)}</span> réglés automatiquement ({groups.auto.length} dossiers)</p>
-          <p className="mt-1 text-[15px]"><span className="num text-xl font-bold">{dh(d.pending_amount)}</span> déclarés, en attente de votre décision</p>
-        </div>
-        <div>
-          <h2 className="mb-2 text-[15px] font-bold text-muted">Dossiers reçus par jour · {d.total} au total</h2>
-          <PerDay data={d.per_day} />
-        </div>
-      </section>
     </div>
   )
 }
@@ -114,26 +103,5 @@ export function ClaimRow({ s, showGroup = true }: { s: RunSummary; showGroup?: b
         <span className="num text-[15px]">{dh(s.declared_amount)}</span>
       </span>
     </a>
-  )
-}
-
-function PerDay({ data }: { data: Record<string, number> }) {
-  const keys = Object.keys(data).sort()
-  if (!keys.length) return <p className="text-sm text-muted">Aucun dossier pour l’instant.</p>
-  const start = new Date(keys[0]), end = new Date(keys[keys.length - 1])
-  const n = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1
-  const vals = Array.from({ length: n }, (_, i) => data[new Date(start.getTime() + i * 86_400_000).toISOString().slice(0, 10)] ?? 0)
-  const max = Math.max(...vals), W = 420, H = 88, bw = W / n
-  const lab = (k: string) => `${+k.slice(8, 10)}/${k.slice(5, 7)}`
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`Dossiers reçus par jour, du ${lab(keys[0])} au ${lab(keys[keys.length - 1])}`}>
-      <line x1="0" x2={W} y1={H - 18} y2={H - 18} stroke="var(--color-line-strong)" />
-      {vals.map((v, i) => v ? (
-        <rect key={i} x={i * bw + 1} y={H - 18 - (v / max) * (H - 30)} width={Math.max(1, bw - 2)} height={(v / max) * (H - 30)} rx="2" fill="var(--color-navy)">
-          <title>{lab(new Date(start.getTime() + i * 86_400_000).toISOString().slice(0, 10))} : {v} dossier{v > 1 ? 's' : ''}</title>
-        </rect>) : null)}
-      <text x="0" y={H - 4} fontSize="11" fill="var(--color-muted)">{lab(keys[0])}</text>
-      <text x={W} y={H - 4} fontSize="11" fill="var(--color-muted)" textAnchor="end">{lab(keys[keys.length - 1])}</text>
-    </svg>
   )
 }

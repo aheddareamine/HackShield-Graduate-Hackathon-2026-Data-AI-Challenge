@@ -1,7 +1,6 @@
 import { api } from '../api'
-import { href } from '../lib/router'
 import { useData } from '../lib/useData'
-import { Failure, Loading, Tech } from '../ui/kit'
+import { Failure, Loading } from '../ui/kit'
 
 const ROUTE_FR: Record<string, string> = { automatic: 'Automatique', human_review: 'Revue humaine', fraud_review: 'Revue fraude' }
 
@@ -25,9 +24,9 @@ export default function Reliability() {
   return (
     <div className="mx-auto w-full max-w-[1240px] px-8 pt-8 pb-16">
       <h1 className="text-[34px] leading-tight font-bold text-navy">Fiabilité</h1>
-      <p className="mt-1.5 max-w-[760px] text-[17px] text-ink-2">Ce que VeriClaim fait bien, mesuré sur des dossiers qu’il n’a jamais vus pendant sa mise au point, et ce que ces chiffres ne prouvent pas.</p>
+      <p className="mt-1.5 max-w-[760px] text-[17px] text-ink-2">Mesuré sur {t.n_cases} dossiers de test jamais vus pendant la mise au point.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Décisions justes" value={`${okDec}/${t.n_cases}`} note="jeu de test séparé, jamais utilisé pour régler les règles" />
+        <Stat label="Décisions justes" value={`${okDec}/${t.n_cases}`} note="jeu de test séparé" />
         <Stat label="Fraudes repérées" value={`${cm.tp}/${cm.tp + cm.fn}`} note={`${cm.fp} fausse alerte sur ${cm.fp + cm.tn} dossiers sains`} />
         <Stat label="Décisions sans citation valide" value={`${Math.round(uncited * 100)} %`} note="dev, test et perturbations" />
         <Stat label="Dossiers abîmés bien orientés" value={`${pOk}/${p.n_cases}`} note={`pièces manquantes, corrompues, contradictoires · ${p.crashes.length} plantage`} />
@@ -48,15 +47,6 @@ export default function Reliability() {
           <p className="mt-3 text-[15px]"><span className="num text-2xl font-bold">{cost.cost_eur_per_claim}&nbsp;DH</span> par dossier · hors ligne, sans modèle de langage</p>
         </section>
       </div>
-      <section className="card mt-4 p-5 !bg-[#FFF9EC] !shadow-[0_0_0_1px_#F0DDB0]">
-        <h2 className="mb-2 text-lg font-bold text-warn-ink">Ce que ces chiffres ne prouvent pas</h2>
-        <ul className="grid list-disc gap-1.5 pl-5 text-ink-2">
-          <li>Les jeux de test sont petits ({t.n_cases} dossiers) et écrits par l’équipe qui a écrit les règles : des scores parfaits doivent être lus avec prudence.</li>
-          <li>Les images de démonstration sont des dessins annotés ; seules les vraies photos passent par les modèles de vision, qui sont probabilistes.</li>
-          <li>Le détail des mesures et leurs limites est au chapitre 8 du <a href={href({ name: 'project' })}>rapport du projet</a>.</li>
-        </ul>
-      </section>
-      <Tech>results/metrics.json · decision_accuracy {t.decision_accuracy} · route_accuracy {t.route_accuracy} · fraud f1 {t.fraud.f1} (seuil {t.fraud.review_threshold}) · schema_errors {t.operations.schema_errors} · safe_fallbacks {t.operations.safe_fallbacks} · latence p95 {t.operations.latency_ms_p95} ms</Tech>
     </div>
   )
 }

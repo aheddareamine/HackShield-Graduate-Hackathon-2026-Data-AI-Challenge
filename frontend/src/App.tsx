@@ -57,7 +57,7 @@ export default function App() {
       {demo && (
         <div role="status" className="no-print flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 bg-navy-2 px-8 py-2 text-sm text-white">
           <span className="h-2 w-2 rounded-full bg-red" /><strong>Mode démo</strong>
-          <span className="flex-1 text-demo-soft">Les couches techniques sont visibles : routes, scores, identifiants de preuves, trace.</span>
+          <span className="flex-1 text-demo-soft">Scores, identifiants de preuves et trace affichés.</span>
           <button type="button" onClick={() => setDemo(false)} className="press h-[30px] rounded-md bg-white/10 px-3 font-bold hover:bg-white/20">Quitter le mode démo</button>
         </div>
       )}

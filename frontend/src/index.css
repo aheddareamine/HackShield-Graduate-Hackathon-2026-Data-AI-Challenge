@@ -67,6 +67,30 @@ h1, h2, h3 { letter-spacing: 0; }
   @keyframes rise-fade { from { opacity: 0; } }
 }
 
+/* Folding sections (Radix Collapsible / Accordion). */
+.fold { overflow: hidden; }
+.fold[data-state='open'] { animation: fold-open 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fold[data-state='closed'] { animation: fold-close 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes fold-open { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height, var(--radix-accordion-content-height)); opacity: 1; } }
+@keyframes fold-close { from { height: var(--radix-collapsible-content-height, var(--radix-accordion-content-height)); opacity: 1; } to { height: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fold[data-state] { animation-duration: 1ms; } }
+
+/* Photo stage: a quiet dotted table the photo rests on. */
+.stage { background-color: #F1EFEA; background-image: radial-gradient(rgba(20, 27, 45, 0.09) 1px, transparent 1px); background-size: 14px 14px; }
+@keyframes fade-in { from { opacity: 0; } }
+.fade-in { animation: fade-in 160ms ease-out; }
+
+/* Verdict figures come in once when a claim opens. */
+@keyframes gauge-in { from { stroke-dasharray: 0 var(--L); } }
+.gauge-arc { animation: gauge-in 700ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both; }
+@keyframes needle-in { from { left: 0; opacity: 0; } }
+.needle { animation: needle-in 700ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both; }
+@keyframes bar-in { from { transform: scaleX(0); } }
+.bar-in { transform-origin: left; animation: bar-in 600ms cubic-bezier(0.23, 1, 0.32, 1) 100ms both; }
+@keyframes emblem-in { from { opacity: 0; transform: scale(0.9); } }
+.emblem { animation: emblem-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@media (prefers-reduced-motion: reduce) { .gauge-arc, .needle, .bar-in, .emblem { animation: none; } }
+
 /* Rolling label (Roll in ui/kit.tsx). */
 .roll { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: middle; }
 .roll-in { display: flex; flex-direction: column; transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1); }

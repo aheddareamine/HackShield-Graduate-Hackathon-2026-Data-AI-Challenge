@@ -1,3 +1,4 @@
+import * as Collapsible from '@radix-ui/react-collapsible'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { StepStatus } from '../lib/claims'
 
@@ -80,29 +81,81 @@ export function Roll({ children }: { children: ReactNode }) {
   )
 }
 
-// ----------------------------------------------------------------------------- figures
-export function Gauge({ value, label }: { value: number; label: string }) {
-  const r = 18, L = 2 * Math.PI * r
+/** A section that folds: the header stays, the body opens and closes. */
+export function Fold({ title, meta, children, defaultOpen = true, className = '', headingClass = 'text-[15px] font-bold' }: {
+  title: ReactNode; meta?: ReactNode; children: ReactNode; defaultOpen?: boolean; className?: string; headingClass?: string
+}) {
   return (
-    <svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label={label}>
-      <circle cx="26" cy="26" r={r} fill="none" stroke="var(--color-line)" strokeWidth="5" />
-      <circle cx="26" cy="26" r={r} fill="none" stroke={value >= 0.7 ? 'var(--color-navy)' : 'var(--color-warn-ring)'} strokeWidth="5" strokeLinecap="round"
-        strokeDasharray={`${(L * value).toFixed(1)} ${L.toFixed(1)}`} transform="rotate(-90 26 26)" />
-      <text x="26" y="30" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-ink)">{Math.round(value * 100)}%</text>
+    <Collapsible.Root defaultOpen={defaultOpen} className={className}>
+      <Collapsible.Trigger className="group hov-row flex w-full items-center gap-3 px-4 py-3 text-left">
+        <span className={`flex-1 ${headingClass}`}>{title}</span>
+        {meta && <span className="text-[13px] text-muted">{meta}</span>}
+        <Chevron />
+      </Collapsible.Trigger>
+      <Collapsible.Content className="fold"><div className="px-4 pb-4">{children}</div></Collapsible.Content>
+    </Collapsible.Root>
+  )
+}
+export const Chevron = () => (
+  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="var(--color-muted)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+    className="flex-none transition-transform duration-200 group-data-[state=open]:rotate-180"><path d="M5 7.5l5 5 5-5" /></svg>
+)
+
+// ----------------------------------------------------------------------------- figures
+/** Reliability ring with a tick at the 70 % automatic threshold. */
+export function Gauge({ value, label, size = 64 }: { value: number; label: string; size?: number }) {
+  const r = 24, L = 2 * Math.PI * r, ok = value >= 0.7
+  const t = (0.7 * 2 - 0.5) * Math.PI // threshold angle, from the top, clockwise
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label} className="flex-none">
+      <circle cx="32" cy="32" r={r} fill="none" stroke="var(--color-line)" strokeWidth="6" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke={ok ? 'var(--color-navy)' : 'var(--color-warn-ring)'} strokeWidth="6" strokeLinecap="round"
+        strokeDasharray={`${(L * value).toFixed(1)} ${L.toFixed(1)}`} transform="rotate(-90 32 32)" className="gauge-arc" style={{ ['--L' as string]: L.toFixed(1) }} />
+      <line x1={32 + Math.cos(t) * 19.5} y1={32 + Math.sin(t) * 19.5} x2={32 + Math.cos(t) * 30} y2={32 + Math.sin(t) * 30} stroke="var(--color-ink)" strokeWidth="2" strokeLinecap="round" />
+      <text x="32" y="36.5" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--color-ink)">{Math.round(value * 100)}%</text>
     </svg>
   )
 }
+
+/** Fraud risk on a three-zone track with a needle at the score. */
 export function RiskMeter({ risk, score }: { risk: string; score: number }) {
-  const level = ({ low: 1, medium: 2, high: 3 } as Record<string, number>)[risk] ?? 0
+  const known = risk === 'low' || risk === 'medium' || risk === 'high'
+  const pos = Math.min(100, Math.max(0, score * 100))
+  const word = ({ low: 'Faible', medium: 'Moyen', high: 'Élevé' } as Record<string, string>)[risk]
   return (
     <div>
-      <div className="flex items-baseline justify-between"><span className="text-[13px] text-muted">Risque de fraude</span>
-        <span className="num text-sm font-bold">{level ? `${Math.round(score * 100)}/100` : 'Inconnu'}</span></div>
-      {level ? <>
-        <div className="mt-2 grid grid-cols-3 gap-1">{[1, 2, 3].map((i) => <span key={i} className={`h-1.5 rounded-full ${i <= level ? (level === 1 ? 'bg-navy' : 'bg-warn-ring') : 'bg-line'}`} />)}</div>
-        <div className="mt-1 grid grid-cols-3 gap-1 text-xs">{['Faible', 'Moyen', 'Élevé'].map((l, i) => <span key={l} className={i + 1 === level ? 'font-bold text-ink' : 'text-muted'}>{l}</span>)}</div>
-      </> : <div className="stripes mt-2 h-1.5 rounded-full ring-1 ring-line" />}
+      <p className="text-[13px] text-muted">Risque de fraude</p>
+      <p className={`num mt-0.5 text-lg font-bold ${risk === 'low' ? 'text-navy' : known ? 'text-warn' : 'text-muted'}`}>{known ? word : 'Inconnu'}{known && <span className="ml-1.5 text-[13px] font-normal text-muted">{Math.round(pos)}/100</span>}</p>
+      {known ? (
+        <div className="relative mt-2 pb-5">
+          <div className="flex h-2 gap-[3px] overflow-hidden rounded-full">
+            <span className="flex-[25] bg-[#DCE2EE]" /><span className="flex-[25] bg-[#F3DFB3]" /><span className="flex-[50] bg-[#EBC9A6]" />
+          </div>
+          <span className="needle absolute -top-1.5 flex -translate-x-1/2 flex-col items-center" style={{ left: `${pos}%` }}>
+            <span className={`h-5 w-[3px] rounded-full ${risk === 'low' ? 'bg-navy' : 'bg-warn'}`} />
+          </span>
+          <div className="absolute inset-x-0 bottom-0 flex text-[11px] text-muted"><span className="flex-[25]">Faible</span><span className="flex-[25]">Moyen</span><span className="flex-[50]">Élevé</span></div>
+        </div>
+      ) : <div className="stripes mt-2 mb-5 h-2 rounded-full ring-1 ring-line" />}
     </div>
+  )
+}
+
+/** The verdict's emblem: one shape per situation, so each claim reads at a glance. */
+export function Emblem({ kind }: { kind: 'auto' | 'fraude' | 'pieces' | 'decider' | 'attente' | 'traite' }) {
+  const c = { auto: ['#E9EDF5', '#072358'], traite: ['#E9EDF5', '#072358'], decider: ['#E9EDF5', '#072358'], attente: ['#EEF0F5', '#586079'], fraude: ['#FFF5E0', '#7A4A00'], pieces: ['#FCEBEC', '#A30B10'] }[kind]
+  const p = { fill: 'none', stroke: c[1], strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" className="emblem flex-none">
+      {kind === 'fraude' ? <path d="M32 6l20 7v15c0 13-8.5 23-20 29C20.5 51 12 41 12 28V13z" fill={c[0]} stroke={c[1]} strokeWidth="2" />
+        : kind === 'pieces' ? <path d="M17 8h21l10 10v38H17z" fill={c[0]} stroke={c[1]} strokeWidth="2" strokeDasharray="4 3" />
+        : <circle cx="32" cy="32" r="27" fill={c[0]} stroke={c[1]} strokeWidth="2" strokeDasharray={kind === 'auto' || kind === 'traite' ? '0' : '0'} />}
+      {(kind === 'auto' || kind === 'traite') && <><circle cx="32" cy="32" r="21" {...p} strokeWidth="1.2" strokeDasharray="2 3" /><path d="M22 32.5l7 7 13-14" {...p} strokeWidth="3" /></>}
+      {kind === 'fraude' && <><path d="M32 20v13" {...p} strokeWidth="3.2" /><circle cx="32" cy="41" r="2" fill={c[1]} /></>}
+      {kind === 'pieces' && <><path d="M38 8v10h10" {...p} strokeWidth="2" /><path d="M26 34h14" {...p} strokeWidth="3" /></>}
+      {kind === 'decider' && <><path d="M32 17v29M24 46h16M18 23h28" {...p} /><path d="M18 23l-5 11h10zM46 23l-5 11h10z" {...p} strokeWidth="1.8" /><path d="M13 34a5 3 0 0010 0M41 34a5 3 0 0010 0" {...p} strokeWidth="1.8" /></>}
+      {kind === 'attente' && <path d="M24 18h16M24 46h16M26 18c0 8 12 8 12 14s-12 6-12 14M38 18c0 8-12 8-12 14s12 6 12 14" {...p} />}
+    </svg>
   )
 }
 
