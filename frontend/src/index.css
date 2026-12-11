@@ -3,25 +3,41 @@
 /* Claims-desk palette: a navy frame like the back-office tools insurers already use,
    white working surfaces, and three status colours kept for status only. */
 @theme {
-  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --color-navy: #0d2b4e;
-  --color-navy-2: #16406f;
-  --color-ink: #16233a;
-  --color-muted: #5d6b7e;
-  --color-line: #dbe2ea;
-  --color-canvas: #f1f4f8;
-  --color-brand: #1b5299;
-  --color-brand-soft: #e7eef8;
-  --color-ok: #1e7a4c;
-  --color-warn: #a35f00;
-  --color-marker: #fde68a;
-  --color-redpen: #b42318;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  /* VeriClaim design system (design-system.md). Older names kept as aliases. */
+  --color-navy: #072358;
+  --color-navy-2: #04173D;
+  --color-red: #D70F15;
+  --color-ink: #141B2D;
+  --color-ink-2: #3A4256;
+  --color-muted: #586079;
+  --color-line: #E5E2DC;
+  --color-line-strong: #CFCBC3;
+  --color-canvas: #F6F5F2;
+  --color-panel: #ECEAE4;
+  --color-paper: #FBFAF8;
+  --color-selected: #E9EDF5;
+  --color-hover: #EEF0F5;
+  --color-brand: #072358;
+  --color-brand-soft: #E9EDF5;
+  --color-ok: #072358;
+  --color-warn: #7A4A00;
+  --color-warn-bg: #FFF5E0;
+  --color-warn-ink: #5C3800;
+  --color-warn-ring: #A06B10;
+  --color-warn-line: #E8C77A;
+  --color-miss: #A30B10;
+  --color-miss-bg: #FCEBEC;
+  --color-miss-line: #F2C4C6;
+  --color-demo-soft: #C9D2EC;
+  --color-marker: #FFE9A8;
+  --color-redpen: #A30B10;
 }
 
 html, body, #root { min-height: 100%; }
-body { @apply bg-canvas text-ink antialiased; font-size: 15px; }
-h1, h2, h3 { letter-spacing: -0.01em; }
+body { @apply bg-canvas text-ink antialiased; font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { letter-spacing: 0; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* Tables: a rule between every column and every row. */
@@ -35,7 +51,36 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .mark-red { color: var(--color-redpen); text-decoration: underline 2px var(--color-redpen); text-underline-offset: 4px; }
 .mark-yellow { background: linear-gradient(transparent 35%, var(--color-marker) 35%, var(--color-marker) 90%, transparent 90%); padding: 0 2px; }
 
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-red); outline-offset: 2px; }
+
+/* Press feedback and pointer-only hover (design-system.md, Motion). */
+.press { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease; }
+.press:active { transform: scale(0.97); }
+.card { background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px var(--color-line), 0 1px 3px rgba(20, 27, 45, 0.06); }
+.num { font-variant-numeric: tabular-nums; }
+.stripes { background: repeating-linear-gradient(135deg, var(--color-line) 0 6px, #fff 6px 10px); }
+/* Entrance: the Accueil group cards rise from below, once, when the page opens. */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.rise { animation: rise 1400ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation-name: rise-fade; animation-duration: 200ms; }
+  @keyframes rise-fade { from { opacity: 0; } }
+}
+
+/* Rolling label (Roll in ui/kit.tsx). */
+.roll { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: middle; }
+.roll-in { display: flex; flex-direction: column; transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1); }
+.roll-in > span { display: block; height: 1.25em; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .roll-host:hover .roll-in, .roll-host:focus-visible .roll-in { transform: translateY(-50%); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hov-g:hover { background: var(--color-hover); }
+  .hov-o:hover { box-shadow: inset 0 0 0 1px var(--color-navy); }
+  .hov-p:hover { background: var(--color-navy-2); }
+  .hov-fade:not(:disabled):hover { opacity: 0.85; }
+  .hov-row:hover { background: var(--color-paper); }
+}
 
 @keyframes slide-in { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 .animate-slide-in { animation: slide-in .18s ease-out; }
